@@ -3,9 +3,11 @@
 Every number below was taken inside the provided containers with their pinned
 limits (Spark: 4 CPU / 6 GB; laptop: 2 CPU / 2 GB) and read back from files under
 `evidence/` that the run itself wrote. No limit was raised for any measurement.
-There was no measurement template in the course materials, so every measurement
-records the same fields: what ran, on what data, under which limits, the command
-that reproduces it, the result, and the evidence file.
+The brief names a shared measurement template (`Resources/templates.md`), but
+that file was not in the bundle supplied, so this report uses the measurement
+log fields of the requirements register: data volume, engine, CPU limit,
+memory limit, duration, peak memory, result. The consolidated log is in
+§0. Each section adds the command that reproduces it and the evidence file.
 
 | § | Measurement | Verdict |
 |---|---|---|
@@ -17,6 +19,27 @@ that reproduces it, the result, and the evidence file.
 | 6 | Single-machine alternative (DuckDB) | does not finish on either box at any scale tried (2 %–100 %); fails on file count, not volume |
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
 | 8 | Table maintenance: compaction, expiry, orphans | events 3.26 -> 1.66 GB on disk; 64 -> 1 files for corrections |
+
+### 0. Measurement log
+
+One row per measured configuration, in the register's measurement-log fields.
+"1x" = today's history (108 M events, 5.3 M order lines, 2.05 GB of exports).
+
+| Data volume | Engine | CPU limit | Memory limit | Duration | Peak memory | Result / notes |
+|---|---|---:|---:|---:|---:|---|
+| 1 % | Pandas (analyst script) | 2 | 2 GB | 30.1 s | 0.91 GiB | completed |
+| 2 % | Pandas | 2 | 2 GB | 34.6 s | 1.57 GiB | completed: **largest scale Pandas survives** |
+| 3 % | Pandas | 2 | 2 GB | 35.6 s | 2.00 GiB | OOM-killed (exit 137 + cgroup `oom_kill`) |
+| 5 %, 10 %, 1x | Pandas | 2 | 2 GB | 23–34 s | 2.00 GiB | OOM-killed |
+| 2 % | DuckDB 1.4.1 | 2 | 2 GB | 27.6 s | 2.00 GiB | OOM-killed |
+| 25 %, 50 % | DuckDB | 4 | 6 GB | 23–36 s | 6.00 GiB | OOM-killed |
+| 1x | DuckDB | 2 | 2 GB | 8–9 s | 2.00 GiB | OOM-killed |
+| 1x | DuckDB | 4 | 6 GB | 854 s | 6.00 GiB | no progress (paging); stopped |
+| 1x full rebuild | Spark 4.1.2 `local[4]`, 4 GB heap | 4 | 6 GB | 1,314–1,777 s | 6.00 GiB | 3 succeeded, 2 OOM-killed (memory outside the heap) |
+| 1x full rebuild | Spark, 3.5 GB heap | 4 | 6 GB | 1,244 s; 1,479 s | 5.30 GiB (719 MB headroom, 1,244 s run) | succeeded, 0 kills (§5) |
+| 1x one month (2025-11) | Spark, 3.5 GB heap | 4 | 6 GB | 200.7 s | – | succeeded; identical to the full rebuild |
+| 3x, one month (events phase) | Spark | 4 | 6 GB | 159.1 s (1x: 71.5 s) | – | succeeded (§7; earlier generation) |
+| 3x, full key scan | Spark | 4 | 6 GB | 958.1 s (1x: 418.0 s) | – | succeeded (§7; earlier generation) |
 
 ### Which history each measurement used
 

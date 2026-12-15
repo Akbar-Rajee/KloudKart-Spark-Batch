@@ -54,8 +54,12 @@ machine's memory is shared out (same machine, same limits), and the runs since
 then finished with room to spare. One month
 re-runs in under 3 minutes (2 minutes 49 seconds) without touching the others,
 which meets its target. We tried two cheaper approaches on the same machine.
-Both ran out of memory and did not finish. The approach we use splits the work
-into small pieces, so it does not have that problem.
+Neither finished, even on a small fraction of the data: one fails as the data
+grows, the other fails on the sheer number of export files. The approach we
+use splits the work into small pieces, so it has neither problem. One cheaper
+option is still untested: the second approach after first merging the
+thousands of small export files into a few large ones. We will test it before
+any spending decision.
 
 At three times today's volume, the same machine would need roughly 50 to 60
 minutes for a full rebuild and 4 to 8 minutes for a month, missing both

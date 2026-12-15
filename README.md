@@ -93,6 +93,8 @@ python kk.py verify-month 2026-03     prove the month reprocess equals the full 
 python kk.py maintain                 compaction, snapshot expiry, orphan clean-up
 python kk.py status                   did the last run finish? what is published?
 python kk.py status --reconciliation  plus the row reconciliation per month
+python kk.py iceberg-evidence         checked report: history, schema/partition evolution, time travel
+python kk.py clean-scratch            remove Spark scratch a killed job left in /tmp
 python kk.py rollback --to-run ID     every table back to what that run published
 python kk.py profile                  data diagnosis -> evidence/findings
 python kk.py impact                   what each data problem does to the lifts
