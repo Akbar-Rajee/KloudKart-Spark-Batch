@@ -3,9 +3,9 @@
 * Status: accepted (revised once by measurement, see "History")
 * Date: 2026-12-12
 * Deciders: data engineer (author)
-* Related: [data findings](../data_findings.md) F-07, F-15; [ADR-004](ADR-004-uneven-work.md)
+* Related: [data findings](../docs/data_findings.md) F-07, F-15; [ADR-004](ADR-004-uneven-work.md)
   (uneven work); migrations M001, M003; `evidence/layout/layout_experiments.{md,json}`;
-  [runtime report](../runtime_report.md)
+  [runtime report](../docs/runtime_report.md)
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 * Status: accepted
 * Date: 2026-12-12
-* Related: `src/kloudkart/sources.py` (schemas and contracts), `src/kloudkart/runs.py` (write-audit-publish), `src/kloudkart/quality.py`; [runbook.md](../../runbooks/recovery.md); incident drills
+* Related: `src/kloudkart/sources.py` (schemas and contracts), `src/kloudkart/runs.py` (write-audit-publish), `src/kloudkart/quality.py`; [runbook.md](../runbooks/recovery.md); incident drills
 
 ## Context
 

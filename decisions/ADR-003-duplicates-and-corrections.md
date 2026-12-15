@@ -3,8 +3,8 @@
 * Status: accepted
 * Date: 2026-12-12 (revised 2026-12-15: removed copies are kept in the quarantine)
 * Deciders: data engineer (author); reviewed against Finance's correction list of 2026-09-18
-* Related: [data findings](../data_findings.md) F-04, F-08, F-09; [ADR-002](ADR-002-table-layout.md) (layout);
-  [ADR-006](ADR-006-contracts-and-write-audit-publish.md) (write-audit-publish); [runbook](../../runbooks/recovery.md)
+* Related: [data findings](../docs/data_findings.md) F-04, F-08, F-09; [ADR-002](ADR-002-table-layout.md) (layout);
+  [ADR-006](ADR-006-contracts-and-write-audit-publish.md) (write-audit-publish); [runbook](../runbooks/recovery.md)
 
 ## Context
 
@@ -68,7 +68,7 @@ corrections, and Finance later asked that every corrected line say why.
   them.
 
 * Readers never see uncorrected lines, because the merge happens before `main`
-  moves (write-audit-publish, ADR-006; [runbook](../../runbooks/recovery.md)).
+  moves (write-audit-publish, ADR-006; [runbook](../runbooks/recovery.md)).
 * The auditor's question is one query for each side (`VERSION AS OF
   'finance-2026-09-18-before'`), and a third shows which lines changed and why.
 * Finance's list is an input like the exports: a new list file means a new run
@@ -78,7 +78,7 @@ corrections, and Finance later asked that every corrected line say why.
 
 | Alternative | Why not | Cost if we had chosen it |
 |---|---|---|
-| `dropDuplicates(["event_id"])` / window over full rows | Picks an arbitrary or sort-heavy copy; on the full history the window shuffled 10.7 GB and spilled 69 GB ([runtime report](../runtime_report.md) §3; `evidence/stages/v1-window-dedupe-full-live-*.json`) | 15+ min per rebuild, non-deterministic lineage |
+| `dropDuplicates(["event_id"])` / window over full rows | Picks an arbitrary or sort-heavy copy; on the full history the window shuffled 10.7 GB and spilled 69 GB ([runtime report](../docs/runtime_report.md) §3; `evidence/stages/v1-window-dedupe-full-live-*.json`) | 15+ min per rebuild, non-deterministic lineage |
 | Keep all copies, de-duplicate in queries | Every analyst query must remember; Black Friday 2025 doubled for anyone who forgets | Wrong numbers in exactly the promotion Nana asked about |
 | First export wins for orders | Keeps 31,199 lines as "pending" that are known to be delivered, cancelled or returned | Revenue of Nov 2025 over-stated by the 1,891 pending lines later cancelled |
 | Apply corrections in a separate later job | A window in which `main` shows uncorrected numbers; a rebuild without the second job silently drops them | Two versions of the truth in circulation |

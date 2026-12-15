@@ -61,3 +61,6 @@ spark-events/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Benchmark outputs (DuckDB curated copies etc.)
+scratch/

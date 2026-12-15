@@ -267,7 +267,7 @@ def discover(root: Path, source: str, threads: int = 16) -> list[SourceFile]:
             f"layout. Nothing was written.\n  - {shown}{more}\n"
             "If the change is intended, add a contract in src/kloudkart/sources.py "
             "and map it to the curated columns, then run again. "
-            "See docs/runbook.md, section 6.")
+            "See runbooks/recovery.md, section 6.")
     return [r for r, _ in results if r]
 
 

@@ -17,7 +17,7 @@ All write-ups are in [docs/](docs/).
 | [memo.md](docs/memo.md) | The answer for Nana, in business language |
 | [data_findings.md](docs/data_findings.md) | Every data problem, how it was found, what it does to the numbers, row reconciliation |
 | [runtime_report.md](docs/runtime_report.md) | Measurements: the Pandas failure, Spark runs, tuning, file layout, targets |
-| [decisions/](docs/decisions/) | Decision records: [001 distributed processing](docs/decisions/ADR-001-distributed-processing.md), [002 table layout](docs/decisions/ADR-002-table-layout.md), [003 duplicates and corrections](docs/decisions/ADR-003-duplicates-and-corrections.md), [004 uneven work](docs/decisions/ADR-004-uneven-work.md), [005 measuring lift](docs/decisions/ADR-005-measuring-lift.md), [006 contracts and write-audit-publish](docs/decisions/ADR-006-contracts-and-write-audit-publish.md) |
+| [decisions/](decisions/) | Decision records: [001 distributed processing](decisions/ADR-001-distributed-processing.md), [002 table layout](decisions/ADR-002-table-layout.md), [003 duplicates and corrections](decisions/ADR-003-duplicates-and-corrections.md), [004 uneven work](decisions/ADR-004-uneven-work.md), [005 measuring lift](decisions/ADR-005-measuring-lift.md), [006 contracts and write-audit-publish](decisions/ADR-006-contracts-and-write-audit-publish.md) |
 | [runbooks/recovery.md](runbooks/recovery.md) | On call: did it finish, recover, re-run a month, roll back |
 | [postmortems/](postmortems/) | Incident write-ups, and the template for new ones |
 | [improvement.md](docs/improvement.md) | The improvement beyond the brief |

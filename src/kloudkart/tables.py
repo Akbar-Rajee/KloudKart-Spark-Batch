@@ -7,7 +7,7 @@ snapshot history survive every run. That is what lets an auditor look at the
 figures from before Finance's corrections, and what lets the requirement
 changes land without rewriting two years of data.
 
-Layout choices are explained in docs/decisions/ADR-002-table-layout.md.
+Layout choices are explained in decisions/ADR-002-table-layout.md.
 """
 
 from __future__ import annotations

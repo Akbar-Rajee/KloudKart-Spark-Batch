@@ -2,7 +2,7 @@
 
 * Status: accepted
 * Date: 2026-12-12
-* Related: `src/kloudkart/marts.py`, `marts.promo_performance`, `marts.promo_baseline_days`, [memo.md](../memo.md)
+* Related: `src/kloudkart/marts.py`, `marts.promo_performance`, `marts.promo_baseline_days`, [memo.md](../docs/memo.md)
 
 ## Context
 
@@ -14,7 +14,7 @@ a definition, and each definition moves the answer:
 * Orders per day grow 73 % over the two years (2,797 to 4,845), while
   ordinary-day retail revenue stays flat (quarterly means within ±12 %, no
   trend). December 1-24 runs about 1.47x and January 1-10 about 0.76x (daily
-  series, [data_findings.md](../data_findings.md) F-14). A naive "average day"
+  series, [data_findings.md](../docs/data_findings.md) F-14). A naive "average day"
   baseline credits promotions with seasonality, and would credit them with
   growth in any measure that does grow.
 * Weekdays differ by up to ~33 % (Saturday high, Sunday low).

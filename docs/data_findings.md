@@ -22,7 +22,7 @@ Nana's decision is which promotions to run again. The figure that decides it
 is the retail revenue lift: revenue in a promotion's window, divided by the
 mean of the same clock window on comparable ordinary days (same weekday, five
 weeks either side, same season, no promotion, not a dark day), minus one. The
-one reseller account is set aside (ADR-005, [decisions/ADR-005-measuring-lift.md](decisions/ADR-005-measuring-lift.md)).
+one reseller account is set aside (ADR-005, [decisions/ADR-005-measuring-lift.md](../decisions/ADR-005-measuring-lift.md)).
 
 `python kk.py impact` starts from the corrected history and reintroduces one
 problem at a time, recomputing every promotion's lift against the same

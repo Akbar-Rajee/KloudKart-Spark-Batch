@@ -160,4 +160,4 @@ on `product_id` through a shuffle (or order lines on `customer_id`, where one bu
 buyer dominates), all of that product's rows go to one task. Join lookups with a
 broadcast hint instead: `SELECT /*+ BROADCAST(p) */ ... JOIN lake.curated.products p
 USING (product_id)`. We measured this as 2x faster with no straggler
-([ADR-004](decisions/ADR-004-uneven-work.md)).
+([ADR-004](../decisions/ADR-004-uneven-work.md)).

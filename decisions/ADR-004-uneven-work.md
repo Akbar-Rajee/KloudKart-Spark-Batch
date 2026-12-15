@@ -4,9 +4,9 @@
 * Date: 2026-12-12
 * Deciders: data engineer (author)
 * Related: [ADR-002](ADR-002-table-layout.md) (layout), [ADR-003](ADR-003-duplicates-and-corrections.md) (duplicates),
-  [runtime_report.md](../runtime_report.md) §3-4, `evidence/stages/tuned-full-v2.md`,
+  [runtime_report.md](../docs/runtime_report.md) §3-4, `evidence/stages/tuned-full-v2.md`,
   `evidence/stages/tuned-full-under-swap.md`, `evidence/skew/skew_experiments.md`,
-  [data_findings.md](../data_findings.md) D-8
+  [data_findings.md](../docs/data_findings.md) D-8
 
 ## Context
 
@@ -103,7 +103,7 @@ rebuild: 29.4 min (under host swap) down to 18.7 min.
 * Any new join on events or order lines must state its strategy: broadcast if
   the other side is a lookup (it always has been so far), otherwise rely on
   adaptive skew-join and check the stage report's skew column.
-  [querying.md](../querying.md) says the same for analysts' ad-hoc queries.
+  [querying.md](../docs/querying.md) says the same for analysts' ad-hoc queries.
 * The skew-join threshold is Spark's default (256 MB) in the pipeline. At
   today's volume no shuffle partition reaches it. The experiment lowered it to
   16 MB for a 6-month sample, and that scaling is recorded in the script.

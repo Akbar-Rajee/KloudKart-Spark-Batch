@@ -2,8 +2,8 @@
 
 * Status: accepted
 * Date: 2026-12-12 (revised 2026-12-15 after re-running the pipeline on the regenerated history)
-* Deciders: data engineer (author), answering Nana's budget question ([memo](../memo.md))
-* Related: [runtime report](../runtime_report.md) §1, §2, §6, §7; `evidence/baseline/`, `evidence/scale/`;
+* Deciders: data engineer (author), answering Nana's budget question ([memo](../docs/memo.md))
+* Related: [runtime report](../docs/runtime_report.md) §1, §2, §6, §7; `evidence/baseline/`, `evidence/scale/`;
   [ADR-003](ADR-003-duplicates-and-corrections.md) (the dedupe algorithm every engine below runs);
   [ADR-004](ADR-004-uneven-work.md) (skew)
 
@@ -13,7 +13,7 @@ Two years of history: 107,933,783 raw events in 9,233 Parquet files (2.05 GB
 compressed) and 5,302,360 order lines. Options A, B and the 3x scaling below
 were measured on 12 December on an earlier generation of the history of the
 same size (107,972,662 events in 9,226 files); option C was measured on both
-([runtime report](../runtime_report.md), "Which history each measurement
+([runtime report](../docs/runtime_report.md), "Which history each measurement
 used"). The targets are a full rebuild in under
 20 minutes and one month in under 3 minutes, on "the lab machine": one box with
 4 CPU and 6 GB for the job. Nana wants to know whether she must pay for a
@@ -109,7 +109,7 @@ runtime report says so wherever it uses them.
 * The pipeline stays on Spark in `local` mode, and every number in this repo
   can be reproduced on one laptop-class machine.
 * The monthly job is the daily operation, not the full rebuild. A full rebuild
-  is a recovery tool ([runbook](../../runbooks/recovery.md) §2). Missing the 20-minute target
+  is a recovery tool ([runbook](../runbooks/recovery.md) §2). Missing the 20-minute target
   at 3x delays recovery, not the business. Missing the 3-minute month target at
   3x is the earlier and more important signal.
 * Disk runs out first on the lab machine, before CPU or memory: the 3x run

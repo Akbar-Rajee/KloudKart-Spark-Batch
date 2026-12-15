@@ -61,7 +61,7 @@ OTHER = {
     "deps": "install pytest and duckdb into .pylibs (needed by test and duckdb)",
     "test": "run the unit tests",
     "baseline": "Pandas script on the 2 GB laptop: baseline [datasets...]",
-    "duckdb": "DuckDB alternative: duckdb [laptop | spark] [replicas]",
+    "duckdb": "DuckDB alternative: duckdb [laptop | spark] [replicas] [dataset]",
     "tuning": "tuning ladder on the scale_0.1 copy in the bench environment",
     "stage-report": "stage timings from the history server: stage-report APP_ID|latest [--label L]",
 }
@@ -160,15 +160,16 @@ def cmd_duckdb(rest: list[str]) -> None:
     Spark job is running: they would share the host's memory."""
     box = rest[0] if rest else "laptop"
     replicas = rest[1] if len(rest) > 1 else "1"
+    dataset = rest[2] if len(rest) > 2 else "history"   # e.g. dev, scale_0.25
     if box not in ("laptop", "spark"):
-        raise Failed("usage: duckdb [laptop | spark] [replicas]")
+        raise Failed("usage: duckdb [laptop | spark] [replicas] [dataset]")
     mem = os.environ.get("KK_DUCKDB_MEM", "1500MB" if box == "laptop" else "5GB")
     threads = 2 if box == "laptop" else 4
     line = (f"PYTHONPATH={CONTAINER_PYTHONPATH} python {WORK}/src/bench/mem_probe.py "
-            f"--label duckdb:{box}:{replicas}x:{mem} "
+            f"--label duckdb:{box}:{dataset}:{replicas}x:{mem} "
             f"--out {WORK}/evidence/baseline/single_machine.jsonl -- "
-            f"python {WORK}/src/bench/duckdb_pipeline.py --data {DATA}/history "
-            f"--out {WORK}/scratch/duckdb_{box}_{replicas}x --memory-limit {mem} "
+            f"python {WORK}/src/bench/duckdb_pipeline.py --data {DATA}/{dataset} "
+            f"--out {WORK}/scratch/duckdb_{box}_{dataset}_{replicas}x --memory-limit {mem} "
             f"--threads {threads} --replicas {replicas} --max-spill 8GB")
     code = (in_laptop if box == "laptop" else in_spark)(line, check=False)
     print(f"exit code: {code}")

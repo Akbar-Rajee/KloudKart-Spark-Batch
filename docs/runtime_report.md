@@ -181,7 +181,7 @@ nothing).
 ## 4. File layout experiments
 
 The full write-up and decision are in
-[ADR-002](decisions/ADR-002-table-layout.md). Command: `python kk.py layout`
+[ADR-002](../decisions/ADR-002-table-layout.md). Command: `python kk.py layout`
 (`src/bench/layout.py`). Data: the last 6 months of curated events (31.6 M rows)
 copied into throw-away tables. Three queries in the shape of real questions,
 each run once to warm up and three times measured (median); bytes and files come
@@ -303,7 +303,7 @@ in the same memory probe. Commands: `python kk.py duckdb laptop 1` and
 | Spark box 4 CPU / 6 GB | 5 GB | did not finish: grew to 6.2 GB resident (over its own limit), then paged without progress (58 M major faults); stopped at 854 s |
 | Spark box 4 CPU / 6 GB | 3 GB | same: 6.2 GB within 15 s, ~68,000 major faults/s, spill stalled; stopped at ~6 min |
 
-Conclusion ([ADR-001](decisions/ADR-001-distributed-processing.md)): on this data
+Conclusion ([ADR-001](../decisions/ADR-001-distributed-processing.md)): on this data
 the limit is not CPU but one process's memory for 108 M distinct keys and 9,226
 readers. Spark's per-task memory bound is what lets the same box finish.
 

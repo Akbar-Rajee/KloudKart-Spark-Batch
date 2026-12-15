@@ -13,7 +13,7 @@ between two exports of the same month ([data_findings.md](data_findings.md),
 F-08).
 
 "Normal" is a guess. A lift compares this window with the same clock window on
-comparable ordinary days ([ADR-005](decisions/ADR-005-measuring-lift.md)).
+comparable ordinary days ([ADR-005](../decisions/ADR-005-measuring-lift.md)).
 5 promotions have fewer than four such days (holiday seasons, back-to-back
 promotions), and 1 has none at all, so their lift is either fragile or
 undefined.
