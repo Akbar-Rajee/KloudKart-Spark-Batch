@@ -1,0 +1,376 @@
+# Runtime report: Kloud Kart history
+
+Every number below was taken inside the provided containers with their pinned
+limits (Spark: 4 CPU / 6 GB; laptop: 2 CPU / 2 GB) and read back from files under
+`evidence/` that the run itself wrote. No limit was raised for any measurement.
+There was no measurement template in the course materials, so every measurement
+records the same fields: what ran, on what data, under which limits, the command
+that reproduces it, the result, and the evidence file.
+
+| § | Measurement | Verdict |
+|---|---|---|
+| 1 | Pandas script on the 2 GB laptop | fails at 3 % of the history; survives 2 % at 1.57 GiB |
+| 2 | The full rebuild in Spark, with stage evidence | 20 min 44 s (job) on this history with the 3.5 GB heap, all rows reconciled; with the earlier 4 GB heap 2 of 5 runs were killed for memory |
+| 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | 330 -> 220 s on a 10 % sample; 29.4 -> 18.5 min full (earlier generation) |
+| 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
+| 5 | The targets: 20 min full, 3 min one month | month met (2 min 49 s); full missed by 44 s on this history (20 min 44 s; met at 18 min 28 s on the earlier generation) |
+| 6 | Single-machine alternative (DuckDB) | does not finish on either box |
+| 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
+| 8 | Table maintenance: compaction, expiry, orphans | events 3.26 -> 1.66 GB on disk; 64 -> 1 files for corrections |
+
+### Which history each measurement used
+
+The history was regenerated for cohort `Cohort-1` and the pipeline re-run on it
+on 15 December 2026. The data diagnosis, the promotion figures, the full
+rebuild with its stage breakdown, the one-month reprocess and the month
+check (sections 2 and 5) were measured on this history. The benchmark
+sections (1, 3, 4, 6, 7, 8) were
+measured on 12 December 2026 on an earlier generation of the history of the
+same size and shape (107,972,662 raw events in 9,226 files, against
+107,933,783 in 9,233 now; 5,301,916 order lines against 5,302,360) and have not
+been re-run. They compare engines, settings and layouts on the same input, so
+their conclusions carry over, but their absolute numbers are from that
+generation. Each can be re-run on this history with the command in its
+section.
+
+## 1. The analyst's Pandas script on the laptop
+
+| | |
+|---|---|
+| What ran | the analyst's script, unmodified (now `src/analyst_promo_report.py`) |
+| Where | compose service `pandas` (profile `baseline`): 2 CPU, 2 GB, no swap inside the limit |
+| Data | the same cohort (`Cohort-1`) generated at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (`python kk.py generate 0.01 0.03 0.05 0.1` for the partial copies, `generate dev` for 2 %, `generate` for the full history) |
+| Probe | `src/bench/mem_probe.py`: kernel cgroup peak (`memory.peak`), cgroup memory sampled every 0.75 s, peak RSS of the child, OOM-kill flag |
+| Command | `python kk.py baseline` |
+| Evidence | `evidence/baseline/pandas.jsonl`, `evidence/logs/pandas_baseline.log`, `evidence/baseline/report_*.csv` |
+
+| scale | events | order lines | result | wall s | peak memory (cgroup) | peak RSS |
+|---|---:|---:|---|---:|---:|---:|
+| 1 % | 1,078,526 | 53,272 | finished, 74 promotions | 30.1 | 0.91 GiB | 0.84 GiB |
+| 2 % (`dev`) | 2,161,783 | 106,135 | finished, 74 promotions | 34.6 | 1.57 GiB | 1.48 GiB |
+| 3 % | ~3.2 M | ~159 k | killed by the kernel (OOM, exit 137) | 35.6 | 2.00 GiB (limit) | 1.94 GiB |
+| 5 % | ~5.4 M | ~265 k | OOM-killed | 34.3 | 2.00 GiB | 2.03 GiB |
+| 10 % | ~10.8 M | ~530 k | OOM-killed | 29.1 | 2.00 GiB | 2.03 GiB |
+| 100 % | 107,972,662 | 5,301,916 | OOM-killed while still reading files | 23.1 | 2.00 GiB | 2.02 GiB |
+
+The largest scale it survives is 2 % of the history (2.16 M events). At 3 % it is
+killed. The probe's memory timeline shows where and why.
+
+Where it dies. For 1-10 % the first ~22 s read 9,198 files one by one into a
+Python list of DataFrames, and memory climbs slowly from 0.12 to 0.27 GiB. Then
+`pd.concat` builds one frame from them while the list is still alive, and the
+`merge` with the catalogue makes a second full copy with one more column. Memory
+jumps from 0.3 to 1.7 GiB in ten seconds and the kernel kills the process at the
+2 GiB line. At full scale it never gets that far: the list of 9,226 per-file
+frames alone passes 2 GiB at 23 s.
+
+Why. The script holds every event, every column, in memory at once, and at the
+peaks it holds it two or three times over (list, concatenated frame, merged
+frame). String ids (`event_id`, `session_id`, `order_id`) are Python objects of
+~60-80 bytes each, against the 8-16 bytes they take in Parquet. The peak cost is
+~610 MiB per million events (the slope between the 1 % and 2 % runs), so the
+full history would need about 66 GiB of memory to finish: 33x what the laptop
+has. A bigger laptop does not fix this.
+
+What it means for the decision. Rewriting the script to read only the needed
+columns would move the line (maybe to 10 %), not remove it. Any design that
+materialises the whole history in one process's memory fails. We need a design
+that streams through the data in bounded memory. Section 2 (one machine,
+distributed engine) and section 6 (one machine, single-process columnar engine)
+are the two candidates we measured.
+
+## 2. The same job in Spark, with stage evidence
+
+| | |
+|---|---|
+| What ran | `python kk.py rebuild` (`src/kloudkart/jobs/build.py`): every source read with its explicit schema, validated, de-duplicated, corrected, reconciled, marts built, published |
+| Where | `kloudkart-spark-1`: Spark 4.1.2 `local[4]`, 4 CPU / 6 GB, profile `tuned` (`src/kloudkart/session.py`), heap 3.5 GB (§5) |
+| Run | `rebuild-20261215T203641Z-a58c57`, app `local-1797366987829`, 2026-12-15, on this history |
+| Evidence | `evidence/runs/prod/rebuild-20261215T203641Z-a58c57.json` (phases, facts), `evidence/stages/full-2026-12-15-heap3500.{md,json}` (history-server REST API: every stage's tasks, shuffle, spill, task-time spread), `evidence/logs/memory_rebuild_2026-12-15_heap3500_timed.tsv` (container memory every 2 s) |
+
+| phase | s | what dominates (stage evidence) |
+|---|---:|---|
+| events | 922 | 108 M rows decoded once by the key scan (stage 40: 316 s, 1.6 GB shuffle, 1.2 GB spilled to disk), the duplicate list saved (stage 42: 91 s), then the rows decoded again for the write (stage 53: 236 s map side, 4.5 GB shuffle; stage 55: 258 s write, no spill). The dropped copies are read back from the one file that holds them |
+| order_lines | 109 | 5.3 M lines; 4.2 GB spilled in memory, 387 MB to disk |
+| finance_corrections | 26 | MERGE of 1,852 corrections into staging |
+| reconcile_and_quality_gate | 65 | row accounting against Parquet footers, the check that every removed copy is in the quarantine, plus the error-severity quality checks (`src/kloudkart/quality.py`) |
+| marts | 100 | hourly mart from events and lines; promotion figures from the hourly mart; 2.8 GB spilled in memory, 43 MB to disk |
+| other (sources, reference, publish) | 17 | |
+| total | 1,244 | |
+
+Spark finishes where Pandas cannot because no step holds the history in memory.
+The events phase moved 30.7 GB of aggregation state through memory in bounded
+pieces (2.8 GB reached disk). Every one of the 107,933,783 raw events is
+accounted for: 107,405,412 curated + 528,371 duplicate copies (each kept in
+`curated.quarantine`) + 0 unexplained, and 5,302,360 order lines = 5,081,952
+curated + 220,408 superseded copies (also kept) (`lake.audit.reconciliation`).
+
+Where the time goes: the events phase is 74 % of the run and is bound by Parquet
+decode and hashing on 4 cores. The big stages keep all four cores busy (task
+time / (stage time x 4) = 1.00 for stages 40 and 53, see ADR-004). The raw
+files are decoded twice, once for the key scan and once for the write. Merging
+both passes would need the whole curated history in memory or on disk once
+more, so we kept two cheap scans.
+
+The smaller heap shows here: marts and order lines spill more than with the
+4 GB heap (marts 2.8 GB in memory against none; order lines 387 MB to disk
+against 210 MB), which costs seconds, not minutes. The same breakdown for the
+4 GB heap is in `evidence/stages/full-2026-12-15-memory.md`; for the earlier
+generation (1,108 s), in `evidence/stages/tuned-full-v2.md`.
+
+## 3. Tuning: before and after
+
+There are two kinds of evidence. The ladder is the same full rebuild of a 10 %
+sample (10.8 M events, but the full 9,198 + 25 files, so per-file costs are at
+full scale) under one profile at a time, each step its own Spark application
+with a stage report from the history server. The full-scale fixes are the two
+changes found in the stage evidence of the first full rebuild, measured on the
+whole history.
+
+| | |
+|---|---|
+| Command | `python kk.py tuning` (profiles in `src/kloudkart/session.py`; runs with `KK_ENV=bench`, so production tables are never touched) |
+| Where | Spark box, 4 CPU / 6 GB, one step at a time, nothing else running |
+| Evidence | `evidence/tuning/ladder.jsonl` (wall time, app id per step), `evidence/stages/tuning-<step>.{md,json}` (stages, tasks, shuffle, spill, skew) |
+
+### 3a. Partitions, shuffle and adaptive execution (10 % sample)
+
+| step | change from the step above | wall s | tasks | shuffle written MB | spill to disk MB | events phase s | marts phase s (tasks) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | Spark 4.1 defaults (adaptive execution already on) | 330 | 12,171 | 1,337 | 0 | 194 | 56 (704) |
+| 2 | adaptive execution off | 394 | 18,477 | 1,368 | 0 | 199 | 108 (3,672) |
+| 3 | still off, shuffle partitions 200 -> 48 | 316 | 12,072 | 1,336 | 0 | 180 | 76 (936) |
+| 4 | production profile `tuned`: adaptive on, 64 partitions coalesced to 128 MB, small files packed into one read task (1 MB open cost), driver-side file listing, zstd shuffle files, 75 % of heap for execution | 230 | 692 | 611 | 0 | 121 | 61 (284) |
+| 7 | step 4 repeated at the end (noise check) | 220 | 692 | 611 | 0 | 112 | 62 (284) |
+
+Adaptive execution matters most on the small stages. Turning it off (step 2)
+adds 64 s, almost all in the marts (56 s -> 108 s), because without it every
+small aggregation runs 200 tasks of a few kilobytes each. Fixing the partition
+count by hand (step 3) recovers part of that; adaptive coalescing does it per
+stage without a guess.
+
+At this scale the cost was tasks, not data. Defaults ran 12,171 tasks for
+10.8 M events, 9,811 of them in the events phase: Spark listed the 9,198 files
+with a distributed job (one task per file) and packed only a few micro-batch
+files into each read task (4 MB default open cost). With driver-side listing and
+a 1 MB open cost the events phase runs 189 tasks and takes 121 s instead of
+194 s.
+
+zstd for shuffle files halves the bytes the shuffle writes to the laptop disk
+(1,337 -> 611 MB here; 6.1 GB instead of ~12 GB in a full rebuild), and that is
+what the disk guard watches.
+
+Run-to-run noise: steps 4 and 7 are the same profile and took 230 s and 220 s,
+so differences under ~5 % are not evidence.
+
+### 3b. The two full-scale fixes (whole history)
+
+| change | before | after | evidence |
+|---|---|---|---|
+| Duplicate removal on narrow keys instead of a window over full rows (ADR-003): one aggregate over (event id, hash of the payload, file order) finds the 429,929 duplicated ids and accounts for every row in the same pass; the write keeps the first copy with a broadcast join | window: 10.7 GB shuffled, 69 GB spilled (live snapshot of the first build) | key scan: 1.6 GB shuffled, 1.1 GB spilled to disk | `evidence/stages/v1-window-dedupe-full-live-*.json`, `tuned-full-v2.md` stage 40 |
+| same, on the 10 % ladder sample | step 5: 270 s, 1,011 MB shuffled, 670 MB to disk | step 4/7: 220-230 s, 611 MB, 0 MB | `tuning-5-tuned-window-dedupe.md` |
+| Hash write distribution instead of range (migration M003; ADR-004): range sampling re-read all raw files twice and its write spilled | v1: sampling stages 163 s + 126 s, write stage 460 s with 3.3 GB spill | v2: no sampling stages, write stage 217 s, no spill | `tuned-full-under-swap.md` vs `tuned-full-v2.md` |
+| same, on the 10 % ladder sample | step 6: 258 s, 200 MB to disk | step 7: 220 s, 0 MB | `tuning-6-tuned-range-write.md` |
+| Both together, full rebuild | 1,763 s (29 min 23 s; host swapping, so partly inflated) | 1,108 s (18 min 28 s) | `evidence/runs/prod/rebuild-*` |
+
+Settings we tried and did not keep: daily partitions and sorted files (§4,
+ADR-002), and a smaller `maxPartitionBytes` to even out input splits (ADR-004:
+the big stages already keep all four cores busy, so it would add tasks and gain
+nothing).
+
+## 4. File layout experiments
+
+The full write-up and decision are in
+[ADR-002](decisions/ADR-002-table-layout.md). Command: `python kk.py layout`
+(`src/bench/layout.py`). Data: the last 6 months of curated events (31.6 M rows)
+copied into throw-away tables. Three queries in the shape of real questions,
+each run once to warm up and three times measured (median); bytes and files come
+from Iceberg's scan metrics. Evidence: `evidence/layout/layout_experiments.{md,json}`.
+
+| layout | files | MB | write s | Adwoa 90 days: s / MB read / files | flash 2 h: s / MB read | full scan s |
+|---|---:|---:|---:|---|---|---:|
+| raw exports as they arrived | 186 | 537 | - | 3.42 / 537 / 186 | 0.74 / 537 | 3.08 |
+| monthly, zstd, unsorted (chosen) | 7 | 503 | 95 | 1.65 / 260 / 4 | 0.30 / 78 | 0.89 |
+| monthly, zstd, sorted | 11 | 499 | 136 | 1.53 / 259 / 6 | 0.29 / 78 | 0.79 |
+| daily, zstd, sorted | 188 | 472 | 139 | 1.83 / 240 / 93 | 0.15 / 3 | 1.38 |
+| daily, 8 MB files (un-compacted daily writes) | 184 | 472 | 108 | 1.69 / 239 / 91 | 0.13 / 3 | 1.28 |
+| unpartitioned, sorted | 5 | 503 | 138 | 1.49 / 283 / 3 | 0.42 / 110 | 0.83 |
+| monthly, snappy | 12 | 699 | 135 | 1.41 / 362 / 7 | 0.30 / 109 | 1.02 |
+| monthly, gzip | 11 | 493 | 154 | 1.36 / 255 / 6 | 0.34 / 77 | 0.77 |
+
+zstd is 28 % smaller than snappy for the same speed. Daily partitions read 17x
+more files for no gain on Adwoa's 90-day question; they win only the 2-hour
+flash query, which already takes 0.3 s. Sorting inside files costs 43 % more
+write time and buys no file skipping on these queries. The raw exports are 2-4x
+slower to query than any curated layout.
+
+## 5. Did the targets hold?
+
+On this history (15 December 2026):
+
+| target | measured | runs | verdict |
+|---|---|---|---|
+| full rebuild < 20 min | 1,243.7 s (20 min 44 s) with the 3.5 GB heap; with the 4 GB heap 1,314-1,777 s in 3 successful runs and 2 runs killed for memory | `rebuild-20261215T203641Z-a58c57` (3.5 GB); the 4 GB runs are listed below | **missed by 44 s** |
+| one month < 3 min, other months untouched | 168.6 s (2 min 49 s) for 2025-11, including the month check's own reprocess | `reprocess_month-20261215T152849Z-cbd6a1` | met, 11 s to spare |
+| month = full rebuild for that month | identical row-for-row for 2025-11 on every table; the 30 event files and 23 order-line files of the other months are the very same files | `python kk.py verify-month 2025-11`, `evidence/verify/prod/2025-11.json` | met |
+
+On the earlier generation (12 December 2026), the same pipeline without the
+quarantine of removed copies met both: 18 min 28 s full
+(`rebuild-20261212T084220Z-e5ed28`) and 152-169 s for a month (6 runs: 2025-11
+x3, 2026-02, 2026-03 x2), identical to the full rebuild for 2025-11, 2026-02
+and 2026-03.
+
+Why the full rebuild misses today. The run-to-run difference is almost all in
+the events phase: 1,018 s against 837 s on 12 December; everything else is
+296 s against 271 s. The quarantine of removed copies adds one extra read of
+one file (the resend file, 528,371 rows), which is seconds, not minutes. The
+machine is the variable. The same day's two earlier full rebuilds show it:
+
+| run (15 Dec) | code | result | evidence |
+|---|---|---|---|
+| `rebuild-20261215T090507Z-3ac9c1` | before the quarantine change | killed by the kernel in the marts phase after 1,115 s: the container hit its 6 GB limit (`memory.events oom_kill 1`), JVM heap at its 4 GB ceiling (3,999 MB peak) | history server app `local-1797325494027`; `audit.runs` shows "no end record" |
+| `rebuild-20261215T133617Z-698049` | before the quarantine change | succeeded in 1,776 s; container memory at the 6 GB ceiling for the run (`memory.peak` 6,144 MB), events phase 1,149 s | `evidence/runs/prod/rebuild-20261215T133617Z-698049.json` |
+| `rebuild-20261215T150636Z-70eb9d` | with the quarantine change | succeeded in 1,314 s, no OOM kill | `evidence/runs/prod/rebuild-20261215T150636Z-70eb9d.json` |
+| `rebuild-20261215T155055Z-fd051f` | quarantine change, no second raw pass for rejected rows | killed by the kernel in the marts phase after 1,089 s (`oom_kill`) | `evidence/logs/rebuild_full_final.log` (overwritten by the next run); history server app `local-1797349845076` |
+| `rebuild-20261215T163159Z-764aec` | same, with memory tracking | succeeded in 1,476 s (events 1,103 s, marts 108 s); 106 MB from the limit at its peak | `evidence/runs/prod/rebuild-20261215T163159Z-764aec.json`, `evidence/logs/memory_rebuild_2026-12-15.tsv`, `evidence/stages/full-2026-12-15-memory.md` |
+| `rebuild-20261215T170101Z-7d635e` | heap lowered to 3.5 GB | succeeded, 816 MB from the limit at its peak; its time (12,895 s) is not usable: the host slept for 3 h 11 min during the events phase (gap in the memory samples 17:06:50-20:18:22) | `evidence/logs/rebuild_full_heap3500.log`, `evidence/logs/memory_rebuild_2026-12-15_heap3500.tsv` |
+| `rebuild-20261215T203641Z-a58c57` | heap 3.5 GB, host kept awake (largest sample gap 3 s) | **succeeded in 1,244 s** (events 922 s, order lines 109 s, corrections 26 s, reconcile 65 s, marts 100 s); 719 MB from the limit at its peak | `evidence/runs/prod/rebuild-20261215T203641Z-a58c57.json`, `evidence/logs/rebuild_full_heap3500_timed.log`, `evidence/logs/memory_rebuild_2026-12-15_heap3500_timed.tsv`, `evidence/stages/full-2026-12-15-heap3500.md` |
+
+The killed run is also the incident-drill scenario: it left `main` untouched
+and the next run recovered (see the [runbook](../runbooks/recovery.md)).
+
+So the 20-minute target is marginal on this machine: met with ~8 % to spare on
+the earlier generation, missed by 44 s (4 %) on this history with the memory
+fix below, and by 10-50 % before it. We report it as missed. The cheapest
+ways to buy the margin back are in ADR-001 (one larger machine) and ADR-004.
+
+### Why two runs were killed: memory outside the Java heap
+
+The run at 16:32 (4 GB heap) recorded the container's memory every 2 s
+(`src/bench/mem_sampler.sh`, `evidence/logs/memory_rebuild_2026-12-15.tsv`)
+and Spark's process-tree metrics. Peaks:
+
+| what | peak | note |
+|---|---:|---|
+| container, all memory (cgroup `memory.current`) | 6,144 MB | at the 6 GB limit from minute 2; the kernel keeps it there by evicting page cache |
+| memory that cannot be evicted (`anon`) | 6,038 MB | in the marts phase; 106 MB short of a kill |
+| Java process, resident | 5,477 MB | 4 GB heap (full, Spark reports 3,886-4,000 MB) + ~1.5 GB outside the heap: compression buffers, garbage-collector and thread memory, direct buffers |
+| Python driver process | 704 MB | the PySpark driver; it peaks while query results and plans come back |
+
+Spark's own process-tree metrics for the same run agree: Java resident
+5,478 MB (heap 4,073 MB) and Python 674 MB, 6,152 MB together. Java plus Python
+need up to ~6.2 GB of memory that cannot be evicted in a 6 GB container. Spark
+spills its own heap safely, but nothing limits the memory outside it, so
+whether a run survives the marts phase (many small jobs at once) depends on
+timing: 3 of 5 survived. In `local` mode Spark reserves no "memory overhead"
+for that part, as it would on a cluster, so we must leave the room ourselves.
+
+The fix: the heap in `spark-defaults.conf` went from 4 GB to 3.5 GB. The
+container limit (4 CPU, 6 GB) is unchanged; only the split inside it moved.
+
+| | 4 GB heap (16:32) | 3.5 GB heap (17:01, slept) | 3.5 GB heap (20:36) |
+|---|---:|---:|---:|
+| result | survived (2 other runs killed) | survived | survived |
+| peak memory that cannot be evicted | 6,038 MB | 5,328 MB | 5,425 MB |
+| headroom before a kill | 106 MB | 816 MB | 719 MB |
+| Java process peak | 5,477 MB | 4,770 MB | 4,862 MB |
+| Python process peak | 704 MB | 706 MB | 707 MB |
+| full rebuild | 1,476 s | (slept) | **1,244 s** |
+
+A smaller heap means Spark spills a little more of its own data to disk, but
+the measured run was the fastest of the day, so the cost is not visible next
+to the run-to-run spread. Two clean runs are not proof that a kill can never
+happen; ~0.7 GB of headroom is the margin, and the memory sampler
+(`src/bench/mem_sampler.sh`) is how to re-check it after any change.
+
+The first full rebuild on the earlier generation (before the fixes in §3) took
+29 min 23 s (1,763 s) under host swap (`evidence/stages/tuned-full-under-swap.md`).
+The first month reprocess failed safely (`evidence/stages/month-2025-11-failed.md`):
+Iceberg refused a delete that would split files, and we fixed it with
+delete-then-append on the marts.
+
+## 6. The single-machine alternative, actually run
+
+DuckDB 1.4.1 running the same algorithm (`src/bench/duckdb_pipeline.py`), wrapped
+in the same memory probe. Commands: `python kk.py duckdb laptop 1` and
+`python kk.py duckdb spark 1`, with the DuckDB memory limit set through
+`KK_DUCKDB_MEM` (e.g. `KK_DUCKDB_MEM=3GB`). Full table and observations:
+`evidence/baseline/single_machine.md`.
+
+| box | DuckDB limit | result |
+|---|---|---|
+| laptop 2 CPU / 2 GB | 1.5 GB, 1 GB | OOM-killed in 8-9 s |
+| Spark box 4 CPU / 6 GB | 5 GB | did not finish: grew to 6.2 GB resident (over its own limit), then paged without progress (58 M major faults); stopped at 854 s |
+| Spark box 4 CPU / 6 GB | 3 GB | same: 6.2 GB within 15 s, ~68,000 major faults/s, spill stalled; stopped at ~6 min |
+
+Conclusion ([ADR-001](decisions/ADR-001-distributed-processing.md)): on this data
+the limit is not CPU but one process's memory for 108 M distinct keys and 9,226
+readers. Spark's per-task memory bound is what lets the same box finish.
+
+## 7. Three times the volume
+
+Measured on the earlier generation (see the note at the top); the estimates
+below apply its ratios to this history's 1x times. Measured with
+`src/bench/scale.py`, run as
+`python kk.py scale --replicas 3 --scope 2025-11`. Rows are replicated in flight
+with distinct ids, so no 3x copy is stored. We could not run a full 3x rebuild:
+it needs ~25 GB of free disk and the lab machine has 15-17 GB. Evidence:
+`evidence/scale/scale_test.jsonl`.
+
+| measured | 1x | 3x | 3x / 1x |
+|---|---:|---:|---:|
+| events phase, month 2025-11 (7.2 M raw rows) | 71.5 s | 159.1 s | 2.23 |
+| key scan, full history (108 M raw rows) | 418.0 s | 958.1 s | 2.29 |
+| duplicate ids found | 429,929 | 1,289,787 | 3.00 (exact) |
+
+| estimate (not measured end to end) | at 3x | target | |
+|---|---:|---:|---|
+| full rebuild | 48-62 min (1,244 s x 2.3-3.0) | 20 min | missed on this box |
+| one month | 4-8 min (events phase 56 s x 2.23, the other 113 s x 1-3) | 3 min | missed on this box |
+
+Neither 3x run came near the memory limit; they are slower, not failing.
+ADR-001 sets out what that means for buying hardware.
+
+## 8. Table maintenance: compaction, snapshot expiry, orphan clean-up
+
+| | |
+|---|---|
+| Command | `python kk.py maintain` (`src/kloudkart/jobs/maintenance.py`): per published table, drop the staging branch if its snapshot is already published, compact small files (`rewrite_data_files`, target 128 MB), expire snapshots (older than `--retain-days 7`, keeping the last `--retain-last 10` and every tagged snapshot), remove orphan files |
+| Evidence | `evidence/maintenance/prod/*.json` (before/after per table), `evidence/logs/maintenance_final.log` |
+
+Run 1, the morning after the first rebuild (`maintenance-20261212T072601Z-43217f`,
+the policy's first real test). The events table's staging branch still pinned
+the pre-rebuild files, so expiry could not remove them. Once the branch was
+dropped (it was already published), expiry removed 54 data files:
+
+| events | before | after |
+|---|---:|---:|
+| snapshots | 2 | 1 |
+| files on disk (data + metadata) | 101 | 47 |
+| bytes on disk | 3.26 GB | 1.66 GB |
+
+Run 2, end of day (`maintenance-20261212T113133Z-3496dc`, 110 s), after a full
+rebuild, six month reprocesses and five migrations had each committed new
+snapshots:
+
+| table | data files before -> after | files < 16 MB | what compaction did |
+|---|---|---|---|
+| finance_corrections | 64 -> 1 | 64 -> 1 | the MERGE left one tiny file per shuffle partition |
+| events | 30 -> 26 | 3 -> 2 | 7 small files left by month reprocesses rewritten into 3 (avg 59 -> 68 MB) |
+| hourly_activity | 6 -> 3 | 6 -> 3 | the month reprocesses' delete-then-append pieces merged |
+| daily_category_activity | 6 -> 3 | 6 -> 3 | same |
+| promo_baseline_days | 4 -> 1 | 4 -> 1 | |
+| order_lines | 24 -> 24 | 24 -> 24 | nothing to do: one ~4.7 MB file per month, and compaction never merges across partitions; small by nature (ADR-002) |
+
+Expiry removed nothing in run 2, and that is the policy working as intended:
+every snapshot was younger than 7 days, and those are what the
+[runbook](../runbooks/recovery.md)'s rollback and Adwoa's time travel rely on. The cost is
+visible. The events table held 5.6-5.9 GB on disk for 1.7 GB of live data,
+because a full rebuild and six month reprocesses each kept their replaced files
+reachable. Seven days later the same command frees them, as run 1 showed.
+Finance's before/after tags are kept for 10 years whatever expiry does. One
+commit (daily_category_activity) hit "stale table metadata"; Iceberg retried it
+automatically and it succeeded.
+
+The bench tables (the tuning ladder's `bench_*` namespaces, 1.4 GB) were dropped
+with their files after the measurements. Production tables were not touched.
