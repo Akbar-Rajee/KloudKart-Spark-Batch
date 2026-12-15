@@ -1,0 +1,44 @@
+docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T -e KK_DATA_ROOT=/home/jovyan/data/history -e KK_ENV=prod spark spark-submit --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" --py-files /home/jovyan/work/dist/kloudkart.zip /home/jovyan/work/jobs/reprocess_month.py --month 2025-11 --profile tuned 
+WARNING: Using incubator modules: jdk.incubator.vector
+09:06:20 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+09:06:27 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[reprocess_month-20261212T090630Z-d3ad4f] started (reprocess_month, profile=tuned, data=/home/jovyan/data/history, env=prod)
+[reprocess_month-20261212T090630Z-d3ad4f] -> schema_migrations
+[reprocess_month-20261212T090630Z-d3ad4f] <- schema_migrations 0.5s
+[reprocess_month-20261212T090630Z-d3ad4f] -> discover_and_validate_sources
+[reprocess_month-20261212T090630Z-d3ad4f] <- discover_and_validate_sources 4.6s
+[reprocess_month-20261212T090630Z-d3ad4f] -> open_staging_branches
+[reprocess_month-20261212T090630Z-d3ad4f] <- open_staging_branches 0.2s
+[reprocess_month-20261212T090630Z-d3ad4f] -> reference
+[reprocess_month-20261212T090630Z-d3ad4f] <- reference 2.0s
+[reprocess_month-20261212T090630Z-d3ad4f] -> events
+[reprocess_month-20261212T090630Z-d3ad4f] <- events 54.7s
+[reprocess_month-20261212T090630Z-d3ad4f] -> order_lines
+[reprocess_month-20261212T090630Z-d3ad4f] <- order_lines 43.8s
+[reprocess_month-20261212T090630Z-d3ad4f] -> finance_corrections
+[reprocess_month-20261212T090630Z-d3ad4f] <- finance_corrections 10.9s
+[reprocess_month-20261212T090630Z-d3ad4f] -> reconcile_and_quality_gate
+   [ok  ] arrival_lateness_within_window: observed=4 threshold=10 a single-month reprocess only reads this many days of later arrivals
+   [ok  ] views_share_of_events: observed=0.7490320073323447 threshold=0.5 a vocabulary change would collapse this
+   [ok  ] event_price_within_list_price_band: observed=0.9989989978533277 threshold=0.99 shown price between 50% and 100% of list price
+   [ok  ] quarantine_rate_clickstream: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] quarantine_rate_orders: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] order_unit_price_matches_catalogue: observed=1.0 threshold=0.995 a unit or currency change in the export would break this
+   [ok  ] no_negative_net_revenue: observed=0 threshold=0 
+   [ok  ] pending_status_share: observed=0.0 threshold=0.25 pending lines are counted as booked revenue
+   [ok  ] orders_have_purchase_events: observed=0.0 threshold=0.01 
+   [ok  ] order_ts_within_2_min_of_purchase_event: observed=0.0 threshold=0.001 catches a new clock skew or a wrong correction window
+   [ok  ] applied_corrections_landed: observed=0 threshold=0 
+   [warn] corrections_needing_finance_follow_up: observed=5 threshold=0 orphans or conflicting rows; listed in curated.finance_corrections
+   [ok  ] no_unexplained_days_without_events: observed=0 threshold=0 
+[reprocess_month-20261212T090630Z-d3ad4f] <- reconcile_and_quality_gate 6.4s
+[reprocess_month-20261212T090630Z-d3ad4f] -> marts
+[reprocess_month-20261212T090630Z-d3ad4f] <- marts 28.2s
+[reprocess_month-20261212T090630Z-d3ad4f] -> publish
+[reprocess_month-20261212T090630Z-d3ad4f] published 10 tables
+[reprocess_month-20261212T090630Z-d3ad4f] <- publish 0.7s
+[reprocess_month-20261212T090630Z-d3ad4f] succeeded in 154.2s
+
+real	2m46.916s
+user	0m0.104s
+sys	0m0.048s

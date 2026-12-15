@@ -1,0 +1,39 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+11:08:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+11:08:34 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[rebuild-20261212T110837Z-119715] started (rebuild, profile=partitions_only, data=/home/jovyan/data/scale_0.1, env=bench)
+[rebuild-20261212T110837Z-119715] -> schema_migrations
+[rebuild-20261212T110837Z-119715] <- schema_migrations 0.6s
+[rebuild-20261212T110837Z-119715] -> discover_and_validate_sources
+[rebuild-20261212T110837Z-119715] <- discover_and_validate_sources 5.1s
+[rebuild-20261212T110837Z-119715] -> open_staging_branches
+[rebuild-20261212T110837Z-119715] <- open_staging_branches 0.1s
+[rebuild-20261212T110837Z-119715] -> reference
+[rebuild-20261212T110837Z-119715] <- reference 2.5s
+[rebuild-20261212T110837Z-119715] -> events
+[rebuild-20261212T110837Z-119715] <- events 185.5s
+[rebuild-20261212T110837Z-119715] -> order_lines
+[rebuild-20261212T110837Z-119715] <- order_lines 26.2s
+[rebuild-20261212T110837Z-119715] -> finance_corrections
+[rebuild-20261212T110837Z-119715] <- finance_corrections 11.7s
+[rebuild-20261212T110837Z-119715] -> reconcile_and_quality_gate
+   [ok  ] arrival_lateness_within_window: observed=4 threshold=10 a single-month reprocess only reads this many days of later arrivals
+   [ok  ] views_share_of_events: observed=0.74890004180483 threshold=0.5 a vocabulary change would collapse this
+   [ok  ] event_price_within_list_price_band: observed=0.9995012249561785 threshold=0.99 shown price between 50% and 100% of list price
+   [ok  ] quarantine_rate_clickstream: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] quarantine_rate_orders: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] order_unit_price_matches_catalogue: observed=1.0 threshold=0.995 a unit or currency change in the export would break this
+   [ok  ] no_negative_net_revenue: observed=0 threshold=0 
+   [ok  ] pending_status_share: observed=0.10918921684174902 threshold=0.25 pending lines are counted as booked revenue
+   [ok  ] orders_have_purchase_events: observed=0.0 threshold=0.01 
+   [ok  ] order_ts_within_2_min_of_purchase_event: observed=0.0 threshold=0.001 catches a new clock skew or a wrong correction window
+   [ok  ] applied_corrections_landed: observed=0 threshold=0 
+   [warn] corrections_needing_finance_follow_up: observed=5 threshold=0 orphans or conflicting rows; listed in curated.finance_corrections
+   [ok  ] no_unexplained_days_without_events: observed=0 threshold=0 
+[rebuild-20261212T110837Z-119715] <- reconcile_and_quality_gate 24.1s
+[rebuild-20261212T110837Z-119715] -> marts
+[rebuild-20261212T110837Z-119715] <- marts 43.1s
+[rebuild-20261212T110837Z-119715] -> publish
+[rebuild-20261212T110837Z-119715] published 10 tables
+[rebuild-20261212T110837Z-119715] <- publish 0.8s
+[rebuild-20261212T110837Z-119715] succeeded in 302.3s

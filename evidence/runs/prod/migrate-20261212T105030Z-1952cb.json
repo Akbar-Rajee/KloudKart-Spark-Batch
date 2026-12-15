@@ -1,0 +1,66 @@
+{
+  "run_id": "migrate-20261212T105030Z-1952cb",
+  "job": "migrate",
+  "status": "succeeded",
+  "message": null,
+  "args": {
+    "profile": "tuned",
+    "conf": null
+  },
+  "profile": "tuned",
+  "git_sha": "ab0d18b",
+  "data_root": "/home/jovyan/data/history",
+  "env": "prod",
+  "started_at": "2026-12-12T10:50:30.998004+00:00",
+  "seconds": 23.76,
+  "phases": [
+    {
+      "phase": "migrations",
+      "seconds": 19.81
+    }
+  ],
+  "facts": {
+    "min_free_disk_gb": 18.16,
+    "migrations": [
+      {
+        "id": "M005",
+        "snapshot": 1645257051271202793,
+        "grades": {
+          "provisional": 12,
+          "firm": 54,
+          "weak": 5,
+          "not_measurable": 3
+        }
+      }
+    ]
+  },
+  "published": {},
+  "spark_app_id": "local-1797072620524",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  }
+}

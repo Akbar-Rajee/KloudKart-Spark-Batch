@@ -1,0 +1,73 @@
+{
+  "run_id": "rebuild-20261212T000836Z-b2011c",
+  "job": "rebuild",
+  "status": "failed",
+  "message": "Py4JJavaError: An error occurred while calling o793.overwrite.\n: org.apache.spark.SparkException: Job aborted due to stage failure: Task 16 in stage 57.0 failed 1 times, most recent failure: Lost task 16.0 in stage 57.0 (TID 627) (c5c676611981 executor driver): org.apache.hadoop.fs.FSError: java.io.IOException: No space left on device\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:549)\n\tat java.base/java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:125)\n\tat java.base/java.io.BufferedOutputStream.implWrite(BufferedOutputStream.java:222)\n\tat java.base/java.io.BufferedOutputStream.write(BufferedOutputStream.java:206)\n\tat org.apache.hadoop.fs.FSDataOutputStream$PositionCache.write(FSDataOutputStream.java:62)\n\tat java.base/java.io.DataOutputStream.write(DataOutputStream.java:115)\n\tat org.apache.hadoop.fs.ChecksumFileSystem$ChecksumFSOutputSummer.writeChunk(ChecksumFileSystem.java:718)\n\tat org.apache.hadoop.fs.FSOutputSummer.writeChecksumChunks(FSOutputSummer.java:220)\n\tat org.apache.hadoop.fs.FSOutputSummer.flushBuffer(FSOutputSummer.java:165)\n\tat org.apache.hadoop.fs.FSOutputSummer.flushBuffer(FSOutputSummer.java:146)\n\tat org.apache.hadoop.fs.FSOutputSummer.write1(FSOutputSummer.java:137)\n\tat org.apache.hadoop.fs.FSOutputSummer.write(FSOutputSummer.java:112)\n\tat org.apache.hadoop.fs.FSDataOutputStream$PositionCache.write(FSDataOutputStream.java:62)\n\tat java.base/java.io.DataOutputStream.write(DataOutputStream.java:115)\n\tat org.apache.iceberg.shaded.org.apache.parquet.hadoop.util.HadoopPositionOutputStream.write(HadoopPositionOutputStream.java:52)\n\tat java.base/java.nio.channels.Channels$WritableByteChannelImpl.write(Channels.java:392)\n\tat org.apache.iceberg.shaded.org.apache.parquet.bytes.ConcatenatingByteBufferCollector.writeAllTo(ConcatenatingByteBufferCollector.java:77)\n\tat org.apache.iceberg.shaded.org.apache.parquet.hadoop.ParquetFileWriter.lambda$writeColumnChunk$8(ParquetFileWriter.java:1547)\n\tat org.apache.ice",
+  "args": {
+    "profile": "tuned",
+    "conf": null
+  },
+  "profile": "tuned",
+  "git_sha": "b47decd",
+  "data_root": "/home/jovyan/data/history",
+  "env": "prod",
+  "started_at": "2026-12-12T00:08:36.990379+00:00",
+  "seconds": 1092.05,
+  "phases": [
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 5.52
+    },
+    {
+      "phase": "open_staging_branches",
+      "seconds": 0.08
+    },
+    {
+      "phase": "reference",
+      "seconds": 2.34
+    },
+    {
+      "phase": "events",
+      "seconds": 1081.28
+    }
+  ],
+  "facts": {
+    "raw_files": {
+      "clickstream": 9226,
+      "orders": 25
+    },
+    "event_files_read": 9226,
+    "events_raw_rows_read": 107972662,
+    "dedupe_strategy": "keyed",
+    "duplicated_event_ids": 429929
+  },
+  "published": {},
+  "spark_app_id": "local-1797034108995",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  }
+}

@@ -1,0 +1,22 @@
+docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T -e KK_DATA_ROOT=/home/jovyan/data/history -e KK_ENV=prod spark spark-submit --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" --py-files /home/jovyan/work/dist/kloudkart.zip /home/jovyan/work/jobs/migrate.py 
+WARNING: Using incubator modules: jdk.incubator.vector
+08:41:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+08:41:52 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[migrate-20261212T084155Z-6130d0] started (migrate, profile=tuned, data=/home/jovyan/data/history, env=prod)
+1 pending: ['M004']
+[migrate-20261212T084155Z-6130d0] -> migrations
+  applying M004: Fill daily_category_activity for all history from hourly_activity
+  M004 done: {'rows': 3655, 'snapshot': 4923627602035919307}
+[migrate-20261212T084155Z-6130d0] <- migrations 5.4s
+[migrate-20261212T084155Z-6130d0] succeeded in 8.1s
+[
+  {
+    "id": "M004",
+    "rows": 3655,
+    "snapshot": 4923627602035919307
+  }
+]
+
+real	0m20.469s
+user	0m0.095s
+sys	0m0.042s

@@ -1,0 +1,8 @@
+ Container kloudkart-pandas-run-174e6a9155f3 Creating 
+ Container kloudkart-pandas-run-174e6a9155f3 Created 
+  reference                             0.0s
+  events_raw_view                       0.1s
+
+[mem_probe] duckdb:laptop:1x: exit=137 9.3s cgroup peak=2.00 GiB (sampled in run 2.00 GiB) rss peak=2.06 GiB oom_killed=True
+
+exit code: 137

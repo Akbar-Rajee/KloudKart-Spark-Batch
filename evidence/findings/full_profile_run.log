@@ -1,0 +1,333 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/15 14:21:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/15 14:21:51 INFO SparkContext: Running Spark version 4.1.2
+26/12/15 14:21:51 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 14:21:51 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 14:21:51 INFO ResourceUtils: ==============================================================
+26/12/15 14:21:51 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/15 14:21:51 INFO ResourceUtils: ==============================================================
+26/12/15 14:21:51 INFO SparkContext: Submitted application: kk-profile-sources
+26/12/15 14:21:51 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 14:21:51 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 14:21:51 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 14:21:51 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 14:21:51 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 14:21:52 INFO Utils: Successfully started service 'sparkDriver' on port 37985.
+26/12/15 14:21:52 INFO SparkEnv: Registering MapOutputTracker
+26/12/15 14:21:52 INFO SparkEnv: Registering BlockManagerMaster
+26/12/15 14:21:52 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/15 14:21:52 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/15 14:21:52 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/15 14:21:52 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-d7ac6b2b-40fc-4d77-ad8f-2e4516fdb64f
+26/12/15 14:21:52 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/15 14:21:52 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/15 14:21:52 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/15 14:21:53 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://b03f5a7612c8:37985/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797344511164
+26/12/15 14:21:53 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/15 14:21:53 INFO ResourceProfile: Limiting resource is cpu
+26/12/15 14:21:53 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/15 14:21:53 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 14:21:53 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 14:21:53 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 14:21:53 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 14:21:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 14:21:53 INFO Executor: Starting executor ID driver on host b03f5a7612c8
+26/12/15 14:21:53 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 14:21:53 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 14:21:53 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/15 14:21:53 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@3b371c35 for default.
+26/12/15 14:21:53 INFO Executor: Fetching spark://b03f5a7612c8:37985/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797344511164
+26/12/15 14:21:53 INFO TransportClientFactory: Successfully created connection to b03f5a7612c8/172.20.0.2:37985 after 49 ms (0 ms spent in bootstraps)
+26/12/15 14:21:53 INFO Utils: Fetching spark://b03f5a7612c8:37985/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-9f0bb605-08d8-4e91-acba-aa04c82c5d0b/userFiles-5f6511c1-5fca-43ba-acb6-af9e3831ea5d/fetchFileTemp429270735945341410.tmp
+26/12/15 14:21:54 INFO Executor: Adding file:/tmp/spark-9f0bb605-08d8-4e91-acba-aa04c82c5d0b/userFiles-5f6511c1-5fca-43ba-acb6-af9e3831ea5d/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/15 14:21:54 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45399.
+26/12/15 14:21:54 INFO NettyBlockTransferService: Server created on b03f5a7612c8:45399
+26/12/15 14:21:54 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/15 14:21:54 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, b03f5a7612c8, 45399, None)
+26/12/15 14:21:54 INFO BlockManagerMasterEndpoint: Registering block manager b03f5a7612c8:45399 with 2.8 GiB RAM, BlockManagerId(driver, b03f5a7612c8, 45399, None)
+26/12/15 14:21:54 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, b03f5a7612c8, 45399, None)
+26/12/15 14:21:54 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, b03f5a7612c8, 45399, None)
+26/12/15 14:21:54 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797344513197/events_1_local-1797344513197.zstd
+
+### files_by_contract
+   {'source': 'clickstream', 'contract': 'clickstream/legacy', 'micro_batch': False, 'files': 30, 'rows': 35235338, 'mb': 722.4, 'median_kb': 31544.6, 'files_under_1mb': 1}
+   {'source': 'clickstream', 'contract': 'clickstream/platform', 'micro_batch': False, 'files': 356, 'rows': 60135817, 'mb': 1020.5, 'median_kb': 2729.8, 'files_under_1mb': 3}
+   {'source': 'clickstream', 'contract': 'clickstream/platform', 'micro_batch': True, 'files': 8847, 'rows': 12562628, 'mb': 309.3, 'median_kb': 33.2, 'files_under_1mb': 8847}
+   {'source': 'orders', 'contract': 'orders/legacy', 'micro_batch': False, 'files': 9, 'rows': 1594642, 'mb': 29.3, 'median_kb': 3243.9, 'files_under_1mb': 0}
+   {'source': 'orders', 'contract': 'orders/platform', 'micro_batch': False, 'files': 16, 'rows': 3707718, 'mb': 68.3, 'median_kb': 4192.5, 'files_under_1mb': 0}
+
+### resend_files
+   {'path': '/home/jovyan/data/history/clickstream/ingest_date=2026-02-16/part-00001-resend.parquet', 'num_rows': 528371}
+
+### event_types_by_platform
+   {'source_system': 'legacy', 'source_event_type': 'cart_add', 'count': 3597813}
+   {'source_system': 'legacy', 'source_event_type': 'page_view', 'count': 26386015}
+   {'source_system': 'legacy', 'source_event_type': 'purchase', 'count': 1668126}
+   {'source_system': 'legacy', 'source_event_type': 'search', 'count': 2205650}
+   {'source_system': 'legacy', 'source_event_type': 'wishlist', 'count': 1377734}
+   {'source_system': 'platform', 'source_event_type': 'add_to_cart', 'count': 7422372}
+   {'source_system': 'platform', 'source_event_type': 'purchase', 'count': 3438508}
+   {'source_system': 'platform', 'source_event_type': 'search', 'count': 4547517}
+   {'source_system': 'platform', 'source_event_type': 'view', 'count': 54443989}
+   {'source_system': 'platform', 'source_event_type': 'wishlist', 'count': 2846059}
+
+### platform_eras
+   {'source_system': 'legacy', 'first': datetime.datetime(2024, 9, 30, 23, 16, 53), 'last': datetime.datetime(2025, 7, 12, 0, 25, 11), 'rows': 35235338}
+   {'source_system': 'platform', 'first': datetime.datetime(2025, 7, 13, 23, 14, 22), 'last': datetime.datetime(2026, 10, 1, 0, 25), 'rows': 72698445}
+
+### days_without_events
+
+### days_without_orders
+   {'d': datetime.date(2025, 7, 12)}
+   {'d': datetime.date(2025, 7, 13)}
+
+### platform_arrival_days_late
+   {'days_late': 0, 'count': 62912813}
+   {'days_late': 1, 'count': 7932789}
+   {'days_late': 2, 'count': 1055821}
+   {'days_late': 3, 'count': 268894}
+   {'days_late': 4, 'count': 148309}
+   {'days_late': 5, 'count': 146475}
+   {'days_late': 6, 'count': 233209}
+   {'days_late': 7, 'count': 135}
+
+### legacy_events_filed_in_later_month
+   {'other_month': False, 'count': 35068197}
+   {'other_month': True, 'count': 167141}
+
+### events_in_a_different_month_than_their_arrival_folder
+   {'crosses_month': False, 'count': 107432646}
+   {'crosses_month': True, 'count': 501137}
+
+### duplicate_event_ids
+   {'n': 2, 'variants': 1, 'event_ids': 528371, 'rows': 1056742}
+
+### duplicate_rows_by_event_day_and_arrival
+   {'event_day': datetime.date(2026, 2, 9), 'arrival_partition': '2026-02-09', 'count': 15}
+   {'event_day': datetime.date(2026, 2, 9), 'arrival_partition': '2026-02-10', 'count': 118}
+   {'event_day': datetime.date(2026, 2, 9), 'arrival_partition': '2026-02-11', 'count': 2}
+   {'event_day': datetime.date(2026, 2, 9), 'arrival_partition': '2026-02-16', 'count': 135}
+   {'event_day': datetime.date(2026, 2, 10), 'arrival_partition': '2026-02-10', 'count': 212459}
+   {'event_day': datetime.date(2026, 2, 10), 'arrival_partition': '2026-02-11', 'count': 16694}
+   {'event_day': datetime.date(2026, 2, 10), 'arrival_partition': '2026-02-12', 'count': 3457}
+   {'event_day': datetime.date(2026, 2, 10), 'arrival_partition': '2026-02-13', 'count': 599}
+   {'event_day': datetime.date(2026, 2, 10), 'arrival_partition': '2026-02-16', 'count': 233209}
+   {'event_day': datetime.date(2026, 2, 11), 'arrival_partition': '2026-02-11', 'count': 127978}
+   {'event_day': datetime.date(2026, 2, 11), 'arrival_partition': '2026-02-12', 'count': 15834}
+   {'event_day': datetime.date(2026, 2, 11), 'arrival_partition': '2026-02-13', 'count': 2109}
+   {'event_day': datetime.date(2026, 2, 11), 'arrival_partition': '2026-02-14', 'count': 554}
+   {'event_day': datetime.date(2026, 2, 11), 'arrival_partition': '2026-02-16', 'count': 146475}
+   {'event_day': datetime.date(2026, 2, 12), 'arrival_partition': '2026-02-12', 'count': 129572}
+   {'event_day': datetime.date(2026, 2, 12), 'arrival_partition': '2026-02-13', 'count': 15932}
+   {'event_day': datetime.date(2026, 2, 12), 'arrival_partition': '2026-02-14', 'count': 2240}
+   {'event_day': datetime.date(2026, 2, 12), 'arrival_partition': '2026-02-15', 'count': 539}
+   {'event_day': datetime.date(2026, 2, 12), 'arrival_partition': '2026-02-16', 'count': 148283}
+   {'event_day': datetime.date(2026, 2, 13), 'arrival_partition': '2026-02-13', 'count': 264}
+   {'event_day': datetime.date(2026, 2, 13), 'arrival_partition': '2026-02-14', 'count': 3}
+   {'event_day': datetime.date(2026, 2, 13), 'arrival_partition': '2026-02-15', 'count': 2}
+   {'event_day': datetime.date(2026, 2, 13), 'arrival_partition': '2026-02-16', 'count': 269}
+
+### anonymous_marker
+   {'source_system': 'legacy', 'anonymous_after_mapping': 11011790, 'rows': 35235338}
+   {'source_system': 'platform', 'anonymous_after_mapping': 22739889, 'rows': 72698445}
+
+### event_price_vs_list_price
+   {'source_system': 'legacy', 'p01_p50_p99': [0.599984905090758, 1.0, 1.0], 'min': Decimal('0E-15'), 'max': Decimal('1.000000000000000')}
+   {'source_system': 'platform', 'p01_p50_p99': [0.699953117674637, 1.0, 1.0], 'min': Decimal('0E-15'), 'max': Decimal('1.000000000000000')}
+
+### events_total_raw
+   107933783
+
+### top_products_share_of_events
+   {'product_id': 10121, 'count': 18607367, 'share': 0.1724}
+   {'product_id': 10905, 'count': 6994921, 'share': 0.0648}
+   {'product_id': None, 'count': 6753167, 'share': 0.0626}
+   {'product_id': 10505, 'count': 6590625, 'share': 0.0611}
+   {'product_id': 10385, 'count': 4267747, 'share': 0.0395}
+
+### searches_without_product
+   {'event_type': 'cart_add', 'no_product': False, 'no_price': False, 'count': 11020185}
+   {'event_type': 'purchase', 'no_product': False, 'no_price': False, 'count': 5106634}
+   {'event_type': 'search', 'no_product': True, 'no_price': True, 'count': 6753167}
+   {'event_type': 'view', 'no_product': False, 'no_price': False, 'count': 80830004}
+   {'event_type': 'wishlist', 'no_product': False, 'no_price': False, 'count': 4223793}
+
+### order_lines_per_export
+   {'export_date': '2024-11-02', 'source_system': 'legacy', 'lines': 152818, 'first_order': datetime.datetime(2024, 10, 1, 0, 0, 14), 'last_order': datetime.datetime(2024, 10, 31, 23, 59, 52), 'pending_share': 0.1036}
+   {'export_date': '2024-12-02', 'source_system': 'legacy', 'lines': 161471, 'first_order': datetime.datetime(2024, 11, 1, 0, 0, 53), 'last_order': datetime.datetime(2024, 11, 30, 23, 59, 9), 'pending_share': 0.1408}
+   {'export_date': '2025-01-02', 'source_system': 'legacy', 'lines': 236206, 'first_order': datetime.datetime(2024, 12, 1, 0, 1, 38), 'last_order': datetime.datetime(2024, 12, 31, 23, 59, 14), 'pending_share': 0.0832}
+   {'export_date': '2025-02-02', 'source_system': 'legacy', 'lines': 157524, 'first_order': datetime.datetime(2025, 1, 1, 0, 1, 52), 'last_order': datetime.datetime(2025, 1, 31, 23, 59, 48), 'pending_share': 0.1135}
+   {'export_date': '2025-03-02', 'source_system': 'legacy', 'lines': 158740, 'first_order': datetime.datetime(2025, 2, 1, 0, 0, 25), 'last_order': datetime.datetime(2025, 2, 28, 23, 58, 45), 'pending_share': 0.1315}
+   {'export_date': '2025-04-02', 'source_system': 'legacy', 'lines': 178159, 'first_order': datetime.datetime(2025, 3, 1, 0, 0, 17), 'last_order': datetime.datetime(2025, 4, 1, 0, 59, 56), 'pending_share': 0.1079}
+   {'export_date': '2025-05-02', 'source_system': 'legacy', 'lines': 175579, 'first_order': datetime.datetime(2025, 4, 1, 0, 0, 5), 'last_order': datetime.datetime(2025, 5, 1, 0, 58, 39), 'pending_share': 0.1079}
+   {'export_date': '2025-06-02', 'source_system': 'legacy', 'lines': 189139, 'first_order': datetime.datetime(2025, 5, 1, 0, 1, 44), 'last_order': datetime.datetime(2025, 6, 1, 0, 56, 34), 'pending_share': 0.1234}
+   {'export_date': '2025-07-02', 'source_system': 'legacy', 'lines': 185006, 'first_order': datetime.datetime(2025, 6, 1, 0, 0), 'last_order': datetime.datetime(2025, 7, 1, 0, 58, 3), 'pending_share': 0.1135}
+   {'export_date': '2025-08-02', 'source_system': 'platform', 'lines': 184729, 'first_order': datetime.datetime(2025, 7, 1, 0, 0, 14), 'last_order': datetime.datetime(2025, 8, 1, 0, 59, 39), 'pending_share': 0.1079}
+   {'export_date': '2025-09-02', 'source_system': 'platform', 'lines': 200890, 'first_order': datetime.datetime(2025, 8, 1, 0, 3, 1), 'last_order': datetime.datetime(2025, 9, 1, 0, 57, 13), 'pending_share': 0.1116}
+   {'export_date': '2025-10-02', 'source_system': 'platform', 'lines': 200401, 'first_order': datetime.datetime(2025, 9, 1, 0, 10, 21), 'last_order': datetime.datetime(2025, 10, 1, 0, 58, 3), 'pending_share': 0.1099}
+   {'export_date': '2025-11-02', 'source_system': 'platform', 'lines': 211766, 'first_order': datetime.datetime(2025, 10, 1, 0, 2, 47), 'last_order': datetime.datetime(2025, 11, 1, 0, 59, 43), 'pending_share': 0.1205}
+   {'export_date': '2025-12-02', 'source_system': 'platform', 'lines': 220408, 'first_order': datetime.datetime(2025, 11, 1, 0, 3, 22), 'last_order': datetime.datetime(2025, 12, 1, 0, 57, 1), 'pending_share': 0.1416}
+   {'export_date': '2026-01-02', 'source_system': 'platform', 'lines': 324435, 'first_order': datetime.datetime(2025, 12, 1, 0, 1, 38), 'last_order': datetime.datetime(2026, 1, 1, 0, 59, 43), 'pending_share': 0.0727}
+   {'export_date': '2026-01-05', 'source_system': 'platform', 'lines': 220408, 'first_order': datetime.datetime(2025, 11, 1, 0, 3, 22), 'last_order': datetime.datetime(2025, 12, 1, 0, 57, 1), 'pending_share': 0.0}
+   {'export_date': '2026-02-02', 'source_system': 'platform', 'lines': 212482, 'first_order': datetime.datetime(2026, 1, 1, 0, 1, 13), 'last_order': datetime.datetime(2026, 2, 1, 0, 58, 49), 'pending_share': 0.1178}
+   {'export_date': '2026-03-02', 'source_system': 'platform', 'lines': 208884, 'first_order': datetime.datetime(2026, 2, 1, 0, 3, 26), 'last_order': datetime.datetime(2026, 3, 1, 0, 59, 38), 'pending_share': 0.1201}
+   {'export_date': '2026-04-02', 'source_system': 'platform', 'lines': 233317, 'first_order': datetime.datetime(2026, 3, 1, 0, 1, 54), 'last_order': datetime.datetime(2026, 4, 1, 0, 52, 56), 'pending_share': 0.1078}
+   {'export_date': '2026-05-02', 'source_system': 'platform', 'lines': 230974, 'first_order': datetime.datetime(2026, 4, 1, 0, 1, 25), 'last_order': datetime.datetime(2026, 5, 1, 0, 59, 29), 'pending_share': 0.1057}
+   {'export_date': '2026-06-02', 'source_system': 'platform', 'lines': 245618, 'first_order': datetime.datetime(2026, 5, 1, 0, 0, 8), 'last_order': datetime.datetime(2026, 5, 31, 23, 59, 5), 'pending_share': 0.1078}
+   {'export_date': '2026-07-02', 'source_system': 'platform', 'lines': 242528, 'first_order': datetime.datetime(2026, 6, 1, 0, 1, 14), 'last_order': datetime.datetime(2026, 6, 30, 23, 59, 49), 'pending_share': 0.1253}
+   {'export_date': '2026-08-02', 'source_system': 'platform', 'lines': 254974, 'first_order': datetime.datetime(2026, 7, 1, 0, 0, 32), 'last_order': datetime.datetime(2026, 7, 31, 23, 59, 39), 'pending_share': 0.1072}
+   {'export_date': '2026-09-02', 'source_system': 'platform', 'lines': 260383, 'first_order': datetime.datetime(2026, 8, 1, 0, 1, 31), 'last_order': datetime.datetime(2026, 8, 31, 23, 59, 53), 'pending_share': 0.1226}
+   {'export_date': '2026-10-02', 'source_system': 'platform', 'lines': 255521, 'first_order': datetime.datetime(2026, 9, 1, 0, 0, 9), 'last_order': datetime.datetime(2026, 9, 30, 23, 59, 52), 'pending_share': 0.1094}
+
+### order_line_copies
+   {'copies': 2, 'fin_variants': 1, 'status_variants': 1, 'rows': 378418}
+   {'copies': 1, 'fin_variants': 1, 'status_variants': 1, 'rows': 4861544}
+   {'copies': 2, 'fin_variants': 1, 'status_variants': 2, 'rows': 62398}
+
+### reexport_status_transitions
+   {'first': 'cancelled', 'latest': 'cancelled', 'count': 11189}
+   {'first': 'delivered', 'latest': 'delivered', 'count': 171318}
+   {'first': 'pending', 'latest': 'cancelled', 'count': 1891}
+   {'first': 'pending', 'latest': 'delivered', 'count': 28207}
+   {'first': 'pending', 'latest': 'returned', 'count': 1101}
+   {'first': 'returned', 'latest': 'returned', 'count': 6702}
+
+### pending_share_by_day_of_month
+   {'month_len': 28, 'dom': 1, 'pending': 0.006}
+   {'month_len': 28, 'dom': 24, 'pending': 0.692}
+   {'month_len': 28, 'dom': 25, 'pending': 0.696}
+   {'month_len': 28, 'dom': 26, 'pending': 0.704}
+   {'month_len': 28, 'dom': 27, 'pending': 0.691}
+   {'month_len': 28, 'dom': 28, 'pending': 0.698}
+   {'month_len': 30, 'dom': 1, 'pending': 0.006}
+   {'month_len': 30, 'dom': 26, 'pending': 0.695}
+   {'month_len': 30, 'dom': 27, 'pending': 0.7}
+   {'month_len': 30, 'dom': 28, 'pending': 0.701}
+   {'month_len': 30, 'dom': 29, 'pending': 0.698}
+   {'month_len': 30, 'dom': 30, 'pending': 0.701}
+   {'month_len': 31, 'dom': 1, 'pending': 0.005}
+   {'month_len': 31, 'dom': 27, 'pending': 0.697}
+   {'month_len': 31, 'dom': 28, 'pending': 0.701}
+   {'month_len': 31, 'dom': 29, 'pending': 0.699}
+   {'month_len': 31, 'dom': 30, 'pending': 0.701}
+   {'month_len': 31, 'dom': 31, 'pending': 0.698}
+
+### orders_without_purchase_events
+   0
+
+### order_minus_purchase_event_seconds_by_month_channel
+   {'month': '2024-10', 'channel': 'app', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 37301}
+   {'month': '2024-10', 'channel': 'web', 'min_median_max': [5.0, 23.0, 59.0], 'orders': 40741}
+   {'month': '2024-10', 'channel': 'whatsapp', 'min_median_max': [5.0, 23.0, 59.0], 'orders': 8659}
+   {'month': '2024-11', 'channel': 'app', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 39400}
+   {'month': '2024-11', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 43210}
+   {'month': '2024-11', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 9153}
+   {'month': '2024-12', 'channel': 'app', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 58026}
+   {'month': '2024-12', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 62832}
+   {'month': '2024-12', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 13591}
+   {'month': '2025-01', 'channel': 'app', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 38536}
+   {'month': '2025-01', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 42007}
+   {'month': '2025-01', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 8833}
+   {'month': '2025-02', 'channel': 'app', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 38828}
+   {'month': '2025-02', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 42329}
+   {'month': '2025-02', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 8966}
+   {'month': '2025-03', 'channel': 'app', 'min_median_max': [3605.0, 3624.0, 3659.0], 'orders': 43504}
+   {'month': '2025-03', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 47652}
+   {'month': '2025-03', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 10210}
+   {'month': '2025-04', 'channel': 'app', 'min_median_max': [3605.0, 3624.0, 3659.0], 'orders': 42972}
+   {'month': '2025-04', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 47073}
+   {'month': '2025-04', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 9950}
+   {'month': '2025-05', 'channel': 'app', 'min_median_max': [3605.0, 3624.0, 3659.0], 'orders': 46214}
+   {'month': '2025-05', 'channel': 'web', 'min_median_max': [5.0, 23.0, 59.0], 'orders': 50622}
+   {'month': '2025-05', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 10685}
+   {'month': '2025-06', 'channel': 'app', 'min_median_max': [3605.0, 3624.0, 3659.0], 'orders': 45456}
+   {'month': '2025-06', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 49388}
+   {'month': '2025-06', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 10625}
+   {'month': '2025-07', 'channel': 'app', 'min_median_max': [3605.0, 3624.0, 3659.0], 'orders': 44962}
+   {'month': '2025-07', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 49591}
+   {'month': '2025-07', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 10473}
+   {'month': '2025-08', 'channel': 'app', 'min_median_max': [3605.0, 3624.0, 3659.0], 'orders': 48959}
+   {'month': '2025-08', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 53920}
+   {'month': '2025-08', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 11404}
+   {'month': '2025-09', 'channel': 'app', 'min_median_max': [3605.0, 3624.0, 3659.0], 'orders': 49193}
+   {'month': '2025-09', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 53451}
+   {'month': '2025-09', 'channel': 'whatsapp', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 11340}
+   {'month': '2025-10', 'channel': 'app', 'min_median_max': [3605.0, 3624.0, 3659.0], 'orders': 51722}
+   {'month': '2025-10', 'channel': 'web', 'min_median_max': [5.0, 24.0, 59.0], 'orders': 56741}
+   {'month': '2025-10', 'channel': 'whatsapp', 'min_median_max': [5.0, 23.0, 59.0], 'orders': 11947}
+   {'month': '2025-11', 'channel': 'app', 'min_median_max': [3605.0, 3624.0, 3659.0], 'orders': 53710}
+   ... 32 more
+
+### offset_after_correction_outside_5_to_60s
+   {'channel': 'app', 'ts_correction_seconds': -3600, 'count': 32}
+
+### purchase_events_vs_order_lines
+   {'purchase_events_dedup': 5081952, 'order_lines_dedup': 5081952}
+
+### customer_id_format_by_export_system
+   {'source_system': 'legacy', 'min(customer_id)': 2, 'max(customer_id)': 300000, 'count(1)': 1594642}
+   {'source_system': 'platform', 'min(customer_id)': 1, 'max(customer_id)': 300000, 'count(1)': 3707718}
+
+### free_gift_lines
+   {'gift': None, 'zero_price': False, 'count': 4775729}
+   {'gift': True, 'zero_price': True, 'count': 10661}
+   {'gift': False, 'zero_price': False, 'count': 295562}
+
+### top_customers_by_net_revenue
+   {'customer_id': 100001, 'lines': 34932, 'units': 3841543, 'median_qty': 110.0, 'share_of_net': Decimal('0.3537')}
+   {'customer_id': 209713, 'lines': 7605, 'units': 10526, 'median_qty': 1.0, 'share_of_net': Decimal('0.0010')}
+   {'customer_id': 195629, 'lines': 5421, 'units': 7536, 'median_qty': 1.0, 'share_of_net': Decimal('0.0007')}
+   {'customer_id': 252490, 'lines': 4045, 'units': 5637, 'median_qty': 1.0, 'share_of_net': Decimal('0.0005')}
+   {'customer_id': 222057, 'lines': 3633, 'units': 5021, 'median_qty': 1.0, 'share_of_net': Decimal('0.0005')}
+
+### unit_price_matches_catalogue
+   {'matches': True, 'gift': None, 'count': 4775729}
+   {'matches': True, 'gift': False, 'count': 295562}
+   {'matches': False, 'gift': True, 'count': 10661}
+
+### cities
+   {'city': 'Accra', 'count': 1951200}
+   {'city': 'Kumasi', 'count': 865204}
+   {'city': 'Tema', 'count': 500683}
+   {'city': 'Takoradi', 'count': 356083}
+   {'city': 'Tamale', 'count': 295832}
+   {'city': 'Cape Coast', 'count': 258529}
+   {'city': 'Lagos', 'count': 255916}
+   {'city': 'Koforidua', 'count': 203861}
+   {'city': 'Ho', 'count': 198869}
+   {'city': 'Sunyani', 'count': 195775}
+
+### status_mix
+   {'status': 'delivered', 'count': 4085826}
+   {'status': 'pending', 'count': 567948}
+   {'status': 'cancelled', 'count': 270944}
+   {'status': 'returned', 'count': 157234}
+
+### promotions
+   {'kind': 'flash', 'category': 'Phones and Accessories', 'count': 23}
+   {'kind': 'flash', 'category': 'Fashion', 'count': 14}
+   {'kind': 'flash', 'category': 'Appliances', 'count': 18}
+   {'kind': 'flash', 'category': 'Groceries', 'count': 17}
+   {'kind': 'day', 'category': 'ALL', 'count': 2}
+
+### overlapping_promotions
+
+### promo_window_discounted_share_by_channel
+   {'promo_code': 'FS2603A', 'web': 0.845, 'app': 0.0, 'whatsapp': 0.872, 'gap': 0.845}
+   {'promo_code': 'FS2605C', 'web': 0.866, 'app': 0.847, 'whatsapp': 0.835, 'gap': 0.019000000000000017}
+   {'promo_code': 'FS2411B', 'web': 0.858, 'app': 0.839, 'whatsapp': 0.817, 'gap': 0.019000000000000017}
+   {'promo_code': 'FS2602A', 'web': 0.855, 'app': 0.837, 'whatsapp': 0.838, 'gap': 0.018000000000000016}
+   {'promo_code': 'FS2410A', 'web': 0.856, 'app': 0.838, 'whatsapp': 0.798, 'gap': 0.018000000000000016}
+
+### corrections_summary
+   {'reason': 'promo discount not recorded on app orders', 'line_exists': True, 'rows': 1854, 'distinct_lines': 1852, 'current_discount_sum': 0.0, 'corrected_sum': 1509318.9200000095}
+   {'reason': 'customer complaint refund', 'line_exists': False, 'rows': 5, 'distinct_lines': 5, 'current_discount_sum': None, 'corrected_sum': 947.0}
+
+### corrections_exact_duplicate_rows
+   {'order_id': 'KK-2920741', 'line_no': '1', 'correct_discount_ghs': '596.55', 'reason': 'promo discount not recorded on app orders', 'raised_on': '2026-09-18', 'count': 2}
+   {'order_id': 'KK-2925767', 'line_no': '2', 'correct_discount_ghs': '65.10', 'reason': 'promo discount not recorded on app orders', 'raised_on': '2026-09-18', 'count': 2}
+
+### corrections_same_line_different_amount
+
+wrote /home/jovyan/work/evidence/findings/prod/profile.json in 2104s

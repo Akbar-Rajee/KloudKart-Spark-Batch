@@ -1,0 +1,145 @@
+{
+  "run_id": "reprocess_month-20261215T213105Z-4577a3",
+  "job": "reprocess_month",
+  "status": "failed",
+  "message": "AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `units` cannot be resolved. Did you mean one of the following? [`city`, `net_ghs`, `quantity`, `status`, `channel`]. SQLSTATE: 42703;\n'Aggregate [sum(cast(NOT (status#8203 = cancelled) as bigint)) AS order_lines#8218L, 'sum(CASE WHEN status#8203 IN (delivered,pending) THEN 'units END) AS units#8219, sum(CASE WHEN status#8203 IN (delivered,pending) THEN gross_ghs#8196 END) AS gross_ghs#8220, sum(CASE WHEN status#8203 IN (delivered,pending) THEN discount_ghs#8197 END) AS discount_ghs#8221, sum(CASE WHEN status#8203 IN (delivered,pending) THEN net_ghs#8199 END) AS net_ghs#8222]\n+- Filter ((order_ts#8187 >= 2025-11-01 00:00:00) AND (order_ts#8187 < 2025-12-01 00:00:00))\n   +- Filter ((order_ts#8187 >= 2025-11-01 00:00:00) AND (order_ts#8187 < 2025-12-01 00:00:00))\n      +- SubqueryAlias lake.dev_curated.order_lines.branch_staging\n         +- RelationV2[order_id#8185, line_no#8186, order_ts#8187, order_date#8188, order_ts_recorded#8189, ts_correction_seconds#8190, customer_id#8191L, product_id#8192, category#8193, quantity#8194, unit_price_ghs#8195, gross_ghs#8196, discount_ghs#8197, discount_ghs_exported#8198, net_ghs#8199, promo_code#8200, channel#8201, city#8202, status#8203, status_is_final#8204, exported_at#8205, export_copies#8206, source_system#8207, source_file#8208, ingest_run_id#8209, ... 3 more fields] lake.dev_curated.order_lines.branch_staging\n",
+  "args": {
+    "command": "month",
+    "profile": "tuned",
+    "conf": null,
+    "month": "2025-11"
+  },
+  "profile": "tuned",
+  "data_root": "/home/jovyan/data/dev",
+  "env": "dev",
+  "started_at": "2026-12-15T21:31:05.883954+00:00",
+  "seconds": 58.17,
+  "phases": [
+    {
+      "phase": "schema_migrations",
+      "seconds": 0.74
+    },
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 9.01
+    },
+    {
+      "phase": "open_staging_branches",
+      "seconds": 0.28
+    },
+    {
+      "phase": "reference",
+      "seconds": 2.94
+    },
+    {
+      "phase": "events",
+      "seconds": 8.91
+    },
+    {
+      "phase": "order_lines",
+      "seconds": 8.69
+    },
+    {
+      "phase": "finance_corrections",
+      "seconds": 2.1
+    },
+    {
+      "phase": "reconcile_and_quality_gate",
+      "seconds": 3.89
+    },
+    {
+      "phase": "marts",
+      "seconds": 17.96
+    },
+    {
+      "phase": "reconcile_marts",
+      "seconds": 0.47
+    }
+  ],
+  "facts": {
+    "migrations_applied": [],
+    "min_free_disk_gb": 993.02,
+    "raw_files": {
+      "clickstream": 9198,
+      "orders": 25
+    },
+    "event_files_read": 41,
+    "dedupe_strategy": "keyed",
+    "duplicated_event_ids": 0,
+    "files_holding_dropped_copies": [],
+    "events_raw_rows_read": 148502,
+    "reconciliation_raw": {
+      "clickstream": {
+        "2025-11": {
+          "raw_rows": 95440
+        }
+      },
+      "orders": {
+        "2025-11": {
+          "raw_rows": 8804
+        }
+      }
+    },
+    "rows_read_for_other_months": {
+      "clickstream": 53062,
+      "orders": 97156
+    },
+    "order_raw_rows_read": 105960,
+    "correction_outcomes": {
+      "applied": 35,
+      "duplicate_in_file": 2,
+      "no_matching_order_line": 5
+    },
+    "corrections_applied_in_scope": 0,
+    "reconciliation_totals": {
+      "clickstream": {
+        "raw_rows": 95440,
+        "curated_rows": 95440,
+        "duplicates_removed": 0,
+        "duplicate_copies_in_quarantine": 0,
+        "unexplained": 0
+      },
+      "orders": {
+        "raw_rows": 8804,
+        "curated_rows": 4402,
+        "duplicates_removed": 4402,
+        "duplicate_copies_in_quarantine": 4402,
+        "unexplained": 0
+      }
+    },
+    "dq_failed": [],
+    "bulk_buyers": [
+      100001,
+      86868
+    ]
+  },
+  "published": {},
+  "spark_app_id": "local-1797370255144",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.driver.memory": "3500m",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  }
+}

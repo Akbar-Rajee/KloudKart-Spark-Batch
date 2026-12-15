@@ -1,0 +1,72 @@
+{
+  "month": "2026-02",
+  "run_id": "reprocess_month-20261212T092121Z-790e69",
+  "reprocess_seconds": 151.5,
+  "reference_snapshots": {
+    "events": 5920131718181016356,
+    "order_lines": 802584905720144283,
+    "hourly_activity": 4324077051442184461,
+    "daily_category_activity": 8430855783924376046,
+    "promo_performance": 6263615393862828718,
+    "promo_baseline_days": 8116000237013301527,
+    "finance_corrections": 7210395160911860908
+  },
+  "new_snapshots": {
+    "events": 7183499539920687669,
+    "order_lines": 8394980138906541653,
+    "hourly_activity": 3950374290384655049,
+    "daily_category_activity": 1051051065625620399,
+    "promo_performance": 8992981403424513922,
+    "promo_baseline_days": 3956488772198024445,
+    "finance_corrections": 3935775239406730542
+  },
+  "tables": {
+    "events": {
+      "rows_reference": 4445027,
+      "rows_reprocessed": 4445027,
+      "rows_only_in_reference": 0,
+      "rows_only_in_reprocessed": 0,
+      "other_month_files_reference": 29,
+      "other_month_files_identical": true
+    },
+    "order_lines": {
+      "rows_reference": 210651,
+      "rows_reprocessed": 210651,
+      "rows_only_in_reference": 0,
+      "rows_only_in_reprocessed": 0,
+      "other_month_files_reference": 23,
+      "other_month_files_identical": true
+    },
+    "hourly_activity": {
+      "rows_reference": 3360,
+      "rows_reprocessed": 3360,
+      "rows_only_in_reference": 0,
+      "rows_only_in_reprocessed": 0
+    },
+    "daily_category_activity": {
+      "rows_reference": 140,
+      "rows_reprocessed": 140,
+      "rows_only_in_reference": 0,
+      "rows_only_in_reprocessed": 0
+    },
+    "promo_performance": {
+      "rows_reference": 74,
+      "rows_reprocessed": 74,
+      "rows_only_in_reference": 0,
+      "rows_only_in_reprocessed": 0
+    },
+    "promo_baseline_days": {
+      "rows_reference": 551,
+      "rows_reprocessed": 551,
+      "rows_only_in_reference": 0,
+      "rows_only_in_reprocessed": 0
+    },
+    "finance_corrections": {
+      "rows_reference": 1955,
+      "rows_reprocessed": 1955,
+      "rows_only_in_reference": 0,
+      "rows_only_in_reprocessed": 0
+    }
+  },
+  "identical_to_full_rebuild": true
+}

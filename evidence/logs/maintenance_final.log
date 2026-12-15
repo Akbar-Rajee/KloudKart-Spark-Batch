@@ -1,0 +1,59 @@
+docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T -e KK_DATA_ROOT=/home/jovyan/data/history -e KK_ENV=prod spark spark-submit --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" --py-files /home/jovyan/work/dist/kloudkart.zip /home/jovyan/work/jobs/maintenance.py 
+WARNING: Using incubator modules: jdk.incubator.vector
+11:31:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+11:31:29 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[maintenance-20261212T113133Z-3496dc] started (maintenance, profile=tuned, data=/home/jovyan/data/history, env=prod)
+[maintenance-20261212T113133Z-3496dc] -> events
+[maintenance-20261212T113133Z-3496dc] <- events 67.3s
+  events                 files     30 ->     26  avg    59.1 ->    68.2 MB  snapshots   10 ->   14  on disk    180 ->    199 files,   5.63 ->   5.90 GB
+[maintenance-20261212T113133Z-3496dc] -> order_lines
+[maintenance-20261212T113133Z-3496dc] <- order_lines 5.5s
+  order_lines            files     24 ->     24  avg     4.7 ->     4.7 MB  snapshots   17 ->   18  on disk    204 ->    208 files,   0.42 ->   0.42 GB
+[maintenance-20261212T113133Z-3496dc] -> products
+[maintenance-20261212T113133Z-3496dc] <- products 4.1s
+  products               files      1 ->      1  avg     0.0 ->     0.0 MB  snapshots   11 ->   12  on disk     72 ->     76 files,   0.00 ->   0.00 GB
+[maintenance-20261212T113133Z-3496dc] -> promotions
+[maintenance-20261212T113133Z-3496dc] <- promotions 3.9s
+  promotions             files      1 ->      1  avg     0.0 ->     0.0 MB  snapshots   11 ->   12  on disk     72 ->     76 files,   0.00 ->   0.00 GB
+[maintenance-20261212T113133Z-3496dc] -> finance_corrections
+[maintenance-20261212T113133Z-3496dc] <- finance_corrections 4.5s
+  finance_corrections    files     64 ->      1  avg     0.0 ->     0.0 MB  snapshots   11 ->   13  on disk    700 ->    709 files,   0.00 ->   0.00 GB
+[maintenance-20261212T113133Z-3496dc] -> quarantine
+[maintenance-20261212T113133Z-3496dc] <- quarantine 3.0s
+  quarantine             files      0 ->      0  avg     0.0 ->     0.0 MB  snapshots   19 ->   19  on disk     56 ->     57 files,   0.00 ->   0.00 GB
+[maintenance-20261212T113133Z-3496dc] -> hourly_activity
+[maintenance-20261212T113133Z-3496dc] <- hourly_activity 4.3s
+  hourly_activity        files      6 ->      3  avg     0.4 ->     0.8 MB  snapshots   15 ->   18  on disk     84 ->    101 files,   0.01 ->   0.01 GB
+[maintenance-20261212T113133Z-3496dc] -> promo_performance
+[maintenance-20261212T113133Z-3496dc] <- promo_performance 2.8s
+  promo_performance      files      1 ->      1  avg     0.0 ->     0.0 MB  snapshots   10 ->   11  on disk     67 ->     71 files,   0.00 ->   0.00 GB
+[maintenance-20261212T113133Z-3496dc] -> promo_baseline_days
+[maintenance-20261212T113133Z-3496dc] <- promo_baseline_days 2.9s
+  promo_baseline_days    files      4 ->      1  avg     0.0 ->     0.0 MB  snapshots   10 ->   12  on disk     91 ->    100 files,   0.00 ->   0.00 GB
+[maintenance-20261212T113133Z-3496dc] -> daily_category_activity
+11:33:20 WARN Tasks: Retrying task after failure: sleepTimeMs=100 Cannot commit changes based on stale table metadata
+org.apache.iceberg.exceptions.CommitFailedException: Cannot commit changes based on stale table metadata
+	at org.apache.iceberg.hadoop.HadoopTableOperations.commit(HadoopTableOperations.java:134)
+	at org.apache.iceberg.SnapshotProducer.lambda$commit$2(SnapshotProducer.java:501)
+	at org.apache.iceberg.util.Tasks$Builder.runTaskWithRetry(Tasks.java:413)
+	at org.apache.iceberg.util.Tasks$Builder.runSingleThreaded(Tasks.java:219)
+	at org.apache.iceberg.util.Tasks$Builder.run(Tasks.java:203)
+	at org.apache.iceberg.util.Tasks$Builder.run(Tasks.java:196)
+	at org.apache.iceberg.SnapshotProducer.commit(SnapshotProducer.java:473)
+	at org.apache.iceberg.actions.RewriteDataFilesCommitManager.commitFileGroups(RewriteDataFilesCommitManager.java:112)
+	at org.apache.iceberg.actions.RewriteDataFilesCommitManager.commitOrClean(RewriteDataFilesCommitManager.java:134)
+	at org.apache.iceberg.actions.RewriteDataFilesCommitManager$CommitService.commitOrClean(RewriteDataFilesCommitManager.java:172)
+	at org.apache.iceberg.actions.BaseCommitService.commitReadyCommitGroups(BaseCommitService.java:229)
+	at org.apache.iceberg.actions.BaseCommitService.offer(BaseCommitService.java:151)
+	at org.apache.iceberg.actions.RewriteDataFilesCommitManager$CommitService.offer(RewriteDataFilesCommitManager.java:164)
+	at org.apache.iceberg.spark.actions.RewriteDataFilesSparkAction.lambda$doExecuteWithPartialProgress$4(RewriteDataFilesSparkAction.java:339)
+	at org.apache.iceberg.util.Tasks$Builder.runTaskWithRetry(Tasks.java:413)
+	at org.apache.iceberg.util.Tasks$Builder$1.run(Tasks.java:315)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[maintenance-20261212T113133Z-3496dc] <- daily_category_activity 3.5s
+  daily_category_activity files      6 ->      3  avg     0.0 ->     0.1 MB  snapshots   15 ->   18  on disk     74 ->     91 files,   0.00 ->   0.00 GB
+[maintenance-20261212T113133Z-3496dc] succeeded in 110.1s

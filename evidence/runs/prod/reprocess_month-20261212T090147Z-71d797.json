@@ -1,0 +1,137 @@
+{
+  "run_id": "reprocess_month-20261212T090147Z-71d797",
+  "job": "reprocess_month",
+  "status": "failed",
+  "message": "Py4JJavaError: An error occurred while calling o2389.overwrite.\n: org.apache.iceberg.exceptions.ValidationException: Cannot delete file where some, but not all, rows match filter (ref(name=\"hour_start\") >= 1761955200000000 and ref(name=\"hour_start\") < 1764547200000000): /home/jovyan/lake/warehouse/marts/hourly_activity/data/hour_start_year=2025/00000-1435-56e327a1-883d-45e2-995e-59d4fe03a449-0-00002.parquet\n\tat org.apache.iceberg.exceptions.ValidationException.check(ValidationException.java:49)\n\tat org.apache.iceberg.ManifestFilterManager.manifestHasDeletedFiles(ManifestFilterManager.java:472)\n\tat org.apache.iceberg.ManifestFilterManager.filterManifest(ManifestFilterManager.java:387)\n\tat org.apache.iceberg.ManifestFilterManager.lambda$filterManifests$0(ManifestFilterManager.java:228)\n\tat org.apache.iceberg.util.Tasks$Builder.runTaskWithRetry(Tasks.java:413)\n\tat org.apache.iceberg.util.Tasks$Builder$1.run(Tasks.java:315)\n\tat java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)\n\tat org.apache.spark.util.Utils$.getTryWithCallerStacktrace(Utils.scala:1453)\n\tat org.apache.spark.util.LazyTry.get(LazyTry.scala:58)\n\tat org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:160)\n\tat org.apache.spark.sql.execution.QueryExecution.assertCommandExecuted(QueryExecution.scala:239)\n\tat org.apache.spark.sql.classic.DataFrameWriterV2.runCommand(DataFrameWriterV2.scala:233)\n\tat org.apache.spark.sql.classic.DataFrameWriterV2.overwrite(DataFrameWriterV2.scala:204)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:75)\n\tat java.base/jdk.internal.reflect.DelegatingMe",
+  "args": {
+    "profile": "tuned",
+    "conf": null,
+    "month": "2025-11"
+  },
+  "profile": "tuned",
+  "git_sha": "8eda50a",
+  "data_root": "/home/jovyan/data/history",
+  "env": "prod",
+  "started_at": "2026-12-12T09:01:47.511040+00:00",
+  "seconds": 182.8,
+  "phases": [
+    {
+      "phase": "schema_migrations",
+      "seconds": 0.51
+    },
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 5.46
+    },
+    {
+      "phase": "open_staging_branches",
+      "seconds": 0.09
+    },
+    {
+      "phase": "reference",
+      "seconds": 2.38
+    },
+    {
+      "phase": "events",
+      "seconds": 52.16
+    },
+    {
+      "phase": "order_lines",
+      "seconds": 41.64
+    },
+    {
+      "phase": "finance_corrections",
+      "seconds": 12.41
+    },
+    {
+      "phase": "reconcile_and_quality_gate",
+      "seconds": 48.47
+    },
+    {
+      "phase": "marts",
+      "seconds": 17.21
+    }
+  ],
+  "facts": {
+    "migrations_applied": [],
+    "min_free_disk_gb": 18.0,
+    "raw_files": {
+      "clickstream": 9226,
+      "orders": 25
+    },
+    "event_files_read": 41,
+    "dedupe_strategy": "keyed",
+    "duplicated_event_ids": 0,
+    "events_raw_rows_read": 7232703,
+    "reconciliation_raw": {
+      "clickstream": {
+        "2025-11": {
+          "raw_rows": 4659901
+        }
+      },
+      "orders": {
+        "2025-11": {
+          "raw_rows": 440626
+        }
+      }
+    },
+    "rows_read_for_other_months": {
+      "clickstream": 2572802,
+      "orders": 4861290
+    },
+    "order_raw_rows_read": 5301916,
+    "correction_outcomes": {
+      "applied": 1948,
+      "no_matching_order_line": 5,
+      "duplicate_in_file": 2
+    },
+    "corrections_applied_in_scope": 0,
+    "reconciliation_totals": {
+      "clickstream": {
+        "raw_rows": 4659901,
+        "curated_rows": 4659901,
+        "duplicates_removed": 0,
+        "unexplained": 0
+      },
+      "orders": {
+        "raw_rows": 440626,
+        "curated_rows": 220313,
+        "duplicates_removed": 220313,
+        "unexplained": 0
+      }
+    },
+    "dq_failed": [],
+    "bulk_buyers": [
+      100001
+    ]
+  },
+  "published": {},
+  "spark_app_id": "local-1797066098819",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  }
+}

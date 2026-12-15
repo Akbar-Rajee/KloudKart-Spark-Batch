@@ -1,0 +1,52 @@
+=== pandas baseline on scale_0.01
+ Container kloudkart-pandas-run-87b7a8422fca Creating 
+ Container kloudkart-pandas-run-87b7a8422fca Created 
+reading 9,198 files from /home/jovyan/data/scale_0.01/clickstream
+reading 25 files from /home/jovyan/data/scale_0.01/orders
+loaded 1,078,526 events and 53,272 order lines in 28s
+wrote 74 promotions to /home/jovyan/work/evidence/baseline/report_scale_0.01.csv in 29s
+
+[mem_probe] pandas:scale_0.01: exit=0 30.1s cgroup peak=0.91 GiB rss peak=0.84 GiB oom_killed=False
+exit code: 0
+=== pandas baseline on dev
+ Container kloudkart-pandas-run-7b042823b095 Creating 
+ Container kloudkart-pandas-run-7b042823b095 Created 
+reading 9,198 files from /home/jovyan/data/dev/clickstream
+reading 25 files from /home/jovyan/data/dev/orders
+loaded 2,161,783 events and 106,135 order lines in 32s
+wrote 74 promotions to /home/jovyan/work/evidence/baseline/report_dev.csv in 34s
+
+[mem_probe] pandas:dev: exit=0 34.6s cgroup peak=1.57 GiB rss peak=1.48 GiB oom_killed=False
+exit code: 0
+=== pandas baseline on scale_0.03
+ Container kloudkart-pandas-run-253cc946db84 Creating 
+ Container kloudkart-pandas-run-253cc946db84 Created 
+reading 9,198 files from /home/jovyan/data/scale_0.03/clickstream
+
+[mem_probe] pandas:scale_0.03: exit=137 35.6s cgroup peak=2.00 GiB rss peak=1.94 GiB oom_killed=True
+
+exit code: 137
+=== pandas baseline on scale_0.05
+ Container kloudkart-pandas-run-2f68fc0fba52 Creating 
+ Container kloudkart-pandas-run-2f68fc0fba52 Created 
+reading 9,198 files from /home/jovyan/data/scale_0.05/clickstream
+
+[mem_probe] pandas:scale_0.05: exit=137 34.3s cgroup peak=2.00 GiB rss peak=2.03 GiB oom_killed=True
+
+exit code: 137
+=== pandas baseline on scale_0.1
+ Container kloudkart-pandas-run-a69d8e7961c5 Creating 
+ Container kloudkart-pandas-run-a69d8e7961c5 Created 
+reading 9,198 files from /home/jovyan/data/scale_0.1/clickstream
+
+[mem_probe] pandas:scale_0.1: exit=137 29.1s cgroup peak=2.00 GiB rss peak=2.03 GiB oom_killed=True
+
+exit code: 137
+=== pandas baseline on history
+ Container kloudkart-pandas-run-1f603044ff6f Creating 
+ Container kloudkart-pandas-run-1f603044ff6f Created 
+reading 9,226 files from /home/jovyan/data/history/clickstream
+
+[mem_probe] pandas:history: exit=137 23.1s cgroup peak=2.00 GiB rss peak=2.02 GiB oom_killed=True
+
+exit code: 137

@@ -1,0 +1,4 @@
+docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T -e KK_DATA_ROOT=/home/jovyan/data/history -e KK_ENV=prod spark spark-submit --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" --py-files /home/jovyan/work/dist/kloudkart.zip /home/jovyan/work/bench/scale_test.py --replicas 3 --scan-only
+WARNING: Using incubator modules: jdk.incubator.vector
+10:33:13 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+{"replicas": 3, "scope": "full", "scan_only": true, "app_id": "local-1797071596791", "files": 9226, "raw_rows_read": 323917986, "duplicate_ids": 1289787, "rows_written": null, "seconds_total": 967.9, "seconds_key_scan": 958.1, "seconds_write": null, "min_free_disk_gb": 12.7, "taken_at": "2026-12-12T10:49:27+00:00"}

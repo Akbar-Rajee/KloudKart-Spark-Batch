@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "app_id": "local-1797070537287",
+    "sample_since": "2026-04-01",
+    "events": 31575936,
+    "hot_product": 10558,
+    "hot_share": 0.1282,
+    "taken_at": "2026-12-12T10:21:08+00:00"
+  },
+  "results": [
+    {
+      "variant": "smj_no_aqe",
+      "stages": 4,
+      "seconds": 67.3,
+      "rows": 29597968,
+      "stage": 15,
+      "tasks": 64,
+      "name": "first at /home/jovyan/work/bench/skew_experiments.py:137",
+      "task_p50_ms": 1169.0,
+      "task_max_ms": 22434.0,
+      "skew_max_over_p50": 19.2,
+      "shuffle_read_p50_mb": 7.8,
+      "shuffle_read_max_mb": 112.5,
+      "spill_disk_mb": 209.3,
+      "conf": {
+        "spark.sql.adaptive.enabled": "false"
+      }
+    },
+    {
+      "variant": "smj_aqe_skew",
+      "stages": 4,
+      "seconds": 56.7,
+      "rows": 29597968,
+      "stage": 30,
+      "tasks": 44,
+      "name": "first at /home/jovyan/work/bench/skew_experiments.py:137",
+      "task_p50_ms": 2387.0,
+      "task_max_ms": 5642.0,
+      "skew_max_over_p50": 2.4,
+      "shuffle_read_p50_mb": 17.2,
+      "shuffle_read_max_mb": 38.5,
+      "spill_disk_mb": 0.0,
+      "conf": {
+        "spark.sql.adaptive.enabled": "true",
+        "spark.sql.adaptive.skewJoin.enabled": "true",
+        "spark.sql.adaptive.skewJoin.skewedPartitionFactor": "5",
+        "spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes": "16m",
+        "spark.sql.adaptive.advisoryPartitionSizeInBytes": "16m"
+      }
+    },
+    {
+      "variant": "broadcast",
+      "stages": 3,
+      "seconds": 30.0,
+      "rows": 29597968,
+      "stage": 40,
+      "tasks": 19,
+      "name": "first at /home/jovyan/work/bench/skew_experiments.py:137",
+      "task_p50_ms": 6852.0,
+      "task_max_ms": 7816.0,
+      "skew_max_over_p50": 1.1,
+      "shuffle_read_p50_mb": 0.0,
+      "shuffle_read_max_mb": 0.0,
+      "spill_disk_mb": 0.0,
+      "conf": {
+        "spark.sql.adaptive.enabled": "true"
+      }
+    },
+    {
+      "variant": "agg_product",
+      "stages": 3,
+      "seconds": 1.6,
+      "rows": 31575936,
+      "stage": 49,
+      "tasks": 19,
+      "name": "first at /home/jovyan/work/bench/skew_experiments.py:137",
+      "task_p50_ms": 290.0,
+      "task_max_ms": 551.0,
+      "skew_max_over_p50": 1.9,
+      "shuffle_read_p50_mb": 0.0,
+      "shuffle_read_max_mb": 0.0,
+      "spill_disk_mb": 0.0,
+      "conf": {
+        "spark.sql.adaptive.enabled": "true"
+      }
+    }
+  ]
+}

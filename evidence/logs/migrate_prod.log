@@ -1,0 +1,45 @@
+docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T -e KK_DATA_ROOT=/home/jovyan/data/history -e KK_ENV=prod spark spark-submit --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" --py-files /home/jovyan/work/dist/kloudkart.zip /home/jovyan/work/jobs/migrate.py 
+WARNING: Using incubator modules: jdk.incubator.vector
+08:41:03 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+08:41:10 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[migrate-20261212T084113Z-b7f883] started (migrate, profile=tuned, data=/home/jovyan/data/history, env=prod)
+3 pending: ['M001', 'M002', 'M003']
+[migrate-20261212T084113Z-b7f883] -> migrations
+  applying M001: Adwoa: daily_category_activity mart (last 90 days by day and category)
+  M001 done: {'created': 'lake.marts.daily_category_activity', 'filled_by': 'the next build (marts phase)'}
+  applying M002: Finance: every corrected line records why
+  M002 done: {'backfilled_lines': 1948, 'snapshot': 4674891368780264203, 'data_files_rewritten': '1', 'data_files_added': '1', 'total_data_files': '27'}
+  applying M003: Write distribution hash-by-partition (was range); no sort for events
+  M003 done: {'lake.curated.events': {'distribution': 'hash', 'sort_order': 'none'}, 'lake.curated.order_lines': {'distribution': 'hash', 'sort_order': 'order_date ASC NULLS FIRST, category ASC NULLS FIRST'}}
+[migrate-20261212T084113Z-b7f883] <- migrations 14.5s
+[migrate-20261212T084113Z-b7f883] succeeded in 17.0s
+[
+  {
+    "id": "M001",
+    "created": "lake.marts.daily_category_activity",
+    "filled_by": "the next build (marts phase)"
+  },
+  {
+    "id": "M002",
+    "backfilled_lines": 1948,
+    "snapshot": 4674891368780264203,
+    "data_files_rewritten": "1",
+    "data_files_added": "1",
+    "total_data_files": "27"
+  },
+  {
+    "id": "M003",
+    "lake.curated.events": {
+      "distribution": "hash",
+      "sort_order": "none"
+    },
+    "lake.curated.order_lines": {
+      "distribution": "hash",
+      "sort_order": "order_date ASC NULLS FIRST, category ASC NULLS FIRST"
+    }
+  }
+]
+
+real	0m29.367s
+user	0m0.107s
+sys	0m0.054s

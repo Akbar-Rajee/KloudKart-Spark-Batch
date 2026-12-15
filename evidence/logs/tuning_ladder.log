@@ -1,0 +1,22 @@
+=== warmup (profile=tuned )
+{"step": "warmup", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 254, "app": "local-1797072696264"}
+=== 1-default (profile=default )
+{"step": "1-default", "data": "scale_0.1", "profile": "default", "args": "", "exit": 0, "wall_s": 330, "app": "local-1797072960058"}
+=== 2-no-aqe (profile=no_aqe )
+{"step": "2-no-aqe", "data": "scale_0.1", "profile": "no_aqe", "args": "", "exit": 0, "wall_s": 394, "app": "local-1797073301014"}
+=== 3-partitions-only (profile=partitions_only )
+{"step": "3-partitions-only", "data": "scale_0.1", "profile": "partitions_only", "args": "", "exit": 0, "wall_s": 316, "app": "local-1797073708925"}
+=== 4-tuned (profile=tuned )
+{"step": "4-tuned", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 230, "app": "local-1797074029505"}
+=== 5-tuned-window-dedupe (profile=tuned --conf spark.kk.dedupe=window)
+{"step": "5-tuned-window-dedupe", "data": "scale_0.1", "profile": "tuned", "args": "--conf spark.kk.dedupe=window", "exit": 0, "wall_s": 270, "app": "local-1797074263475"}
+WARNING: Using incubator modules: jdk.incubator.vector
+11:22:13 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+lake.bench_curated.events {'sort-order': 'event_date ASC NULLS FIRST, category ASC NULLS FIRST, event_type ASC NULLS FIRST', 'write.distribution-mode': 'range'}
+=== 6-tuned-range-write (profile=tuned )
+{"step": "6-tuned-range-write", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 258, "app": "local-1797074547219"}
+WARNING: Using incubator modules: jdk.incubator.vector
+11:26:46 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+lake.bench_curated.events {'write.distribution-mode': 'hash'}
+=== 7-tuned-again (profile=tuned )
+{"step": "7-tuned-again", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 220, "app": "local-1797074818803"}

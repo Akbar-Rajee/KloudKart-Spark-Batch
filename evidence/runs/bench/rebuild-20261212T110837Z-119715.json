@@ -1,0 +1,286 @@
+{
+  "run_id": "rebuild-20261212T110837Z-119715",
+  "job": "rebuild",
+  "status": "succeeded",
+  "message": null,
+  "args": {
+    "profile": "partitions_only",
+    "conf": null
+  },
+  "profile": "partitions_only",
+  "git_sha": "c433e7a",
+  "data_root": "/home/jovyan/data/scale_0.1",
+  "env": "bench",
+  "started_at": "2026-12-12T11:08:37.525508+00:00",
+  "seconds": 302.28,
+  "phases": [
+    {
+      "phase": "schema_migrations",
+      "seconds": 0.62
+    },
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 5.1
+    },
+    {
+      "phase": "open_staging_branches",
+      "seconds": 0.1
+    },
+    {
+      "phase": "reference",
+      "seconds": 2.45
+    },
+    {
+      "phase": "events",
+      "seconds": 185.49
+    },
+    {
+      "phase": "order_lines",
+      "seconds": 26.25
+    },
+    {
+      "phase": "finance_corrections",
+      "seconds": 11.72
+    },
+    {
+      "phase": "reconcile_and_quality_gate",
+      "seconds": 24.15
+    },
+    {
+      "phase": "marts",
+      "seconds": 43.13
+    },
+    {
+      "phase": "publish",
+      "seconds": 0.77
+    }
+  ],
+  "facts": {
+    "migrations_applied": [],
+    "min_free_disk_gb": 15.99,
+    "raw_files": {
+      "clickstream": 9198,
+      "orders": 25
+    },
+    "event_files_read": 9198,
+    "dedupe_strategy": "keyed",
+    "duplicated_event_ids": 43619,
+    "events_raw_rows_read": 10793573,
+    "reconciliation_raw": {
+      "clickstream": {
+        "2025-01": {
+          "raw_rows": 328431
+        },
+        "2025-07": {
+          "raw_rows": 395802
+        },
+        "2026-02": {
+          "raw_rows": 485875
+        },
+        "2025-06": {
+          "raw_rows": 387248
+        },
+        "2025-08": {
+          "raw_rows": 425086
+        },
+        "2026-04": {
+          "raw_rows": 493350
+        },
+        "2026-08": {
+          "raw_rows": 553362
+        },
+        "2025-11": {
+          "raw_rows": 468793
+        },
+        "2026-01": {
+          "raw_rows": 447128
+        },
+        "2026-10": {
+          "raw_rows": 52
+        },
+        "2024-12": {
+          "raw_rows": 500737
+        },
+        "2026-03": {
+          "raw_rows": 495580
+        },
+        "2025-04": {
+          "raw_rows": 373653
+        },
+        "2026-07": {
+          "raw_rows": 544017
+        },
+        "2026-09": {
+          "raw_rows": 544080
+        },
+        "2025-12": {
+          "raw_rows": 677081
+        },
+        "2025-05": {
+          "raw_rows": 398242
+        },
+        "2026-05": {
+          "raw_rows": 519482
+        },
+        "2025-10": {
+          "raw_rows": 445520
+        },
+        "2024-10": {
+          "raw_rows": 322284
+        },
+        "2024-11": {
+          "raw_rows": 346226
+        },
+        "2025-03": {
+          "raw_rows": 379020
+        },
+        "2025-02": {
+          "raw_rows": 332646
+        },
+        "2026-06": {
+          "raw_rows": 509927
+        },
+        "2025-09": {
+          "raw_rows": 419951
+        }
+      },
+      "orders": {
+        "2025-03": {
+          "raw_rows": 17642
+        },
+        "2025-01": {
+          "raw_rows": 15649
+        },
+        "2026-01": {
+          "raw_rows": 20945
+        },
+        "2026-08": {
+          "raw_rows": 26359
+        },
+        "2026-07": {
+          "raw_rows": 25661
+        },
+        "2025-06": {
+          "raw_rows": 18079
+        },
+        "2026-02": {
+          "raw_rows": 21042
+        },
+        "2025-05": {
+          "raw_rows": 18917
+        },
+        "2024-10": {
+          "raw_rows": 15535
+        },
+        "2025-09": {
+          "raw_rows": 19879
+        },
+        "2024-11": {
+          "raw_rows": 16318
+        },
+        "2026-06": {
+          "raw_rows": 23846
+        },
+        "2024-12": {
+          "raw_rows": 24080
+        },
+        "2025-11": {
+          "raw_rows": 44352
+        },
+        "2025-08": {
+          "raw_rows": 20119
+        },
+        "2026-05": {
+          "raw_rows": 24101
+        },
+        "2026-04": {
+          "raw_rows": 23621
+        },
+        "2025-04": {
+          "raw_rows": 17454
+        },
+        "2025-07": {
+          "raw_rows": 18514
+        },
+        "2025-02": {
+          "raw_rows": 15679
+        },
+        "2025-10": {
+          "raw_rows": 21770
+        },
+        "2026-09": {
+          "raw_rows": 25319
+        },
+        "2025-12": {
+          "raw_rows": 32199
+        },
+        "2026-03": {
+          "raw_rows": 23333
+        }
+      }
+    },
+    "rows_read_for_other_months": {
+      "clickstream": 0,
+      "orders": 0
+    },
+    "order_raw_rows_read": 530413,
+    "correction_outcomes": {
+      "applied": 180,
+      "no_matching_order_line": 5,
+      "duplicate_in_file": 2
+    },
+    "corrections_applied_in_scope": 180,
+    "corrections_snapshots": {
+      "before": 3080004695026064251,
+      "after": 1505633091589881694
+    },
+    "reconciliation_totals": {
+      "clickstream": {
+        "raw_rows": 10793573,
+        "curated_rows": 10749954,
+        "duplicates_removed": 43619,
+        "unexplained": 0
+      },
+      "orders": {
+        "raw_rows": 530413,
+        "curated_rows": 508237,
+        "duplicates_removed": 22176,
+        "unexplained": 0
+      }
+    },
+    "dq_failed": [],
+    "bulk_buyers": [
+      100001
+    ]
+  },
+  "published": {
+    "lake.bench_curated.events": 5287616754118968594,
+    "lake.bench_curated.order_lines": 1505633091589881694,
+    "lake.bench_curated.products": 7913971626358412920,
+    "lake.bench_curated.promotions": 3606173267310047083,
+    "lake.bench_curated.finance_corrections": 2626470121800818926,
+    "lake.bench_curated.quarantine": 2173858475482444773,
+    "lake.bench_marts.hourly_activity": 5240853664054435781,
+    "lake.bench_marts.promo_performance": 4900102064220089418,
+    "lake.bench_marts.promo_baseline_days": 760082792322611668,
+    "lake.bench_marts.daily_category_activity": 6792073543149252408
+  },
+  "spark_app_id": "local-1797073708925",
+  "spark_conf": {
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.shuffle.partitions": "48",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.adaptive.enabled": "false",
+    "spark.master": "local[4]",
+    "spark.driver.memory": "4g"
+  }
+}

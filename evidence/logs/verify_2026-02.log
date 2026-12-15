@@ -1,0 +1,53 @@
+docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T -e KK_DATA_ROOT=/home/jovyan/data/history -e KK_ENV=prod spark spark-submit --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" --py-files /home/jovyan/work/dist/kloudkart.zip /home/jovyan/work/jobs/verify_month.py --month 2026-02 --profile tuned 
+WARNING: Using incubator modules: jdk.incubator.vector
+09:21:11 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+09:21:18 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[reprocess_month-20261212T092121Z-790e69] started (reprocess_month, profile=tuned, data=/home/jovyan/data/history, env=prod)
+[reprocess_month-20261212T092121Z-790e69] -> schema_migrations
+[reprocess_month-20261212T092121Z-790e69] <- schema_migrations 0.5s
+[reprocess_month-20261212T092121Z-790e69] -> discover_and_validate_sources
+[reprocess_month-20261212T092121Z-790e69] <- discover_and_validate_sources 5.5s
+[reprocess_month-20261212T092121Z-790e69] -> open_staging_branches
+[reprocess_month-20261212T092121Z-790e69] <- open_staging_branches 0.1s
+[reprocess_month-20261212T092121Z-790e69] -> reference
+[reprocess_month-20261212T092121Z-790e69] <- reference 2.2s
+[reprocess_month-20261212T092121Z-790e69] -> events
+[reprocess_month-20261212T092121Z-790e69] <- events 56.1s
+[reprocess_month-20261212T092121Z-790e69] -> order_lines
+[reprocess_month-20261212T092121Z-790e69] <- order_lines 41.7s
+[reprocess_month-20261212T092121Z-790e69] -> finance_corrections
+[reprocess_month-20261212T092121Z-790e69] <- finance_corrections 12.1s
+[reprocess_month-20261212T092121Z-790e69] -> reconcile_and_quality_gate
+   [ok  ] arrival_lateness_within_window: observed=3 threshold=10 a single-month reprocess only reads this many days of later arrivals
+   [ok  ] views_share_of_events: observed=0.7486946648468052 threshold=0.5 a vocabulary change would collapse this
+   [ok  ] event_price_within_list_price_band: observed=0.9995091112080353 threshold=0.99 shown price between 50% and 100% of list price
+   [ok  ] quarantine_rate_clickstream: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] quarantine_rate_orders: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] order_unit_price_matches_catalogue: observed=1.0 threshold=0.995 a unit or currency change in the export would break this
+   [ok  ] no_negative_net_revenue: observed=0 threshold=0 
+   [ok  ] pending_status_share: observed=0.13512397282709315 threshold=0.25 pending lines are counted as booked revenue
+   [ok  ] orders_have_purchase_events: observed=1.673276107290464e-05 threshold=0.01 
+   [ok  ] order_ts_within_2_min_of_purchase_event: observed=0.0 threshold=0.001 catches a new clock skew or a wrong correction window
+   [ok  ] applied_corrections_landed: observed=0 threshold=0 
+   [warn] corrections_needing_finance_follow_up: observed=5 threshold=0 orphans or conflicting rows; listed in curated.finance_corrections
+   [ok  ] no_unexplained_days_without_events: observed=0 threshold=0 
+[reprocess_month-20261212T092121Z-790e69] <- reconcile_and_quality_gate 6.1s
+[reprocess_month-20261212T092121Z-790e69] -> marts
+[reprocess_month-20261212T092121Z-790e69] <- marts 26.5s
+[reprocess_month-20261212T092121Z-790e69] -> publish
+[reprocess_month-20261212T092121Z-790e69] published 10 tables
+[reprocess_month-20261212T092121Z-790e69] <- publish 0.8s
+[reprocess_month-20261212T092121Z-790e69] succeeded in 154.5s
+  events               {'rows_reference': 4445027, 'rows_reprocessed': 4445027, 'rows_only_in_reference': 0, 'rows_only_in_reprocessed': 0, 'other_month_files_reference': 29, 'other_month_files_identical': True}
+  order_lines          {'rows_reference': 210651, 'rows_reprocessed': 210651, 'rows_only_in_reference': 0, 'rows_only_in_reprocessed': 0, 'other_month_files_reference': 23, 'other_month_files_identical': True}
+  hourly_activity      {'rows_reference': 3360, 'rows_reprocessed': 3360, 'rows_only_in_reference': 0, 'rows_only_in_reprocessed': 0}
+  daily_category_activity {'rows_reference': 140, 'rows_reprocessed': 140, 'rows_only_in_reference': 0, 'rows_only_in_reprocessed': 0}
+  promo_performance    {'rows_reference': 74, 'rows_reprocessed': 74, 'rows_only_in_reference': 0, 'rows_only_in_reprocessed': 0}
+  promo_baseline_days  {'rows_reference': 551, 'rows_reprocessed': 551, 'rows_only_in_reference': 0, 'rows_only_in_reprocessed': 0}
+  finance_corrections  {'rows_reference': 1955, 'rows_reprocessed': 1955, 'rows_only_in_reference': 0, 'rows_only_in_reprocessed': 0}
+
+month 2026-02: IDENTICAL to full rebuild (reprocess took 151.5s) -> /home/jovyan/work/evidence/verify/prod/2026-02.json
+
+real	4m26.904s
+user	0m0.139s
+sys	0m0.053s

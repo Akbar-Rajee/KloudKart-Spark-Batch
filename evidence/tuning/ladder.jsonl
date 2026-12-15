@@ -1,0 +1,8 @@
+{"step": "warmup", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 254, "app": "local-1797072696264"}
+{"step": "1-default", "data": "scale_0.1", "profile": "default", "args": "", "exit": 0, "wall_s": 330, "app": "local-1797072960058"}
+{"step": "2-no-aqe", "data": "scale_0.1", "profile": "no_aqe", "args": "", "exit": 0, "wall_s": 394, "app": "local-1797073301014"}
+{"step": "3-partitions-only", "data": "scale_0.1", "profile": "partitions_only", "args": "", "exit": 0, "wall_s": 316, "app": "local-1797073708925"}
+{"step": "4-tuned", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 230, "app": "local-1797074029505"}
+{"step": "5-tuned-window-dedupe", "data": "scale_0.1", "profile": "tuned", "args": "--conf spark.kk.dedupe=window", "exit": 0, "wall_s": 270, "app": "local-1797074263475"}
+{"step": "6-tuned-range-write", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 258, "app": "local-1797074547219"}
+{"step": "7-tuned-again", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 220, "app": "local-1797074818803"}

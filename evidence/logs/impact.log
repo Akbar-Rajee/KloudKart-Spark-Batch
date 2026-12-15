@@ -1,0 +1,323 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/15 14:57:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/15 14:57:14 INFO SparkContext: Running Spark version 4.1.2
+26/12/15 14:57:14 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 14:57:14 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 14:57:14 INFO ResourceUtils: ==============================================================
+26/12/15 14:57:14 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/15 14:57:14 INFO ResourceUtils: ==============================================================
+26/12/15 14:57:14 INFO SparkContext: Submitted application: kk-impact
+26/12/15 14:57:14 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 14:57:14 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 14:57:14 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 14:57:14 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 14:57:14 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 14:57:15 INFO Utils: Successfully started service 'sparkDriver' on port 39565.
+26/12/15 14:57:15 INFO SparkEnv: Registering MapOutputTracker
+26/12/15 14:57:15 INFO SparkEnv: Registering BlockManagerMaster
+26/12/15 14:57:15 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/15 14:57:15 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/15 14:57:15 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/15 14:57:15 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-f6a6e301-bd5a-4f13-a3f8-f174c71d048d
+26/12/15 14:57:15 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/15 14:57:16 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/15 14:57:16 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/15 14:57:16 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://b03f5a7612c8:39565/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797346634292
+26/12/15 14:57:16 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/15 14:57:16 INFO ResourceProfile: Limiting resource is cpu
+26/12/15 14:57:16 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/15 14:57:16 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 14:57:16 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 14:57:16 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 14:57:17 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 14:57:17 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 14:57:17 INFO Executor: Starting executor ID driver on host b03f5a7612c8
+26/12/15 14:57:17 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 14:57:17 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 14:57:17 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/15 14:57:17 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@738c23ae for default.
+26/12/15 14:57:17 INFO Executor: Fetching spark://b03f5a7612c8:39565/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797346634292
+26/12/15 14:57:17 INFO TransportClientFactory: Successfully created connection to b03f5a7612c8/172.20.0.2:39565 after 129 ms (0 ms spent in bootstraps)
+26/12/15 14:57:18 INFO Utils: Fetching spark://b03f5a7612c8:39565/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-dab7b7f8-aa9e-4afa-b1b1-ade49378e0e0/userFiles-916e815d-e6bc-44e2-8b79-22ab3a2bebe4/fetchFileTemp18360117359520987536.tmp
+26/12/15 14:57:20 INFO Executor: Adding file:/tmp/spark-dab7b7f8-aa9e-4afa-b1b1-ade49378e0e0/userFiles-916e815d-e6bc-44e2-8b79-22ab3a2bebe4/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/15 14:57:20 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 46741.
+26/12/15 14:57:20 INFO NettyBlockTransferService: Server created on b03f5a7612c8:46741
+26/12/15 14:57:20 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/15 14:57:20 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, b03f5a7612c8, 46741, None)
+26/12/15 14:57:20 INFO BlockManagerMasterEndpoint: Registering block manager b03f5a7612c8:46741 with 2.8 GiB RAM, BlockManagerId(driver, b03f5a7612c8, 46741, None)
+26/12/15 14:57:20 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, b03f5a7612c8, 46741, None)
+26/12/15 14:57:20 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, b03f5a7612c8, 46741, None)
+26/12/15 14:57:20 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797346637091/events_1_local-1797346637091.zstd
+26/12/15 14:57:45 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+{
+  "definition": "retail revenue lift = in-window retail net revenue / mean of the same clock window on comparable ordinary days - 1 (ADR-005)",
+  "bulk_median_qty_threshold": 10,
+  "revenue_variants": {
+    "reseller": {
+      "promos_with_baseline": 73,
+      "promos_lift_moves_5pp_or_more": 71,
+      "promos_whose_lift_changes_sign": [],
+      "mean_abs_lift_change_pp": 351.72,
+      "largest_changes": [
+        {
+          "promo_code": "FS2504A",
+          "correct_lift": 38.3919,
+          "variant_lift": 64.3237
+        },
+        {
+          "promo_code": "FS2501A",
+          "correct_lift": 30.5244,
+          "variant_lift": 55.2279
+        },
+        {
+          "promo_code": "FS2604B",
+          "correct_lift": 37.0513,
+          "variant_lift": 20.4887
+        },
+        {
+          "promo_code": "FS2602B",
+          "correct_lift": 44.4709,
+          "variant_lift": 28.3058
+        },
+        {
+          "promo_code": "FS2606B",
+          "correct_lift": 31.0111,
+          "variant_lift": 39.6595
+        }
+      ],
+      "in_window_revenue_ghs": {
+        "correct": 333319544.48,
+        "variant": 507582296.27,
+        "change": 174262751.79
+      }
+    },
+    "reexport": {
+      "promos_with_baseline": 73,
+      "promos_lift_moves_5pp_or_more": 7,
+      "promos_whose_lift_changes_sign": [],
+      "mean_abs_lift_change_pp": 58.77,
+      "largest_changes": [
+        {
+          "promo_code": "FS2511B",
+          "correct_lift": 39.8425,
+          "variant_lift": 51.0108
+        },
+        {
+          "promo_code": "FS2510A",
+          "correct_lift": 37.862,
+          "variant_lift": 27.8615
+        },
+        {
+          "promo_code": "FS2511A",
+          "correct_lift": 15.8893,
+          "variant_lift": 22.2273
+        },
+        {
+          "promo_code": "FS2511C",
+          "correct_lift": 10.6036,
+          "variant_lift": 16.2487
+        },
+        {
+          "promo_code": "FS2510C",
+          "correct_lift": 13.1448,
+          "variant_lift": 8.1491
+        }
+      ],
+      "in_window_revenue_ghs": {
+        "correct": 333319544.48,
+        "variant": 398254255.79,
+        "change": 64934711.31
+      }
+    },
+    "clock_skew": {
+      "promos_with_baseline": 73,
+      "promos_lift_moves_5pp_or_more": 47,
+      "promos_whose_lift_changes_sign": [],
+      "mean_abs_lift_change_pp": 255.82,
+      "largest_changes": [
+        {
+          "promo_code": "FS2503B",
+          "correct_lift": 95.241,
+          "variant_lift": 69.9666
+        },
+        {
+          "promo_code": "FS2508C",
+          "correct_lift": 87.1894,
+          "variant_lift": 69.1221
+        },
+        {
+          "promo_code": "FS2602A",
+          "correct_lift": 81.8089,
+          "variant_lift": 65.49
+        },
+        {
+          "promo_code": "FS2602B",
+          "correct_lift": 44.4709,
+          "variant_lift": 34.3471
+        },
+        {
+          "promo_code": "FS2511B",
+          "correct_lift": 39.8425,
+          "variant_lift": 30.5516
+        }
+      ],
+      "in_window_revenue_ghs": {
+        "correct": 333319544.48,
+        "variant": 304255127.1,
+        "change": -29064417.38
+      }
+    },
+    "finance": {
+      "promos_with_baseline": 73,
+      "promos_lift_moves_5pp_or_more": 1,
+      "promos_whose_lift_changes_sign": [],
+      "mean_abs_lift_change_pp": 2.44,
+      "largest_changes": [
+        {
+          "promo_code": "FS2603A",
+          "correct_lift": 27.4128,
+          "variant_lift": 29.197
+        },
+        {
+          "promo_code": "FS2609C",
+          "correct_lift": 10.1489,
+          "variant_lift": 10.1489
+        },
+        {
+          "promo_code": "FS2609B",
+          "correct_lift": 8.2527,
+          "variant_lift": 8.2527
+        },
+        {
+          "promo_code": "FS2609A",
+          "correct_lift": 15.1296,
+          "variant_lift": 15.1296
+        },
+        {
+          "promo_code": "FS2608C",
+          "correct_lift": 10.0222,
+          "variant_lift": 10.0222
+        }
+      ],
+      "in_window_revenue_ghs": {
+        "correct": 333319544.48,
+        "variant": 334220018.66,
+        "change": 900474.18
+      }
+    },
+    "returned": {
+      "promos_with_baseline": 73,
+      "promos_lift_moves_5pp_or_more": 50,
+      "promos_whose_lift_changes_sign": [],
+      "mean_abs_lift_change_pp": 21.65,
+      "largest_changes": [
+        {
+          "promo_code": "FS2602A",
+          "correct_lift": 81.8089,
+          "variant_lift": 83.788
+        },
+        {
+          "promo_code": "FS2508C",
+          "correct_lift": 87.1894,
+          "variant_lift": 88.8078
+        },
+        {
+          "promo_code": "FS2503B",
+          "correct_lift": 95.241,
+          "variant_lift": 94.1733
+        },
+        {
+          "promo_code": "FS2511B",
+          "correct_lift": 39.8425,
+          "variant_lift": 39.0448
+        },
+        {
+          "promo_code": "FS2606C",
+          "correct_lift": 26.9137,
+          "variant_lift": 26.3514
+        }
+      ],
+      "in_window_revenue_ghs": {
+        "correct": 333319544.48,
+        "variant": 344124154.75,
+        "change": 10804610.27
+      }
+    },
+    "analyst": {
+      "promos_with_baseline": 73,
+      "promos_lift_moves_5pp_or_more": 72,
+      "promos_whose_lift_changes_sign": [],
+      "mean_abs_lift_change_pp": 453.79,
+      "largest_changes": [
+        {
+          "promo_code": "FS2602A",
+          "correct_lift": 81.8089,
+          "variant_lift": 34.8311
+        },
+        {
+          "promo_code": "FS2508C",
+          "correct_lift": 87.1894,
+          "variant_lift": 60.6802
+        },
+        {
+          "promo_code": "FS2501A",
+          "correct_lift": 30.5244,
+          "variant_lift": 55.1984
+        },
+        {
+          "promo_code": "FS2602B",
+          "correct_lift": 44.4709,
+          "variant_lift": 20.9362
+        },
+        {
+          "promo_code": "FS2604B",
+          "correct_lift": 37.0513,
+          "variant_lift": 20.245
+        }
+      ],
+      "in_window_revenue_ghs": {
+        "correct": 333319544.48,
+        "variant": 572951086.69,
+        "change": 239631542.21
+      }
+    }
+  },
+  "events": {
+    "promos_with_views_but_zero_under_old_event_name": 44,
+    "of_promos": 74,
+    "promos_with_resent_purchase_events": [
+      {
+        "promo_code": "FS2602B",
+        "extra_purchase_events": 4857
+      }
+    ]
+  },
+  "analyst_ranking": {
+    "top10_by_window_revenue": [
+      "BLACKFRI25",
+      "FS2511B",
+      "BLACKFRI24",
+      "FS2606C",
+      "FS2608A",
+      "FS2603A",
+      "FS2412C",
+      "FS2512A",
+      "FS2609C",
+      "FS2511C"
+    ],
+    "top10_by_retail_lift": [
+      "FS2503B",
+      "FS2508C",
+      "FS2602A",
+      "FS2602B",
+      "FS2511B",
+      "FS2509B",
+      "FS2504A",
+      "FS2510A",
+      "FS2604B",
+      "FS2411C"
+    ],
+    "overlap": 1
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "run_id": "reprocess_month-20261215T213450Z-f446b7",
+  "job": "reprocess_month",
+  "status": "failed",
+  "message": "DataQualityFailure: the marts do not reconcile with the curated tables; nothing was published:\n  daily vs hourly (ALL) units: expected 8,842, mart has 17684\n  daily vs hourly (ALL) gross_ghs: expected 9,835,501.06, mart has 19671002.12\n  daily vs hourly (ALL) discount_ghs: expected 252,165.93, mart has 504331.86\n  daily vs hourly (ALL) net_ghs: expected 9,583,335.13, mart has 19166670.26\n  daily vs hourly (ALL) views: expected 71,840, mart has 143680\n  daily vs hourly (ALL) cart_adds: expected 9,617, mart has 19234\n  daily vs hourly (ALL) wishlists: expected 3,697, mart has 7394\n  daily vs hourly (ALL) purchase_events: expected 4,402, mart has 8804",
+  "args": {
+    "command": "month",
+    "profile": "tuned",
+    "conf": null,
+    "month": "2025-11"
+  },
+  "profile": "tuned",
+  "data_root": "/home/jovyan/data/dev",
+  "env": "dev",
+  "started_at": "2026-12-15T21:34:50.787039+00:00",
+  "seconds": 62.63,
+  "phases": [
+    {
+      "phase": "schema_migrations",
+      "seconds": 0.62
+    },
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 10.08
+    },
+    {
+      "phase": "open_staging_branches",
+      "seconds": 0.5
+    },
+    {
+      "phase": "reference",
+      "seconds": 3.18
+    },
+    {
+      "phase": "events",
+      "seconds": 9.6
+    },
+    {
+      "phase": "order_lines",
+      "seconds": 8.34
+    },
+    {
+      "phase": "finance_corrections",
+      "seconds": 2.12
+    },
+    {
+      "phase": "reconcile_and_quality_gate",
+      "seconds": 4.12
+    },
+    {
+      "phase": "marts",
+      "seconds": 19.69
+    },
+    {
+      "phase": "reconcile_marts",
+      "seconds": 1.49
+    }
+  ],
+  "facts": {
+    "migrations_applied": [],
+    "min_free_disk_gb": 992.97,
+    "raw_files": {
+      "clickstream": 9198,
+      "orders": 25
+    },
+    "event_files_read": 41,
+    "dedupe_strategy": "keyed",
+    "duplicated_event_ids": 0,
+    "files_holding_dropped_copies": [],
+    "events_raw_rows_read": 148502,
+    "reconciliation_raw": {
+      "clickstream": {
+        "2025-11": {
+          "raw_rows": 95440
+        }
+      },
+      "orders": {
+        "2025-11": {
+          "raw_rows": 8804
+        }
+      }
+    },
+    "rows_read_for_other_months": {
+      "clickstream": 53062,
+      "orders": 97156
+    },
+    "order_raw_rows_read": 105960,
+    "correction_outcomes": {
+      "applied": 35,
+      "duplicate_in_file": 2,
+      "no_matching_order_line": 5
+    },
+    "corrections_applied_in_scope": 0,
+    "reconciliation_totals": {
+      "clickstream": {
+        "raw_rows": 95440,
+        "curated_rows": 95440,
+        "duplicates_removed": 0,
+        "duplicate_copies_in_quarantine": 0,
+        "unexplained": 0
+      },
+      "orders": {
+        "raw_rows": 8804,
+        "curated_rows": 4402,
+        "duplicates_removed": 4402,
+        "duplicate_copies_in_quarantine": 4402,
+        "unexplained": 0
+      }
+    },
+    "dq_failed": [],
+    "bulk_buyers": [
+      100001,
+      86868
+    ],
+    "mart_reconciliation": {
+      "curated_events": 95440,
+      "mart_events": 95440,
+      "events_outside_mart_hours": 0,
+      "booked_net_ghs": "9583335.13",
+      "problems": [
+        "daily vs hourly (ALL) units: expected 8,842, mart has 17684",
+        "daily vs hourly (ALL) gross_ghs: expected 9,835,501.06, mart has 19671002.12",
+        "daily vs hourly (ALL) discount_ghs: expected 252,165.93, mart has 504331.86",
+        "daily vs hourly (ALL) net_ghs: expected 9,583,335.13, mart has 19166670.26",
+        "daily vs hourly (ALL) views: expected 71,840, mart has 143680",
+        "daily vs hourly (ALL) cart_adds: expected 9,617, mart has 19234",
+        "daily vs hourly (ALL) wishlists: expected 3,697, mart has 7394",
+        "daily vs hourly (ALL) purchase_events: expected 4,402, mart has 8804"
+      ]
+    }
+  },
+  "published": {},
+  "spark_app_id": "local-1797370480706",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.driver.memory": "3500m",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  }
+}

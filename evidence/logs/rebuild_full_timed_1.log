@@ -1,0 +1,43 @@
+docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T -e KK_DATA_ROOT=/home/jovyan/data/history -e KK_ENV=prod spark spark-submit --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" --py-files /home/jovyan/work/dist/kloudkart.zip /home/jovyan/work/jobs/rebuild.py --profile tuned 
+WARNING: Using incubator modules: jdk.incubator.vector
+00:08:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+00:08:34 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[rebuild-20261212T000836Z-b2011c] started (rebuild, profile=tuned, data=/home/jovyan/data/history, env=prod)
+[rebuild-20261212T000836Z-b2011c] -> discover_and_validate_sources
+[rebuild-20261212T000836Z-b2011c] <- discover_and_validate_sources 5.5s
+[rebuild-20261212T000836Z-b2011c] -> open_staging_branches
+[rebuild-20261212T000836Z-b2011c] <- open_staging_branches 0.1s
+[rebuild-20261212T000836Z-b2011c] -> reference
+[rebuild-20261212T000836Z-b2011c] <- reference 2.3s
+[rebuild-20261212T000836Z-b2011c] -> events
+00:26:48 ERROR Utils: Aborting task
+org.apache.hadoop.fs.FSError: java.io.IOException: No space left on device
+	at org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:549)
+	at java.base/java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:125)
+	at java.base/java.io.BufferedOutputStream.implWrite(BufferedOutputStream.java:222)
+	at java.base/java.io.BufferedOutputStream.write(BufferedOutputStream.java:206)
+	at org.apache.hadoop.fs.FSDataOutputStream$PositionCache.write(FSDataOutputStream.java:62)
+	at java.base/java.io.DataOutputStream.write(DataOutputStream.java:115)
+	at org.apache.hadoop.fs.ChecksumFileSystem$ChecksumFSOutputSummer.writeChunk(ChecksumFileSystem.java:718)
+	at org.apache.hadoop.fs.FSOutputSummer.writeChecksumChunks(FSOutputSummer.java:220)
+	at org.apache.hadoop.fs.FSOutputSummer.flushBuffer(FSOutputSummer.java:165)
+	at org.apache.hadoop.fs.FSOutputSummer.flushBuffer(FSOutputSummer.java:146)
+	at org.apache.hadoop.fs.FSOutputSummer.write1(FSOutputSummer.java:137)
+	at org.apache.hadoop.fs.FSOutputSummer.write(FSOutputSummer.java:112)
+	at org.apache.hadoop.fs.FSDataOutputStream$PositionCache.write(FSDataOutputStream.java:62)
+	at java.base/java.io.DataOutputStream.write(DataOutputStream.java:115)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.util.HadoopPositionOutputStream.write(HadoopPositionOutputStream.java:52)
+	at java.base/java.nio.channels.Channels$WritableByteChannelImpl.write(Channels.java:392)
+	at org.apache.iceberg.shaded.org.apache.parquet.bytes.ConcatenatingByteBufferCollector.writeAllTo(ConcatenatingByteBufferCollector.java:77)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ParquetFileWriter.lambda$writeColumnChunk$8(ParquetFileWriter.java:1547)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ParquetFileWriter.withAbortOnFailure(ParquetFileWriter.java:360)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ParquetFileWriter.writeColumnChunk(ParquetFileWriter.java:1509)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ParquetFileWriter.writeColumnChunk(ParquetFileWriter.java:1464)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ColumnChunkPageWriteStore$ColumnChunkPageWriter.writeToFileWriter(ColumnChunkPageWriteStore.java:425)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ColumnChunkPageWriteStore.flushToFileWriter(ColumnChunkPageWriteStore.java:694)
+	at org.apache.iceberg.parquet.ParquetWriter.flushRowGroup(ParquetWriter.java:217)
+	at org.apache.iceberg.parquet.ParquetWriter.close(ParquetWriter.java:258)
+	at org.apache.iceberg.io.DataWriter.close(DataWriter.java:83)
+	at org.apache.iceberg.io.RollingFileWriter.closeCurrentWriter(RollingFileWriter.java:126)
+	at org.apache.iceberg.io.RollingFileWriter.close(RollingFileWriter.java:156)
+	at org.apache.ic

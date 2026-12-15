@@ -1,0 +1,6 @@
+docker compose -p kloudkart --project-directory resources -f resources/docker-compose.yml --env-file .env exec -T -e KK_DATA_ROOT=/home/jovyan/data/history -e KK_ENV=prod spark spark-submit --driver-java-options "-Dlog4j.configurationFile=/home/jovyan/work/conf/log4j2.properties" --py-files /home/jovyan/work/dist/kloudkart.zip /home/jovyan/work/bench/scale_test.py --replicas 3 --scope 2025-11
+WARNING: Using incubator modules: jdk.incubator.vector
+10:22:39 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+/home/jovyan/work/bench/scale_test.py:135: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "taken_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"}
+{"replicas": 3, "scope": "2025-11", "app_id": "local-1797070961789", "files": 41, "raw_rows_read": 21698109, "duplicate_ids": 0, "rows_written": 13979703, "seconds_total": 159.1, "seconds_key_scan": 57.7, "seconds_write": 92.6, "min_free_disk_gb": 17.0, "taken_at": "2026-12-12T10:25:23Z"}
