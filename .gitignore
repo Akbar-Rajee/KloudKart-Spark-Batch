@@ -1,0 +1,24 @@
+# Secrets: the only secret (the Jupyter token) lives in .env. Never commit it.
+.env
+.env.*
+!.env.example
+
+# Local Python packages installed by `python kk.py deps`
+.pylibs/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Spark / Hive local state created when Spark runs from the project folder
+metastore_db/
+derby.log
+spark-warehouse/
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
