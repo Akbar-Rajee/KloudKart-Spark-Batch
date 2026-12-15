@@ -49,6 +49,14 @@ M005  The improvement beyond the brief (docs/improvement.md): every promotion
       figure that will still move, or that rests on two comparable days, is
       then never read as settled. Four columns are added and the 74-row table
       is recomputed from hourly_activity and published.
+
+M006  Partition evolution: marts.hourly_activity by month instead of year.
+      `REPLACE PARTITION FIELD` is one metadata commit; the existing files
+      keep the yearly spec and stay readable, new writes use the monthly one,
+      no data file is rewritten and no snapshot is added. The migration
+      checks that itself (file counts per spec and table totals before and
+      after) and fails loudly otherwise. Why: a one-month reprocess then
+      rewrites one month's file of this mart instead of its year's.
 """
 
 from __future__ import annotations
@@ -197,6 +205,63 @@ def m005_promotion_confidence(spark: SparkSession, s: Settings, run_id: str) -> 
     return {"snapshot": snap, "grades": grades}
 
 
+# --------------------------------------------------------------------- M006
+def partition_fields(spark: SparkSession, table: str) -> list[str]:
+    """The table's current partition transforms, e.g. ['months(hour_start)']."""
+    rows = spark.sql(f"DESCRIBE TABLE {table}").collect()
+    out, inside = [], False
+    for r in rows:
+        name = (r["col_name"] or "").strip()
+        if name == "# Partitioning":
+            inside = True
+            continue
+        if inside:
+            if not name.startswith("Part "):
+                break
+            out.append((r["data_type"] or "").strip())
+    return out
+
+
+def _files_by_spec(spark: SparkSession, table: str) -> dict:
+    return {str(r[0]): {"data_files": r[1], "bytes": r[2]} for r in spark.sql(
+        f"SELECT spec_id, count(*), sum(file_size_in_bytes) FROM {table}.files "
+        f"GROUP BY spec_id ORDER BY spec_id").collect()}
+
+
+def m006_hourly_monthly_partitions(spark: SparkSession, s: Settings, run_id: str) -> dict:
+    """hourly_activity: partition by month instead of year, without a rewrite.
+
+    A one-month reprocess replaces one month of this mart. With yearly files
+    that DELETE rewrites the whole year (twelve months) to drop one; with
+    monthly files it rewrites one month's file. Promotion windows and the
+    last-90-days question also prune to a few month files instead of a year.
+
+    Iceberg keeps every partition spec a table ever had. Existing files stay
+    in the old (yearly) spec and are still read and pruned correctly; only
+    files written from now on use the monthly spec. Nothing is rewritten, no
+    snapshot is added: the change is one metadata commit. The next full
+    rebuild lays everything out by month.
+    """
+    t = s.table("hourly_activity")
+    before = partition_fields(spark, t)
+    if before == ["months(hour_start)"]:
+        return {"skipped": "already partitioned by months(hour_start)"}
+    snap = lambda: spark.sql(f"SELECT snapshot_id FROM {t}.refs WHERE name = 'main'").first()[0]
+    totals = lambda: [str(v) for v in spark.table(t).agg(
+        F.count(F.lit(1)), F.sum("net_ghs"), F.sum("views")).first()]
+    snap_before, files_before, totals_before = snap(), _files_by_spec(spark, t), totals()
+    spark.sql(f"ALTER TABLE {t} REPLACE PARTITION FIELD years(hour_start) WITH months(hour_start)")
+    out = {"table": t, "spec_before": before, "spec_after": partition_fields(spark, t),
+           "main_snapshot_before": snap_before, "main_snapshot_after": snap(),
+           "files_by_spec_before": files_before, "files_by_spec_after": _files_by_spec(spark, t),
+           "rows_net_views_before": totals_before, "rows_net_views_after": totals()}
+    if out["files_by_spec_before"] != out["files_by_spec_after"] \
+            or out["rows_net_views_before"] != out["rows_net_views_after"] \
+            or out["spec_after"] != ["months(hour_start)"]:
+        raise RuntimeError(f"M006: partition change was not metadata-only: {out}")
+    return out
+
+
 MIGRATIONS = [
     Migration("M001", "Adwoa: daily_category_activity mart (last 90 days by day and category)",
               m001_daily_category_activity),
@@ -207,6 +272,8 @@ MIGRATIONS = [
               m004_fill_daily_from_hourly),
     Migration("M005", "promo_performance: 95 % lift range and a trust grade with reasons",
               m005_promotion_confidence),
+    Migration("M006", "hourly_activity partitioned by month (was year), no rewrite of history",
+              m006_hourly_monthly_partitions),
 ]
 
 

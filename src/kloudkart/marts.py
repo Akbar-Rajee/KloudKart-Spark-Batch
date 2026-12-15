@@ -144,12 +144,14 @@ def hourly_activity(events: DataFrame, order_lines: DataFrame, bulk: DataFrame,
 
 def _replace_scope(ctx: RunContext, df: DataFrame, table: str, col: str,
                    scope: str | None) -> None:
-    """Replace the scope's rows of a small, year-partitioned mart on staging.
+    """Replace the scope's rows of a small mart on staging.
 
-    overwrite(filter) only drops whole files, and a mart's yearly files hold
-    twelve months, so a one-month replace is a DELETE (copy-on-write: the
-    affected year file, ~1 MB, is rewritten without the month) followed by an
-    append. Both commits land on staging and are published together.
+    overwrite(filter) only drops whole files, and a mart's files may hold more
+    than the month (daily_category_activity is yearly; hourly_activity was
+    yearly before M006 and keeps those files until its next full rebuild), so a
+    one-month replace is a DELETE (copy-on-write: only files holding rows of
+    the month are rewritten) followed by an append. Both commits land on
+    staging and are published together.
     """
     if scope is None:
         ctx.stage(df, table).overwrite(F.lit(True))

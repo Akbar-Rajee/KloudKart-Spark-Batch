@@ -210,7 +210,7 @@ def ddl(s: Settings) -> list[str]:
           corrected_lines   BIGINT NOT NULL COMMENT 'Booked lines whose discount Finance corrected',
           ingest_run_id     STRING NOT NULL
         ) USING iceberg
-        PARTITIONED BY (years(hour_start))
+        PARTITIONED BY (months(hour_start))
         TBLPROPERTIES ({_props()})
         COMMENT 'Storefront and order activity per hour and category. Promotion windows and baselines are sums of these rows.'
         """,
