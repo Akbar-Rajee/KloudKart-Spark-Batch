@@ -1,24 +1,63 @@
-# Secrets: the only secret (the Jupyter token) lives in .env. Never commit it.
+# ---------------------------------------------------------------- secrets
+# The project's only secret (the Jupyter token) lives in .env. Never commit it.
 .env
 .env.*
 !.env.example
+*.env
+# Keys, certificates and credential files of any kind
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*.ppk
+credentials*
+secrets*
+*.secret
+.netrc
+.pgpass
+.aws/
+.gcp/
+.azure/
+service-account*.json
+*-credentials.json
+# Local Claude Code settings can hold personal permissions
+.claude/settings.local.json
 
-# Local Python packages installed by `python kk.py deps`
+# ------------------------------------------------------ data and lake copies
+# Raw exports and the Iceberg lake live in Docker volumes; any local copy is
+# large, and the raw exports must never be modified or re-published.
+data/
+lake/
+*.parquet
+*.avro
+*.orc
+
+# ---------------------------------------------------------- local packages
 .pylibs/
+.venv/
+venv/
 
-# Python caches
+# ----------------------------------------------------------- Python caches
 __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Spark / Hive local state created when Spark runs from the project folder
+# ------------------------------------- Spark / Hive / Jupyter local state
 metastore_db/
 derby.log
 spark-warehouse/
+spark-events/
 .ipynb_checkpoints/
+*.hprof
 
-# Editors and OS
+# -------------------------------------------------------- editors and OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+desktop.ini
