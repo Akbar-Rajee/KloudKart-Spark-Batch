@@ -14,7 +14,7 @@ that reproduces it, the result, and the evidence file.
 | 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | 330 -> 220 s on a 10 % sample; 29.4 -> 18.5 min full (earlier generation) |
 | 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
 | 5 | The targets: 20 min full, 3 min one month | month met (2 min 49 s); full missed by 44 s on this history (20 min 44 s; met at 18 min 28 s on the earlier generation) |
-| 6 | Single-machine alternative (DuckDB) | does not finish on either box |
+| 6 | Single-machine alternative (DuckDB) | does not finish on either box at any scale tried (2 %–100 %); fails on file count, not volume |
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
 | 8 | Table maintenance: compaction, expiry, orphans | events 3.26 -> 1.66 GB on disk; 64 -> 1 files for corrections |
 
@@ -303,9 +303,27 @@ in the same memory probe. Commands: `python kk.py duckdb laptop 1` and
 | Spark box 4 CPU / 6 GB | 5 GB | did not finish: grew to 6.2 GB resident (over its own limit), then paged without progress (58 M major faults); stopped at 854 s |
 | Spark box 4 CPU / 6 GB | 3 GB | same: 6.2 GB within 15 s, ~68,000 major faults/s, spill stalled; stopped at ~6 min |
 
-Conclusion ([ADR-001](../decisions/ADR-001-distributed-processing.md)): on this data
-the limit is not CPU but one process's memory for 108 M distinct keys and 9,226
-readers. Spark's per-task memory bound is what lets the same box finish.
+Scale ladder on this history (15 December; command
+`python kk.py duckdb BOX 1 DATASET`, e.g. `python kk.py duckdb spark 1 scale_0.25`):
+
+| box | data | result | time | peak (cgroup) |
+|---|---|---|---|---|
+| laptop 2 CPU / 2 GB | 2 % (dev) | OOM-killed | 27.6 s | 2.00 GiB |
+| laptop 2 CPU / 2 GB | 25 % | exit 137 (probe died with it, not corroborated) | < 1 min | not recorded |
+| Spark box 4 CPU / 6 GB | 25 % | OOM-killed | 35.6 s | 6.00 GiB |
+| Spark box 4 CPU / 6 GB | 50 % | OOM-killed | 23.3 s | 6.00 GiB |
+
+Largest scale DuckDB survives, as built: none. Its failure does not scale with
+volume. Every copy has the same ~9,230 files, and memory hits the limit within
+25–35 s at 2 % as at 100 %. The cause is per-file reader state that DuckDB
+does not count against `memory_limit`, not the 108 M keys this section first
+blamed (at 2 % there are ~2 M).
+
+Conclusion ([ADR-001](../decisions/ADR-001-distributed-processing.md)): on this file
+layout one DuckDB query over every file does not fit either box. Spark's
+per-task memory bound is what lets the same box finish. The test not yet run,
+DuckDB over compacted raw files, is the one that could make a no-Spark design
+viable, and ADR-001 says so.
 
 ## 7. Three times the volume
 

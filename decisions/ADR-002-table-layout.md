@@ -29,7 +29,8 @@ micro-batches (F-15).
 | `curated.events` | `months(event_ts)` | 128 MB | zstd level 3 | none | hash by partition |
 | `curated.order_lines` | `months(order_ts)` | 128 MB | zstd level 3 | `order_date, category` | hash by partition |
 | `curated.quarantine` | `source, period_month` | 128 MB | zstd | none | hash |
-| `marts.hourly_activity`, `marts.daily_category_activity` | `years(...)` | 128 MB | zstd | none | hash |
+| `marts.hourly_activity` | `months(hour_start)` (was `years`, changed in place by M006) | 128 MB | zstd | none | hash |
+| `marts.daily_category_activity` | `years(activity_date)` | 128 MB | zstd | none | hash |
 | reference, `marts.promo_*`, `audit.*` | none | | zstd | | |
 
 On top of that: Parquet row groups of 32 MB on events (more min/max statistics
@@ -105,6 +106,33 @@ throw-away dev environment ran it, and that was rebuilt. There was a further
 reason. Iceberg writes every new file with the current spec, so every later
 rebuild would have laid out all two years by day (~730 partitions of 2.5 MB),
 not just the recent quarter.
+
+### Partition evolution on an existing table (M006)
+
+The hourly mart was first partitioned by year: at ~45 k rows a year, the
+smallest layout. The month reprocess then showed the cost. It replaces one
+month of the mart with a DELETE that rewrites the whole year's file to drop one
+month, which rewrites eleven months that did not change. M006 changed the spec
+to `months(hour_start)` on the existing production table, with no rebuild:
+
+* `ALTER TABLE ... REPLACE PARTITION FIELD years(hour_start) WITH
+  months(hour_start)` is one metadata commit. On production the main snapshot
+  (4009715117846712492), the 3 data files and the totals (87,720 rows, net GHS
+  22,741,874,800.22, 160,867,940 views) were identical before and after. The
+  migration checks this itself and fails if anything was rewritten.
+* Iceberg keeps both specs. The old yearly files are still read and pruned by
+  their own spec. Only files written from then on use the monthly one, so the
+  table moves to the new layout one write at a time: the first month reprocess
+  after M006 rewrote the affected year's file into monthly files
+  (`evidence/iceberg/prod/iceberg_operations.md` §4 shows the files per spec).
+* Consequence to know: until the next full rebuild the table mixes specs.
+  Readers do not see it. A full rebuild, or a compaction run with
+  `rewrite_data_files` (it writes with the current spec), finishes the move.
+
+The same mechanism is why daily partitions on events were rejected (below):
+evolution is cheap on the day it is applied, but every later write follows the
+new spec, so a spec chosen for the last 90 days would reshape all two years at
+the next rebuild.
 
 ## Consequences
 

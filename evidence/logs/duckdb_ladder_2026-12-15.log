@@ -1,0 +1,24 @@
+=== laptop 1 dev
+  reference                             0.1s
+  events_raw_view                       0.3s
+  event_duplicate_keys                  3.2s
+
+[mem_probe] duckdb:laptop:dev:1x:1500MB: exit=137 27.6s cgroup peak=2.00 GiB (sampled in run 2.00 GiB) rss peak=2.03 GiB oom_killed=True
+
+exit code: 137
+wall 30 s
+=== spark 1 scale_0.25
+  reference                             0.4s
+  events_raw_view                       0.3s
+  event_duplicate_keys                 17.8s
+
+[mem_probe] duckdb:spark:scale_0.25:1x:5GB: exit=137 35.6s cgroup peak=6.00 GiB (sampled in run 6.00 GiB) rss peak=5.88 GiB oom_killed=True
+exit code: 137
+wall 37 s
+=== spark 1 scale_0.5
+  reference                             0.1s
+  events_raw_view                       0.2s
+
+[mem_probe] duckdb:spark:scale_0.5:1x:5GB: exit=137 23.3s cgroup peak=6.00 GiB (sampled in run 6.00 GiB) rss peak=5.87 GiB oom_killed=True
+exit code: 137
+wall 25 s

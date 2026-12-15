@@ -13,6 +13,30 @@ Machine-readable rows: `single_machine.jsonl`. Logs: `evidence/logs/duckdb_*.log
 | 4 | Spark box (4 CPU / 6 GB) | 5 GB / 4 | keyed | did not finish: stuck in the duplicate-key step; stopped at 854 s (exit 143) | 854 s | jsonl row 4, `duckdb_spark_1x.log` |
 | 5 | Spark box (4 CPU / 6 GB) | 3 GB / 4 | keyed | did not finish: same step, same symptom; stopped at ~6 min | ~360 s | `duckdb_spark_1x_3GB.log`, observations below (*) |
 
+Scale ladder, 15 December (`evidence/logs/duckdb_ladder_2026-12-15.log`, last three
+rows of `single_machine.jsonl`), to find the largest scale DuckDB survives:
+
+| # | box (limits) | data | memory_limit / threads | result | time | peak |
+|---|---|---|---|---|---|---|
+| 6 | laptop (2 CPU / 2 GB) | 25 % copy (0.60 GB, 9,227 files) | 1.5 GB / 2 | exit 137 after the views were set up; the memory probe died with it, so this run has no jsonl row and its OOM is not corroborated by the cgroup (rows 7–9 are) | < 1 min | not recorded |
+| 7 | laptop (2 CPU / 2 GB) | 2 % copy (dev, 113 MB) | 1.5 GB / 2 | OOM-killed in the duplicate-key step | 27.6 s | 2.00 GiB (RSS 2.03 GiB) |
+| 8 | Spark box (4 CPU / 6 GB) | 25 % copy | 5 GB / 4 | OOM-killed in the duplicate-key step | 35.6 s | 6.00 GiB (RSS 5.88 GiB) |
+| 9 | Spark box (4 CPU / 6 GB) | 50 % copy (1.14 GB, 9,236 files) | 5 GB / 4 | OOM-killed before the duplicate-key step finished | 23.3 s | 6.00 GiB (RSS 5.87 GiB) |
+
+**What the ladder shows:** DuckDB, as run here, survives no scale at all, not
+even 2 %. The failure does not scale with volume. At 2 % and at 50 % the
+process reaches the box's limit within 25–35 s, and every copy has the same
+~9,230 files, because the generator keeps the file layout and scales the rows.
+So the memory DuckDB does not account to `memory_limit` grows with the
+number of files opened in one query (`read_parquet` over ~9,230 files with
+`filename=true`), not with the number of rows. That corrects the earlier
+reading below, which blamed the hash table of 108 M ids: at 2 % there are only
+~2 M ids. The fair next test, not run, is DuckDB over the raw exports
+compacted into a few hundred files first, or fed one month of files at a time.
+Until that runs, this evidence says that this single-process design fails on
+this file layout. It does not say that no single-process engine could do the
+job.
+
 What runs 4 and 5 showed, read from the container's cgroup while they ran:
 
 * The DuckDB process grew to 6.2 GB resident (the box's whole limit) within the
