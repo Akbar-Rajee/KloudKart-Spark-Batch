@@ -186,6 +186,31 @@ what the disk guard watches.
 Run-to-run noise: steps 4 and 7 are the same profile and took 230 s and 220 s,
 so differences under ~5 % are not evidence.
 
+### 3c. The events write, one setting at a time (25 % copy, 15 December)
+
+The write is the largest stage left (§2: shuffle 4.5 GB, write 258 s), so two
+write settings were tried, each alone, with the production settings at both
+ends to measure the noise between identical runs. Command:
+`python kk.py tuning scale_0.25 write`. Rows: `evidence/tuning/ladder.jsonl`;
+stage reports: `evidence/stages/tuning-w*.md`.
+
+| run | setting changed | job s | events phase s | events shuffle MB | files written | MB written |
+|---|---|---:|---:|---:|---:|---:|
+| w1 baseline | none (production) | 386.8 | 248.7 | 1,486 | 26 | 430 |
+| w2 | `distribution-mode=none` (no shuffle by month before the write) | 385.9 | 242.2 | 420 | **353** | 436 |
+| w3 | zstd level 1 instead of 3 | 398.7 | 262.6 | 1,486 | 26 | **453** |
+| w4 baseline again | none | 424.0 | 270.4 | 1,486 | 26 | 430 |
+
+Identical runs differ by 37 s (9 %), and neither change is outside that range.
+Distribution `none` really removed 1.07 GB of shuffle, but the work did not
+shrink. Without the shuffle, each read task writes to every month its rows
+belong to, so 13.5x the files came out (353 instead of 26). Readers and
+maintenance would pay for those files, and the run saved nothing measurable.
+zstd level 1 wrote 5 % more bytes and was no faster: compression is not
+where the write's CPU goes. **Both rejected; production settings unchanged.**
+What does cost time is the CPU work itself (decode, hash, dedupe, encode) on 4
+cores, which is ADR-001's case for more cores, not a different setting.
+
 ### 3b. The two full-scale fixes (whole history)
 
 | change | before | after | evidence |

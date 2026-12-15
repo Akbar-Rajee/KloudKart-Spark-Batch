@@ -6,3 +6,8 @@
 {"step": "5-tuned-window-dedupe", "data": "scale_0.1", "profile": "tuned", "args": "--conf spark.kk.dedupe=window", "exit": 0, "wall_s": 270, "app": "local-1797074263475"}
 {"step": "6-tuned-range-write", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 258, "app": "local-1797074547219"}
 {"step": "7-tuned-again", "data": "scale_0.1", "profile": "tuned", "args": "", "exit": 0, "wall_s": 220, "app": "local-1797074818803"}
+{"step": "w0-warmup", "data": "scale_0.25", "profile": "tuned", "args": "", "exit": 0, "wall_s": 451, "app": "local-1797375310318"}
+{"step": "w1-baseline", "data": "scale_0.25", "profile": "tuned", "args": "", "exit": 0, "wall_s": 401, "app": "local-1797376180741"}
+{"step": "w2-distribution-none", "data": "scale_0.25", "profile": "tuned", "args": "--conf spark.sql.iceberg.distribution-mode=none", "exit": 0, "wall_s": 400, "app": "local-1797376955642"}
+{"step": "w3-zstd-level-1", "data": "scale_0.25", "profile": "tuned", "args": "--conf spark.sql.iceberg.compression-level=1", "exit": 0, "wall_s": 412, "app": "local-1797377718117"}
+{"step": "w4-baseline-again", "data": "scale_0.25", "profile": "tuned", "args": "", "exit": 0, "wall_s": 438, "app": "local-1797378505194"}
