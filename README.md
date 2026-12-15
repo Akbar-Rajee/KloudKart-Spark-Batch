@@ -22,6 +22,8 @@ All write-ups are in [docs/](docs/).
 | [postmortems/](postmortems/) | Incident write-ups, and the template for new ones |
 | [improvement.md](docs/improvement.md) | The improvement beyond the brief |
 | [querying.md](docs/querying.md) | How Adwoa queries the tables (SQL examples, time travel) |
+| [evidence/](evidence/README.md) | The proof behind every number, by topic |
+| [resources/](resources/README.md) | What the mentor supplied: the lab brief and the starter bundle, as received |
 
 ## How it works
 
@@ -115,13 +117,16 @@ Development copy: `python kk.py --data dev --env dev rebuild` writes to the
 
 ```text
 kk.py                  command runner (host side, wraps docker compose)
-compose.yml            containers and their fixed limits
-spark-defaults.conf    Iceberg catalog and Spark defaults
-generate_history.py    data generator (provided)
-.env.example           settings template; copy to .env
+compose.yml            containers and their fixed limits (adapted from the starter bundle)
+spark-defaults.conf    Iceberg catalog and Spark defaults (adapted from the starter bundle)
+.env.example           settings template; copy to .env (never commit .env)
+resources/             everything the mentor supplied, kept as received
+  lab-brief/           the lab requirements register (brief, rubric, checklist)
+  starter-bundle/      generate_history.py and analyst_promo_report.py (run from here,
+                       unmodified), plus the original README, compose file, Spark
+                       config and .env.example for comparison
 src/
   main.py              entry point for every Spark job (spark-submit)
-  analyst_promo_report.py   the analyst's Pandas script (the baseline)
   kloudkart/           the pipeline package
     config.py          paths, dates, table names
     session.py         Spark settings and tuning profiles

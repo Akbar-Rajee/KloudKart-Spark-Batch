@@ -131,7 +131,7 @@ def cmd_generate(rest: list[str]) -> None:
             name, scale = f"scale_{t}", f"--scale {t}"
         print(f"=== generate {name}")
         # Same cohort and scale give the same bytes, so an existing copy is kept.
-        in_spark(f'test -d {DATA}/{name} || python {WORK}/generate_history.py '
+        in_spark(f'test -d {DATA}/{name} || python {WORK}/resources/starter-bundle/generate_history.py '
                  f'--cohort "$COHORT" --out {DATA}/{name} {scale}')
 
 
@@ -167,7 +167,7 @@ def cmd_baseline(rest: list[str]) -> None:
         print(f"=== pandas baseline on {ds}")
         code = in_laptop(
             f"python {WORK}/src/bench/mem_probe.py --label pandas:{ds} --out {out}/pandas.jsonl "
-            f"-- python {WORK}/src/analyst_promo_report.py --data {DATA}/{ds} "
+            f"-- python {WORK}/resources/starter-bundle/analyst_promo_report.py --data {DATA}/{ds} "
             f"--out {out}/report_{ds}.csv", check=False)
         print(f"exit code: {code}")
 

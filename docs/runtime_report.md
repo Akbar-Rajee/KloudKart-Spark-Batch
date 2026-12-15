@@ -60,7 +60,7 @@ section.
 
 | | |
 |---|---|
-| What ran | the analyst's script, unmodified (now `src/analyst_promo_report.py`) |
+| What ran | the analyst's script, unmodified (`resources/starter-bundle/analyst_promo_report.py`, identical to the one supplied) |
 | Where | compose service `pandas` (profile `baseline`): 2 CPU, 2 GB, no swap inside the limit |
 | Data | the same cohort (`Cohort-1`) generated at 1 %, 2 % (`dev`), 3 %, 5 %, 10 % and 100 % (`python kk.py generate 0.01 0.03 0.05 0.1` for the partial copies, `generate dev` for 2 %, `generate` for the full history) |
 | Probe | `src/bench/mem_probe.py`: kernel cgroup peak (`memory.peak`), cgroup memory sampled every 0.75 s, peak RSS of the child, OOM-kill flag |

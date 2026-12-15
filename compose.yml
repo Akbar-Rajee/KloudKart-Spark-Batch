@@ -85,7 +85,7 @@ services:
       - .:/home/jovyan/work
       - kk-data:/home/jovyan/data:ro
     entrypoint: ["python"]
-    command: ["/home/jovyan/work/src/analyst_promo_report.py",
+    command: ["/home/jovyan/work/resources/starter-bundle/analyst_promo_report.py",
               "--data", "/home/jovyan/data/${BASELINE_DATASET:-history}",
               "--out", "/home/jovyan/work/baseline_report.csv"]
     cpus: 2

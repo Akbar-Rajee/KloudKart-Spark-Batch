@@ -1,0 +1,22 @@
+# Evidence
+
+Every file here was written by the run it describes (logs, run records,
+Spark history server reports, table metadata). The documents quote these
+numbers; this index says where each claim's proof lives.
+
+| Folder | What it proves | Quoted in |
+|---|---|---|
+| `generator/` | The history and the scale copies were generated for the cohort, with their row and file counts | `docs/data_findings.md` |
+| `findings/` | The data diagnosis: every defect measured on the raw exports, and what each would do to the promotion figures | `docs/data_findings.md` |
+| `baseline/` | The single-machine alternatives actually run: Pandas ladder (largest scale survived, peak memory) and DuckDB ladder | `docs/runtime_report.md` §1, §6; ADR-001 |
+| `runs/` | One record per pipeline run (`prod`, `dev`, `bench`): phases, timings, facts, settings, what was published | runtime report §2, §5 |
+| `stages/` | Spark history server reports per run: stages, tasks, shuffle, spill, skew | runtime report §2, §3; ADR-004 |
+| `tuning/` | Before/after tuning runs, one setting at a time | runtime report §3 |
+| `layout/` | File layout experiments: files, bytes scanned, runtime | runtime report §4; ADR-002 |
+| `skew/`, `scale/` | Hot-product skew test; events phase and key scan at 3x the volume | ADR-004; ADR-001, runtime report §7 |
+| `verify/` | One-month reprocess identical to the full rebuild, other months' files untouched | runtime report §5 |
+| `maintenance/` | Compaction, snapshot expiry and orphan clean-up, measured before and after per table | runtime report §8 |
+| `iceberg/` | Checked report of the Iceberg operations: history, schema and partition evolution, corrections by time travel | ADR-002, ADR-003 |
+| `incidents/` | Table history and clean-up output of the out-of-memory kills of 15 December | `postmortems/2026-12-15-rebuild-oom-kills.md` |
+| `drills/` | Rehearsal of both incident drills on the dev tables | `runbooks/recovery.md` (lessons) |
+| `logs/` | Raw console output of the runs above | wherever the run is quoted |
