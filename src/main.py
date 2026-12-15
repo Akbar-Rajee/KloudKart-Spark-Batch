@@ -1,0 +1,54 @@
+"""Entry point for every Spark job. kk.py calls it through spark-submit:
+
+    spark-submit /home/jovyan/work/src/main.py <command> [options]
+
+spark-submit puts this file's folder (src/) on the Python path, so the
+kloudkart and bench packages import without packaging. Executors get the same
+path from spark.executorEnv.PYTHONPATH (src/kloudkart/session.py).
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+
+from bench import layout, scale, skew
+from kloudkart.jobs import build, impact, maintenance, profile, rollback, status
+from kloudkart.session import PROFILES
+
+JOB_MODULES = (build, maintenance, rollback, status, profile, impact, layout, skew, scale)
+
+
+def month_arg(value: str) -> str:
+    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):
+        raise argparse.ArgumentTypeError(f"expected YYYY-MM, got {value!r}")
+    return value
+
+
+def parser() -> argparse.ArgumentParser:
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--profile", default="tuned", choices=sorted(PROFILES),
+                        help="Spark settings profile (src/kloudkart/session.py); default tuned")
+    common.add_argument("--conf", action="append", metavar="KEY=VALUE",
+                        help="extra Spark setting for this run, for a tuning test")
+    ap = argparse.ArgumentParser(prog="main.py", description="KloudKart Spark jobs")
+    sub = ap.add_subparsers(dest="command", required=True)
+    for module in JOB_MODULES:
+        module.register(sub, common, month_arg)
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        return args.func(args) or 0
+    except SystemExit:
+        raise
+    except Exception as exc:  # RunContext has already printed the traceback
+        print(f"\nFAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
