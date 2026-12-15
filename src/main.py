@@ -14,10 +14,11 @@ import re
 import sys
 
 from bench import layout, scale, skew
-from kloudkart.jobs import build, impact, maintenance, profile, rollback, status
+from kloudkart.jobs import build, iceberg_evidence, impact, maintenance, profile, rollback, status
 from kloudkart.session import PROFILES
 
-JOB_MODULES = (build, maintenance, rollback, status, profile, impact, layout, skew, scale)
+JOB_MODULES = (build, maintenance, rollback, status, profile, impact, iceberg_evidence,
+               layout, skew, scale)
 
 
 def month_arg(value: str) -> str:

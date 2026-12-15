@@ -42,6 +42,7 @@ SPARK_JOBS = {
     "verify-month": "reprocess one month and prove it equals the full rebuild",
     "migrate": "apply pending table migrations",
     "maintain": "compaction, snapshot expiry, orphan file clean-up",
+    "iceberg-evidence": "history, schema and partition evolution, time travel, disk (checked)",
     "status": "last runs, published state, checks (--reconciliation for the monthly table)",
     "rollback": "move tables back: --to-run RUN_ID | --tag TAG --tables ...",
     "profile": "measure the data defects on the raw exports",

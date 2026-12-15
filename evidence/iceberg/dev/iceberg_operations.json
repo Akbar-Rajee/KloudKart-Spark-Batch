@@ -1,0 +1,380 @@
+{
+  "env": "dev",
+  "generated_at": "2026-12-15T22:27:30.655630+00:00",
+  "tables": {
+    "events": {
+      "spec": [
+        "months(event_ts)"
+      ],
+      "file_specs": [
+        0
+      ],
+      "data_files": 24,
+      "bytes": 33216387,
+      "snapshots": 10,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 198,
+      "bytes_on_disk": 204278469
+    },
+    "order_lines": {
+      "spec": [
+        "months(order_ts)"
+      ],
+      "file_specs": [
+        0
+      ],
+      "data_files": 24,
+      "bytes": 2572267,
+      "snapshots": 16,
+      "tags": [
+        "corrections-before",
+        "corrections-after",
+        "finance-2026-09-18-before",
+        "finance-2026-09-18-after"
+      ],
+      "format_version": "2",
+      "files_on_disk": 257,
+      "bytes_on_disk": 18048691
+    },
+    "products": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 1,
+      "bytes": 20541,
+      "snapshots": 10,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 58,
+      "bytes_on_disk": 530734
+    },
+    "promotions": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 1,
+      "bytes": 4908,
+      "snapshots": 10,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 58,
+      "bytes_on_disk": 398393
+    },
+    "finance_corrections": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 1,
+      "bytes": 3856,
+      "snapshots": 10,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 58,
+      "bytes_on_disk": 394371
+    },
+    "quarantine": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 2,
+      "bytes": 386116,
+      "snapshots": 19,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 87,
+      "bytes_on_disk": 2998755
+    },
+    "hourly_activity": {
+      "spec": [
+        "months(hour_start)"
+      ],
+      "file_specs": [
+        0
+      ],
+      "data_files": 4,
+      "bytes": 1099501,
+      "snapshots": 13,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 83,
+      "bytes_on_disk": 8709689
+    },
+    "promo_performance": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 1,
+      "bytes": 29872,
+      "snapshots": 11,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 62,
+      "bytes_on_disk": 876005
+    },
+    "promo_baseline_days": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 4,
+      "bytes": 7656,
+      "snapshots": 10,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 85,
+      "bytes_on_disk": 405502
+    },
+    "daily_category_activity": {
+      "spec": [
+        "years(activity_date)"
+      ],
+      "file_specs": [
+        0
+      ],
+      "data_files": 4,
+      "bytes": 119685,
+      "snapshots": 14,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 85,
+      "bytes_on_disk": 1379445
+    }
+  },
+  "order_lines_history": [
+    {
+      "committed_at": "2026-12-15 21:39:17.974000",
+      "snapshot_id": 9115650453300285335,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "101558",
+      "run_id": "reprocess_month-20261215T213845Z-77eacd",
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 21:37:54.147000",
+      "snapshot_id": 1486938297212186614,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "101558",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 21:37:48.115000",
+      "snapshot_id": 8353304561284732392,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "101558",
+      "run_id": "rebuild-20261215T213618Z-629bb5",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 21:35:24.350000",
+      "snapshot_id": 509803688914758281,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "101558",
+      "run_id": "reprocess_month-20261215T213450Z-f446b7",
+      "ancestor_of_main": false,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 21:34:01.165000",
+      "snapshot_id": 1632457953692406947,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "101558",
+      "run_id": null,
+      "ancestor_of_main": false,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 21:33:55.402000",
+      "snapshot_id": 6474967619469724916,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "101558",
+      "run_id": "rebuild-20261215T213227Z-3f07b2",
+      "ancestor_of_main": false,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 21:31:37.817000",
+      "snapshot_id": 3686967126888329587,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "101558",
+      "run_id": "reprocess_month-20261215T213105Z-4577a3",
+      "ancestor_of_main": false,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 21:30:15.715000",
+      "snapshot_id": 8760117946317297386,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "101558",
+      "run_id": null,
+      "ancestor_of_main": false,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 21:30:09.972000",
+      "snapshot_id": 6537587394338683806,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "101558",
+      "run_id": "rebuild-20261215T212835Z-6386b6",
+      "ancestor_of_main": false,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 15:49:37.800000",
+      "snapshot_id": 9215930854951384451,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "101558",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 15:49:30.731000",
+      "snapshot_id": 8176259378415957480,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "101558",
+      "run_id": "rebuild-20261215T154757Z-58f0a8",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 15:03:52.086000",
+      "snapshot_id": 134650108932185375,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "101558",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 15:03:45.099000",
+      "snapshot_id": 1689775512474468669,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "101558",
+      "run_id": "rebuild-20261215T150128Z-dc2c37",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 08:58:19.698000",
+      "snapshot_id": 4434324863237251336,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "101558",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 08:58:15.245000",
+      "snapshot_id": 3334350811938795029,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": null,
+      "total_records": "101558",
+      "run_id": "rebuild-20261215T085645Z-c7aca1",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    }
+  ],
+  "schema_evolution": {
+    "columns_added_by_M002": [
+      "correction_reason",
+      "correction_raised_on",
+      "corrected_in_run"
+    ],
+    "schema_versions_in_metadata_log": 2,
+    "applied_corrections": 35,
+    "lines_with_reason": 35,
+    "lines_where_reason_and_list_disagree": 0
+  },
+  "partition_evolution": {
+    "spec_in_force": [
+      "months(hour_start)"
+    ],
+    "files_by_spec": [
+      {
+        "spec_id": 0,
+        "files": 4,
+        "records": 87720,
+        "bytes": 1099501
+      }
+    ],
+    "specs": {
+      "0": "[ 1000: hour_start_year: year(1) ]",
+      "1": "[ 1001: hour_start_month: month(1) ]"
+    },
+    "m006": [
+      {
+        "applied_at": "2026-12-15 22:23:09.405550",
+        "run_id": "migrate-20261215T222302Z-7d2f72",
+        "details": "{\"table\": \"lake.dev_marts.hourly_activity\", \"spec_before\": [\"years(hour_start)\"], \"spec_after\": [\"months(hour_start)\"], \"main_snapshot_before\": 8017222075722056224, \"main_snapshot_after\": 8017222075722056224, \"files_by_spec_before\": {\"0\": {\"data_files\": 4, \"bytes\": 1099501}}, \"files_by_spec_after\": {\"0\": {\"data_files\": 4, \"bytes\": 1099501}}, \"rows_net_views_before\": [\"87720\", \"480359881.24\", \"3217064\"], \"rows_net_views_after\": [\"87720\", \"480359881.24\", \"3217064\"]}"
+      }
+    ]
+  },
+  "corrections_time_travel": {
+    "before": {
+      "lines": 101558,
+      "discount": "2233405.37",
+      "net": "259768689.25"
+    },
+    "after": {
+      "lines": 101558,
+      "discount": "2248965.32",
+      "net": "259753129.30"
+    },
+    "discount_change": "15559.95",
+    "net_change": "-15559.95",
+    "line_checks": {
+      "changed": 35,
+      "not_on_list": 0,
+      "wrong_amount": 0,
+      "wrong_reason": 0,
+      "net_not_gross_minus_discount": 0,
+      "discount_change": "15559.95"
+    },
+    "applied_corrections_not_held_in_current_table": 0,
+    "list_outcomes": {
+      "applied": 35,
+      "no_matching_order_line": 5,
+      "duplicate_in_file": 2
+    }
+  },
+  "failures": []
+}
