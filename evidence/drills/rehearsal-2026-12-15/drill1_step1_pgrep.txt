@@ -1,0 +1,1 @@
+pgrep exit=1 (1 = nothing running)

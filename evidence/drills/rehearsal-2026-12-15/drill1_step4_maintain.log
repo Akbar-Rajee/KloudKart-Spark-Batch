@@ -1,0 +1,84 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/15 22:49:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/15 22:49:57 INFO SparkContext: Running Spark version 4.1.2
+26/12/15 22:49:57 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 22:49:57 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 22:49:57 INFO ResourceUtils: ==============================================================
+26/12/15 22:49:57 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/15 22:49:57 INFO ResourceUtils: ==============================================================
+26/12/15 22:49:57 INFO SparkContext: Submitted application: kk-maintenance
+26/12/15 22:49:57 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 22:49:57 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 22:49:57 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 22:49:57 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 22:49:57 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 22:49:57 INFO Utils: Successfully started service 'sparkDriver' on port 40639.
+26/12/15 22:49:57 INFO SparkEnv: Registering MapOutputTracker
+26/12/15 22:49:57 INFO SparkEnv: Registering BlockManagerMaster
+26/12/15 22:49:57 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/15 22:49:57 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/15 22:49:57 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/15 22:49:57 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-faebbc59-aaef-4524-b0d3-f58b9ff99d5a
+26/12/15 22:49:57 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/15 22:49:58 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/15 22:49:58 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/15 22:49:58 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://b03f5a7612c8:40639/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797374997385
+26/12/15 22:49:58 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/15 22:49:58 INFO ResourceProfile: Limiting resource is cpu
+26/12/15 22:49:58 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/15 22:49:58 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 22:49:58 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 22:49:58 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 22:49:58 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 22:49:58 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 22:49:58 INFO Executor: Starting executor ID driver on host b03f5a7612c8
+26/12/15 22:49:58 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 22:49:58 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 22:49:58 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/15 22:49:58 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@563118bc for default.
+26/12/15 22:49:58 INFO Executor: Fetching spark://b03f5a7612c8:40639/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797374997385
+26/12/15 22:49:58 INFO TransportClientFactory: Successfully created connection to b03f5a7612c8/172.20.0.2:40639 after 44 ms (0 ms spent in bootstraps)
+26/12/15 22:49:58 INFO Utils: Fetching spark://b03f5a7612c8:40639/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-1b3d8e32-8174-414c-b978-1ee4e2c233ef/userFiles-aac71701-9361-4621-8b6f-549bcd5ba7d2/fetchFileTemp8610971546536115879.tmp
+26/12/15 22:49:59 INFO Executor: Adding file:/tmp/spark-1b3d8e32-8174-414c-b978-1ee4e2c233ef/userFiles-aac71701-9361-4621-8b6f-549bcd5ba7d2/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/15 22:49:59 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45117.
+26/12/15 22:49:59 INFO NettyBlockTransferService: Server created on b03f5a7612c8:45117
+26/12/15 22:49:59 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/15 22:49:59 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, b03f5a7612c8, 45117, None)
+26/12/15 22:49:59 INFO BlockManagerMasterEndpoint: Registering block manager b03f5a7612c8:45117 with 2.3 GiB RAM, BlockManagerId(driver, b03f5a7612c8, 45117, None)
+26/12/15 22:49:59 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, b03f5a7612c8, 45117, None)
+26/12/15 22:49:59 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, b03f5a7612c8, 45117, None)
+26/12/15 22:49:59 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797374998409/events_1_local-1797374998409.zstd
+26/12/15 22:50:04 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[maintenance-20261215T225009Z-21f7f2] started (maintenance, profile=tuned, data=/home/jovyan/data/dev, env=dev)
+[maintenance-20261215T225009Z-21f7f2] -> events
+[maintenance-20261215T225009Z-21f7f2] <- events 7.8s
+  events                   files     24 ->     24  avg     1.4 ->     1.4 MB  snapshots   11 ->   11  on disk    228 ->    229 files,   0.24 ->   0.24 GB
+[maintenance-20261215T225009Z-21f7f2] -> order_lines
+[maintenance-20261215T225009Z-21f7f2] <- order_lines 5.4s
+  order_lines              files     24 ->     24  avg     0.1 ->     0.1 MB  snapshots   18 ->   18  on disk    297 ->    298 files,   0.02 ->   0.02 GB
+[maintenance-20261215T225009Z-21f7f2] -> products
+[maintenance-20261215T225009Z-21f7f2] <- products 3.5s
+  products                 files      1 ->      1  avg     0.0 ->     0.0 MB  snapshots   12 ->   12  on disk     70 ->     71 files,   0.00 ->   0.00 GB
+[maintenance-20261215T225009Z-21f7f2] -> promotions
+[maintenance-20261215T225009Z-21f7f2] <- promotions 3.3s
+  promotions               files      1 ->      1  avg     0.0 ->     0.0 MB  snapshots   12 ->   12  on disk     70 ->     71 files,   0.00 ->   0.00 GB
+[maintenance-20261215T225009Z-21f7f2] -> finance_corrections
+[maintenance-20261215T225009Z-21f7f2] <- finance_corrections 3.4s
+  finance_corrections      files      1 ->      1  avg     0.0 ->     0.0 MB  snapshots   11 ->   11  on disk     64 ->     65 files,   0.00 ->   0.00 GB
+[maintenance-20261215T225009Z-21f7f2] -> quarantine
+[maintenance-20261215T225009Z-21f7f2] <- quarantine 3.2s
+  quarantine               files      2 ->      2  avg     0.2 ->     0.2 MB  snapshots   21 ->   21  on disk     98 ->     99 files,   0.00 ->   0.00 GB
+[maintenance-20261215T225009Z-21f7f2] -> hourly_activity
+[maintenance-20261215T225009Z-21f7f2] <- hourly_activity 3.9s
+  hourly_activity          files     25 ->     25  avg     0.0 ->     0.0 MB  snapshots   14 ->   14  on disk    113 ->    114 files,   0.01 ->   0.01 GB
+[maintenance-20261215T225009Z-21f7f2] -> promo_performance
+[maintenance-20261215T225009Z-21f7f2] <- promo_performance 2.9s
+  promo_performance        files      1 ->      1  avg     0.0 ->     0.0 MB  snapshots   12 ->   12  on disk     68 ->     69 files,   0.00 ->   0.00 GB
+[maintenance-20261215T225009Z-21f7f2] -> promo_baseline_days
+[maintenance-20261215T225009Z-21f7f2] <- promo_baseline_days 2.5s
+  promo_baseline_days      files      4 ->      4  avg     0.0 ->     0.0 MB  snapshots   11 ->   11  on disk     94 ->     95 files,   0.00 ->   0.00 GB
+[maintenance-20261215T225009Z-21f7f2] -> daily_category_activity
+[maintenance-20261215T225009Z-21f7f2] <- daily_category_activity 3.7s
+  daily_category_activity  files      3 ->      3  avg     0.0 ->     0.0 MB  snapshots   15 ->   15  on disk     95 ->     96 files,   0.00 ->   0.00 GB
+[maintenance-20261215T225009Z-21f7f2] succeeded in 49.3s

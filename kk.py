@@ -60,6 +60,7 @@ OTHER = {
     "history-ui": "start the Spark history server on http://localhost:18080",
     "generate": "generate data: generate [history | dev | 0.01 0.05 ...]",
     "deps": "install pytest and duckdb into .pylibs (needed by test and duckdb)",
+    "clean-scratch": "remove Spark scratch folders a killed job left in /tmp (refuses while Spark runs)",
     "test": "run the unit tests",
     "baseline": "Pandas script on the 2 GB laptop: baseline [datasets...]",
     "duckdb": "DuckDB alternative: duckdb [laptop | spark] [replicas] [dataset]",
@@ -134,6 +135,21 @@ def cmd_generate(rest: list[str]) -> None:
                  f'--cohort "$COHORT" --out {DATA}/{name} {scale}')
 
 
+def cmd_clean_scratch(rest: list[str]) -> None:
+    """Remove Spark scratch folders a killed job left in the container's /tmp.
+
+    A JVM that exits normally deletes its blockmgr-*/spark-* folders; a killed
+    one (SIGKILL, OOM) cannot. They hold shuffle and spill files, gigabytes
+    after a kill late in a rebuild. Refuses while any Spark JVM runs (a build,
+    or a notebook session), because then the folders may be live."""
+    in_spark(
+        "if pgrep -f [o]rg.apache.spark.deploy.SparkSubmit >/dev/null; then "
+        "echo 'a Spark JVM is running (pgrep -af SparkSubmit): nothing removed'; exit 1; fi; "
+        "set -- /tmp/blockmgr-* /tmp/spark-*; [ -e \"$1\" ] || { echo 'nothing to remove'; exit 0; }; "
+        "du -sm \"$@\" | awk '{s+=$1; print} END {print s \" MB in total, removing\"}'; "
+        "rm -rf \"$@\" && echo removed")
+
+
 def cmd_deps(rest: list[str]) -> None:
     # Not in the image. Installed once into ./.pylibs, which is not part of the project.
     in_spark(f"pip install -q --target {WORK}/.pylibs pytest==8.4.2 duckdb==1.4.1")
@@ -185,7 +201,8 @@ def latest_bench_app() -> str | None:
 
 def cmd_tuning(rest: list[str]) -> None:
     """The same full rebuild of the 10 % copy, once per Spark configuration,
-    in the isolated bench environment (bench_* tables). About 25 minutes."""
+    in the isolated bench environment (bench_* tables). About 25 minutes.
+    `tuning DATASET write` runs the write-setting ladder instead."""
     data = rest[0] if rest else "scale_0.1"
     (ROOT / "evidence" / "tuning").mkdir(parents=True, exist_ok=True)
     (ROOT / "evidence" / "logs").mkdir(parents=True, exist_ok=True)
@@ -211,6 +228,16 @@ def cmd_tuning(rest: list[str]) -> None:
             subprocess.call([sys.executable, str(ROOT / "src" / "bench" / "stage_report.py"),
                              app, "--label", f"tuning-{name}"], stdout=subprocess.DEVNULL)
 
+    if len(rest) > 1 and rest[1] == "write":
+        # The events write, one setting at a time (Iceberg session settings
+        # override the table properties for these runs only). Baseline at
+        # both ends, to see the noise between identical runs.
+        step("w0-warmup", "tuned")
+        step("w1-baseline", "tuned")
+        step("w2-distribution-none", "tuned", "--conf", "spark.sql.iceberg.distribution-mode=none")
+        step("w3-zstd-level-1", "tuned", "--conf", "spark.sql.iceberg.compression-level=1")
+        step("w4-baseline-again", "tuned")
+        return
     step("warmup", "tuned")          # creates the bench tables and applies migrations
     step("1-default", "default")
     step("2-no-aqe", "no_aqe")
@@ -272,6 +299,8 @@ def main(argv: list[str]) -> int:
         cmd_generate(rest)
     elif command == "deps":
         cmd_deps(rest)
+    elif command == "clean-scratch":
+        cmd_clean_scratch(rest)
     elif command == "test":
         cmd_test(rest)
     elif command == "baseline":

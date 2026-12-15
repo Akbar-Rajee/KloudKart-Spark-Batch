@@ -67,7 +67,10 @@ facts, Spark settings, what was published) and, in the lake, in `audit.runs`,
 
    If the killed run got as far as committing a snapshot, that snapshot carries
    its `run` id and only `staging` references it; `main` points at the previous
-   run's snapshot. An Iceberg commit is all-or-nothing, so there is no such thing
+   run's snapshot. (In `history`, a successful run shows only its last snapshot:
+   publishing fast-forwards `main` past the run's intermediate snapshots, which
+   readers never saw either. `python kk.py iceberg-evidence` §2 marks every
+   snapshot as an ancestor of `main` and whether it was ever visible.) An Iceberg commit is all-or-nothing, so there is no such thing
    as a half-written snapshot. Files written before the kill and never committed
    are invisible orphans.
 
@@ -115,6 +118,17 @@ facts, Spark settings, what was published) and, in the lake, in `audit.runs`,
    ```
 
    Never pass a snapshot that `main`'s history contains.
+
+   A killed JVM also leaves its scratch folders (shuffle and spill files) in the
+   container's `/tmp`: `blockmgr-*` and `spark-*`. That is gigabytes after a
+   kill late in a rebuild, and it counts against the disk the next build's
+   free-space guard checks. Remove them once nothing Spark-related runs
+   (the command refuses while any Spark JVM, a build or a notebook session,
+   is up):
+
+   ```bash
+   python kk.py clean-scratch
+   ```
 
 5. Confirm with `python kk.py status` (the new run says `succeeded`) and
    `python kk.py status --reconciliation` (every raw row accounted for,
@@ -193,6 +207,28 @@ column differences. Nothing is published.
 ## Lessons from drills
 
 Updated after each post-mortem in `postmortems/`.
+
+**2026-12-15, rehearsal of both drills on the dev tables** (planned; evidence in
+`evidence/drills/rehearsal-2026-12-15/`):
+
+* Drill 2, column renamed (`discount_ghs` became `discount` in a new export
+  beside the history): stopped in 13 s, before reading any data, naming the
+  file, the missing and the unexpected column, and §6. Main was untouched.
+* Drill 2, column re-typed (same name, decimal became double, the change that
+  would silently produce wrong totals): stopped the same way ("column
+  'discount_ghs' is double, expected decimal128(12, 2)").
+* Drill 1, rebuild SIGKILLed 30 s into the events phase: §1 showed `NO END
+  RECORD` and nothing running. §2.1 showed `main` on the previous snapshot of
+  every table, with readers seeing the previous 2,147,381 events. The run had
+  staged only the two reference tables (`STAGING AHEAD`). It had written no
+  event data files yet, so there were no orphans. The re-run (§2.3) succeeded,
+  and the reconciliation matched before and after.
+* What the runbook got wrong: (1) it did not cover Spark's scratch folders. The
+  kills of the day had left 629 MB in `/tmp`, which nothing removes, hence
+  `python kk.py clean-scratch` in §2.4. (2) §2.5's `status --reconciliation`
+  showed an empty table after the clean-up, because it reported on the latest
+  run, which was the maintenance job. It now reports the last successful
+  build.
 
 **2026-12-15, two full rebuilds killed for memory** (unplanned; the same failure
 as Drill 1, [post-mortem](../postmortems/2026-12-15-rebuild-oom-kills.md)):

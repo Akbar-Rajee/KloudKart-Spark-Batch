@@ -1,0 +1,375 @@
+{
+  "env": "prod",
+  "generated_at": "2026-12-15T22:28:09.842891+00:00",
+  "tables": {
+    "events": {
+      "spec": [
+        "months(event_ts)"
+      ],
+      "file_specs": [
+        0
+      ],
+      "data_files": 31,
+      "bytes": 1763487193,
+      "snapshots": 12,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 315,
+      "bytes_on_disk": 14340073332
+    },
+    "order_lines": {
+      "spec": [
+        "months(order_ts)"
+      ],
+      "file_specs": [
+        0
+      ],
+      "data_files": 24,
+      "bytes": 113202645,
+      "snapshots": 20,
+      "tags": [
+        "corrections-before",
+        "corrections-after",
+        "finance-2026-09-18-before",
+        "finance-2026-09-18-after"
+      ],
+      "format_version": "2",
+      "files_on_disk": 337,
+      "bytes_on_disk": 964507192
+    },
+    "products": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 1,
+      "bytes": 20485,
+      "snapshots": 12,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 71,
+      "bytes_on_disk": 698963
+    },
+    "promotions": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 1,
+      "bytes": 4852,
+      "snapshots": 12,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 71,
+      "bytes_on_disk": 537181
+    },
+    "finance_corrections": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 64,
+      "bytes": 236386,
+      "snapshots": 12,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 638,
+      "bytes_on_disk": 2703059
+    },
+    "quarantine": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 2,
+      "bytes": 23257099,
+      "snapshots": 23,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 99,
+      "bytes_on_disk": 146951172
+    },
+    "hourly_activity": {
+      "spec": [
+        "years(hour_start)"
+      ],
+      "file_specs": [
+        0
+      ],
+      "data_files": 3,
+      "bytes": 2504229,
+      "snapshots": 13,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 82,
+      "bytes_on_disk": 17061558
+    },
+    "promo_performance": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 1,
+      "bytes": 30366,
+      "snapshots": 11,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 64,
+      "bytes_on_disk": 900478
+    },
+    "promo_baseline_days": {
+      "spec": [],
+      "file_specs": [
+        0
+      ],
+      "data_files": 4,
+      "bytes": 7430,
+      "snapshots": 10,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 87,
+      "bytes_on_disk": 433826
+    },
+    "daily_category_activity": {
+      "spec": [
+        "years(activity_date)"
+      ],
+      "file_specs": [
+        0
+      ],
+      "data_files": 3,
+      "bytes": 150956,
+      "snapshots": 14,
+      "tags": [],
+      "format_version": "2",
+      "files_on_disk": 85,
+      "bytes_on_disk": 1577149
+    }
+  },
+  "order_lines_history": [
+    {
+      "committed_at": "2026-12-15 22:07:14.012000",
+      "snapshot_id": 5093106175962710991,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "5081952",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 22:06:31.439000",
+      "snapshot_id": 4574647276204571083,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "5081952",
+      "run_id": "rebuild-20261215T214546Z-fa207c",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 20:54:34.055000",
+      "snapshot_id": 7047825579742399038,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "5081952",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 20:53:47.720000",
+      "snapshot_id": 7884218214698125331,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "5081952",
+      "run_id": "rebuild-20261215T203641Z-a58c57",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 20:32:42.859000",
+      "snapshot_id": 8852214589733804903,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "5081952",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 20:32:00.305000",
+      "snapshot_id": 8048015738668151163,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "5081952",
+      "run_id": "rebuild-20261215T170101Z-7d635e",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 16:53:27.009000",
+      "snapshot_id": 3417364300216381556,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "5081952",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 16:52:35.398000",
+      "snapshot_id": 7769141441879776585,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "5081952",
+      "run_id": "rebuild-20261215T163159Z-764aec",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 16:07:40.868000",
+      "snapshot_id": 5739959067507000490,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "5081952",
+      "run_id": null,
+      "ancestor_of_main": false,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 16:07:00.805000",
+      "snapshot_id": 6706068196462826598,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "5081952",
+      "run_id": "rebuild-20261215T155055Z-fd051f",
+      "ancestor_of_main": false,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 15:30:45.241000",
+      "snapshot_id": 5462618969438947057,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "5081952",
+      "run_id": "reprocess_month-20261215T152849Z-cbd6a1",
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 15:26:02.742000",
+      "snapshot_id": 8066376574822878825,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "5081952",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 15:25:19.737000",
+      "snapshot_id": 5773967805229482232,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "24",
+      "total_records": "5081952",
+      "run_id": "rebuild-20261215T150636Z-70eb9d",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    },
+    {
+      "committed_at": "2026-12-15 14:00:27.808000",
+      "snapshot_id": 1416413813160787431,
+      "operation": "overwrite",
+      "added_files": "1",
+      "deleted_files": "1",
+      "total_records": "5081952",
+      "run_id": null,
+      "ancestor_of_main": true,
+      "visible_on_main": true
+    },
+    {
+      "committed_at": "2026-12-15 13:59:44.255000",
+      "snapshot_id": 4971816869965051104,
+      "operation": "overwrite",
+      "added_files": "24",
+      "deleted_files": "1",
+      "total_records": "5081952",
+      "run_id": "rebuild-20261215T133617Z-698049",
+      "ancestor_of_main": true,
+      "visible_on_main": false
+    }
+  ],
+  "schema_evolution": {
+    "columns_added_by_M002": [
+      "correction_reason",
+      "correction_raised_on",
+      "corrected_in_run"
+    ],
+    "schema_versions_in_metadata_log": 2,
+    "applied_corrections": 1852,
+    "lines_with_reason": 1852,
+    "lines_where_reason_and_list_disagree": 0
+  },
+  "partition_evolution": {
+    "spec_in_force": [
+      "years(hour_start)"
+    ],
+    "files_by_spec": [
+      {
+        "spec_id": 0,
+        "files": 3,
+        "records": 87720,
+        "bytes": 2504229
+      }
+    ],
+    "specs": {
+      "0": "[ 1000: hour_start_year: year(1) ]"
+    },
+    "m006": []
+  },
+  "corrections_time_travel": {
+    "before": {
+      "lines": 5081952,
+      "discount": "132017706.74",
+      "net": "12430285013.28"
+    },
+    "after": {
+      "lines": 5081952,
+      "discount": "133526364.01",
+      "net": "12428776356.01"
+    },
+    "discount_change": "1508657.27",
+    "net_change": "-1508657.27",
+    "line_checks": {
+      "changed": 1852,
+      "not_on_list": 0,
+      "wrong_amount": 0,
+      "wrong_reason": 0,
+      "net_not_gross_minus_discount": 0,
+      "discount_change": "1508657.27"
+    },
+    "applied_corrections_not_held_in_current_table": 0,
+    "list_outcomes": {
+      "applied": 1852,
+      "no_matching_order_line": 5,
+      "duplicate_in_file": 2
+    }
+  },
+  "failures": [
+    "hourly_activity is not partitioned by months(hour_start): M006 pending"
+  ]
+}

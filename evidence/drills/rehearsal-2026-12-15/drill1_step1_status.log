@@ -1,0 +1,106 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/15 22:45:35 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/15 22:45:38 INFO SparkContext: Running Spark version 4.1.2
+26/12/15 22:45:38 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 22:45:38 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 22:45:38 INFO ResourceUtils: ==============================================================
+26/12/15 22:45:38 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/15 22:45:38 INFO ResourceUtils: ==============================================================
+26/12/15 22:45:38 INFO SparkContext: Submitted application: kk-status
+26/12/15 22:45:38 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 22:45:38 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 22:45:38 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 22:45:38 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 22:45:38 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 22:45:39 INFO Utils: Successfully started service 'sparkDriver' on port 44249.
+26/12/15 22:45:39 INFO SparkEnv: Registering MapOutputTracker
+26/12/15 22:45:39 INFO SparkEnv: Registering BlockManagerMaster
+26/12/15 22:45:39 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/15 22:45:39 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/15 22:45:39 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/15 22:45:39 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-7a14a5f1-2223-499f-8385-1ad8db9a3553
+26/12/15 22:45:39 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/15 22:45:39 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/15 22:45:39 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/15 22:45:39 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://b03f5a7612c8:44249/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797374738757
+26/12/15 22:45:39 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/15 22:45:39 INFO ResourceProfile: Limiting resource is cpu
+26/12/15 22:45:39 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/15 22:45:39 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 22:45:39 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 22:45:39 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 22:45:39 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 22:45:39 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 22:45:39 INFO Executor: Starting executor ID driver on host b03f5a7612c8
+26/12/15 22:45:39 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 22:45:39 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 22:45:39 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/15 22:45:39 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@2ef85f76 for default.
+26/12/15 22:45:40 INFO Executor: Fetching spark://b03f5a7612c8:44249/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797374738757
+26/12/15 22:45:40 INFO TransportClientFactory: Successfully created connection to b03f5a7612c8/172.20.0.2:44249 after 36 ms (0 ms spent in bootstraps)
+26/12/15 22:45:40 INFO Utils: Fetching spark://b03f5a7612c8:44249/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-d374dfa3-b988-43eb-a0ed-21a4ada7a7a5/userFiles-f9d8918a-0617-4f52-be8c-bf4f1b590433/fetchFileTemp14949650708481686734.tmp
+26/12/15 22:45:40 INFO Executor: Adding file:/tmp/spark-d374dfa3-b988-43eb-a0ed-21a4ada7a7a5/userFiles-f9d8918a-0617-4f52-be8c-bf4f1b590433/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/15 22:45:40 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45777.
+26/12/15 22:45:40 INFO NettyBlockTransferService: Server created on b03f5a7612c8:45777
+26/12/15 22:45:40 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/15 22:45:40 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, b03f5a7612c8, 45777, None)
+26/12/15 22:45:40 INFO BlockManagerMasterEndpoint: Registering block manager b03f5a7612c8:45777 with 1920.0 MiB RAM, BlockManagerId(driver, b03f5a7612c8, 45777, None)
+26/12/15 22:45:40 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, b03f5a7612c8, 45777, None)
+26/12/15 22:45:40 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, b03f5a7612c8, 45777, None)
+26/12/15 22:45:40 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797374739822/events_1_local-1797374739822.zstd
+
+== Last runs (a run with no end record was killed, or is running now)
++--------------------------+---------------+---------------------------------------+--------------------------------------+-------+-------------------------------------------------------------------------------------------------------------------------+
+|started_at                |job            |ingest_run_id                          |outcome                               |seconds|message                                                                                                                  |
++--------------------------+---------------+---------------------------------------+--------------------------------------+-------+-------------------------------------------------------------------------------------------------------------------------+
+|2026-12-15 22:44:35.329706|rebuild        |rebuild-20261215T224435Z-0f39ad        |NO END RECORD: killed or still running|NULL   |NULL                                                                                                                     |
+|2026-12-15 22:43:09.497307|rebuild        |rebuild-20261215T224309Z-17301f        |failed                                |14.75  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill2_retyped/orders do not match an accepted layout. |
+|2026-12-15 22:42:32.955883|rebuild        |rebuild-20261215T224232Z-78320f        |failed                                |12.99  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill2_renamed/orders do not match an accepted layout. |
+|2026-12-15 22:41:46.1771  |rebuild        |rebuild-20261215T224146Z-c0a37a        |failed                                |15.88  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill2_renamed/orders do not match an accepted layout. |
+|2026-12-15 22:23:02.092307|migrate        |migrate-20261215T222302Z-7d2f72        |succeeded                             |7.58   |NULL                                                                                                                     |
+|2026-12-15 21:38:45.072323|reprocess_month|reprocess_month-20261215T213845Z-77eacd|succeeded                             |62.41  |NULL                                                                                                                     |
+|2026-12-15 21:36:18.722593|rebuild        |rebuild-20261215T213618Z-629bb5        |succeeded                             |128.58 |NULL                                                                                                                     |
+|2026-12-15 21:34:50.787039|reprocess_month|reprocess_month-20261215T213450Z-f446b7|failed                                |62.31  |DataQualityFailure: the marts do not reconcile with the curated tables; nothing was published:\n  daily vs hourly (ALL) u|
+|2026-12-15 21:32:27.501831|rebuild        |rebuild-20261215T213227Z-3f07b2        |failed                                |124.78 |DataQualityFailure: the marts do not reconcile with the curated tables; nothing was published:\n  daily vs hourly (ALL) u|
+|2026-12-15 21:31:05.883954|reprocess_month|reprocess_month-20261215T213105Z-4577a3|failed                                |57.87  |AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `units` canno |
++--------------------------+---------------+---------------------------------------+--------------------------------------+-------+-------------------------------------------------------------------------------------------------------------------------+
+only showing top 10 rows
+== Published (main) and staging, per table
++-----------------------+-------------------+-----------------------+---------+---------------------------------------------------------+
+|table                  |main_snapshot      |committed_at           |operation|staging                                                  |
++-----------------------+-------------------+-----------------------+---------+---------------------------------------------------------+
+|events                 |776257950635096665 |2026-12-15 21:39:10.494|overwrite|in sync                                                  |
+|order_lines            |9115650453300285335|2026-12-15 21:39:17.974|overwrite|in sync                                                  |
+|products               |6278857226166286634|2026-12-15 21:39:01.403|overwrite|STAGING AHEAD: unpublished writes (failed or running job)|
+|promotions             |2182362331319103035|2026-12-15 21:39:01.726|overwrite|STAGING AHEAD: unpublished writes (failed or running job)|
+|finance_corrections    |3922666999550020293|2026-12-15 21:39:21.142|overwrite|in sync                                                  |
+|quarantine             |7319471831069688911|2026-12-15 21:39:19.68 |overwrite|in sync                                                  |
+|hourly_activity        |8017222075722056224|2026-12-15 21:39:33.031|append   |in sync                                                  |
+|promo_performance      |2361344605599754438|2026-12-15 21:39:44.375|overwrite|in sync                                                  |
+|promo_baseline_days    |7562414217853563568|2026-12-15 21:39:44.877|overwrite|in sync                                                  |
+|daily_category_activity|5371901032555654398|2026-12-15 21:39:37.353|append   |in sync                                                  |
++-----------------------+-------------------+-----------------------+---------+---------------------------------------------------------+
+
+== Audit tags on order_lines (time travel: VERSION AS OF '<tag>')
++-------------------------+-------------------+-----------------------+
+|name                     |snapshot_id        |max_reference_age_in_ms|
++-------------------------+-------------------+-----------------------+
+|corrections-before       |8353304561284732392|315360000000           |
+|corrections-after        |1486938297212186614|315360000000           |
+|finance-2026-09-18-before|8353304561284732392|315360000000           |
+|finance-2026-09-18-after |1486938297212186614|315360000000           |
++-------------------------+-------------------+-----------------------+
+
+== Data quality results of the last successful run migrate-20261215T222302Z-7d2f72
++----------+--------+------+--------+---------+
+|check_name|severity|passed|observed|threshold|
++----------+--------+------+--------+---------+
++----------+--------+------+--------+---------+
+
+== Reconciliation totals of migrate-20261215T222302Z-7d2f72 (unexplained must be 0)
++------+
+|source|
++------+
++------+
+

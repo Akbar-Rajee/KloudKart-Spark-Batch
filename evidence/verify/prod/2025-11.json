@@ -1,24 +1,24 @@
 {
   "month": "2025-11",
-  "run_id": "reprocess_month-20261215T152849Z-cbd6a1",
-  "reprocess_seconds": 164.0,
+  "run_id": "reprocess_month-20261215T222943Z-d57e78",
+  "reprocess_seconds": 200.7,
   "reference_snapshots": {
-    "events": 5587064686963675536,
-    "order_lines": 8066376574822878825,
-    "hourly_activity": 251915042208733535,
-    "daily_category_activity": 4469150523654455252,
-    "promo_performance": 721580217416811245,
-    "promo_baseline_days": 2615599034659941207,
-    "finance_corrections": 7051670860728355793
+    "events": 136709446918202868,
+    "order_lines": 5093106175962710991,
+    "hourly_activity": 4009715117846712492,
+    "daily_category_activity": 1669201622652961727,
+    "promo_performance": 4700443780627851141,
+    "promo_baseline_days": 7421795492224629347,
+    "finance_corrections": 1865644745791348067
   },
   "new_snapshots": {
-    "events": 8031287237356718773,
-    "order_lines": 5462618969438947057,
-    "hourly_activity": 1191339521137667979,
-    "daily_category_activity": 3882013981221519604,
-    "promo_performance": 3812183716150148994,
-    "promo_baseline_days": 4038354526998642502,
-    "finance_corrections": 5610263542183069927
+    "events": 5634659908547308806,
+    "order_lines": 9094010753248996246,
+    "hourly_activity": 1855842504184364901,
+    "daily_category_activity": 981683575860954610,
+    "promo_performance": 5588273120562164574,
+    "promo_baseline_days": 7517170637817210253,
+    "finance_corrections": 3305192240298267086
   },
   "tables": {
     "events": {

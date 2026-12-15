@@ -59,10 +59,13 @@ def status(args) -> int:
     spark.table(f"{s.table('order_lines')}.refs").filter("type = 'TAG'") \
          .select("name", "snapshot_id", "max_reference_age_in_ms").show(truncate=False)
 
-    last_ok = runs.filter("status = 'succeeded'").orderBy(F.desc("finished_at")).first()
+    # Only builds check and reconcile data; maintenance, migrations and
+    # rollbacks do not, so "the last successful run" means the last build.
+    last_ok = (runs.filter("status = 'succeeded' AND job IN ('rebuild', 'reprocess_month')")
+               .orderBy(F.desc("finished_at")).first())
     if last_ok:
         rid = last_ok["ingest_run_id"]
-        print(f"== Data quality results of the last successful run {rid}")
+        print(f"== Data quality results of the last successful build {rid}")
         spark.table(s.table("dq_results")).filter(F.col("ingest_run_id") == rid) \
              .select("check_name", "severity", "passed", "observed", "threshold") \
              .show(50, truncate=False)

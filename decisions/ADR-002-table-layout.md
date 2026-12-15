@@ -122,9 +122,14 @@ to `months(hour_start)` on the existing production table, with no rebuild:
   migration checks this itself and fails if anything was rewritten.
 * Iceberg keeps both specs. The old yearly files are still read and pruned by
   their own spec. Only files written from then on use the monthly one, so the
-  table moves to the new layout one write at a time: the first month reprocess
-  after M006 rewrote the affected year's file into monthly files
-  (`evidence/iceberg/prod/iceberg_operations.md` §4 shows the files per spec).
+  table moves to the new layout one write at a time. The first month reprocess
+  after M006 (2025-11) deleted the month from the 2025 year file, which wrote
+  the other 11 months (40,200 rows) as 11 monthly files, and appended November
+  as a 12th. The 2024 and 2026 year files were not touched and are still in the
+  yearly spec (2 files, 43,920 rows). Every later reprocess of a 2025 month now
+  rewrites one month file, not the year. The month check still found the
+  result identical to the full rebuild (`evidence/verify/prod/2025-11.json`).
+  `evidence/iceberg/prod/iceberg_operations.md` §4 shows the files per spec.
 * Consequence to know: until the next full rebuild the table mixes specs.
   Readers do not see it. A full rebuild, or a compaction run with
   `rewrite_data_files` (it writes with the current spec), finishes the move.
