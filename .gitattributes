@@ -1,0 +1,5 @@
+# Everything here runs or is read inside Linux containers: keep LF line endings,
+# also on Windows checkouts (a CRLF shell script fails in bash).
+* text=auto eol=lf
+*.parquet binary
+*.png binary
