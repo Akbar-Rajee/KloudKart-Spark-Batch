@@ -6,7 +6,7 @@ the host, and `python kk.py` runs the job inside the Spark container. It works
 the same on Windows, macOS and Linux.
 
 Jobs never write to what readers see. Every write goes to a `staging` branch of
-each table, and readers (Adwoa, the dashboards, the 5B pipeline) read `main`.
+each table, and readers (Adwoa, the dashboards, the live pipeline) read `main`.
 `main` moves only at the very end of a run, after the row reconciliation and the
 quality checks pass. **A run that died part-way has not changed anything anyone
 can see, and re-running the same command is the recovery.**

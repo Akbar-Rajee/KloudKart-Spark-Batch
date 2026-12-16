@@ -209,8 +209,6 @@ def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
 
     good = finalise(drop_duplicates(valid), ctx.run_id)
     ctx.stage(good, s.table("order_lines")).overwrite(in_scope("order_ts", scope))
-    rejected = [r for r in counts
-                if r["reject_reason"] and (scope is None or r["period_month"] == scope)]
     # Rejected rows and superseded copies: nothing leaves without a record.
     to_quarantine = rows_in_scope.filter("reject_reason IS NOT NULL").unionByName(
         superseded_copies(valid), allowMissingColumns=True)

@@ -28,16 +28,19 @@ import fcntl
 import json
 import os
 import shutil
+import subprocess
 import threading
 import time
 import traceback
 import uuid
-from typing import Iterator
+from pathlib import Path
+from collections.abc import Iterator
 
 from pyspark.sql import SparkSession
 from pyspark.sql import types as T
 
 from .config import LAKE_DIR, STAGING_BRANCH, Settings, load_settings
+from .files import write_json_atomic
 from .session import build_session, parse_overrides
 from .tables import ensure_tables
 
@@ -59,6 +62,25 @@ class DiskSpaceGuard(RuntimeError):
 MIN_FREE_TO_START_GB = float(os.environ.get("KK_MIN_FREE_TO_START_GB", "12"))
 MIN_FREE_WHILE_RUNNING_GB = float(os.environ.get("KK_MIN_FREE_WHILE_RUNNING_GB", "5"))
 GUARDED_PATHS = (str(LAKE_DIR), "/tmp")
+
+
+def code_version() -> dict:
+    """The commit the run's code came from, and whether the code differed from it.
+
+    Recorded in every run record so a number can be traced to the code that
+    produced it. Never fails a run: without git it says "unknown"."""
+    repo = Path(__file__).resolve().parents[2]
+    git = ["git", "-c", "safe.directory=*", "-C", str(repo)]
+    try:
+        commit = subprocess.run([*git, "rev-parse", "--short=12", "HEAD"], check=True,
+                                capture_output=True, text=True, timeout=10).stdout.strip()
+        changed = subprocess.run([*git, "status", "--porcelain", "--untracked-files=no",
+                                  "--", "src", "kk.py", "spark-defaults.conf"], check=True,
+                                 capture_output=True, text=True, timeout=10).stdout.split("\n")
+        return {"commit": commit,
+                "uncommitted_changes": sorted(line[3:] for line in changed if line.strip())}
+    except (OSError, subprocess.SubprocessError):
+        return {"commit": "unknown", "uncommitted_changes": []}
 
 
 def free_gb() -> float:
@@ -114,7 +136,7 @@ class RunContext:
         self._disk_tripped = False
 
     # ------------------------------------------------------------ lifecycle
-    def __enter__(self) -> "RunContext":
+    def __enter__(self) -> RunContext:
         free = free_gb()
         if free < self.min_free_to_start:
             raise DiskSpaceGuard(
@@ -184,7 +206,9 @@ class RunContext:
     # ------------------------------------------------------------ lock
     def _acquire_lock(self) -> None:
         self.s.lock_file.parent.mkdir(parents=True, exist_ok=True)
-        fh = open(self.s.lock_file, "a+")
+        # Kept open for the whole run on purpose: the flock lives as long as
+        # this handle, and the kernel drops it if the process dies.
+        fh = open(self.s.lock_file, "a+")  # noqa: SIM115
         try:
             fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
@@ -234,8 +258,9 @@ class RunContext:
             "seconds": round(time.time() - self._t0, 2),
             "phases": self.phases, "facts": self.facts, "published": self.published,
             "spark_app_id": self.spark.sparkContext.applicationId, "spark_conf": conf,
+            "code": code_version(),
         }
-        (out / f"{self.run_id}.json").write_text(json.dumps(doc, indent=2, default=str))
+        write_json_atomic(out / f"{self.run_id}.json", doc)
 
     # ------------------------------------------------------------ branches
     def stage(self, df, table: str):

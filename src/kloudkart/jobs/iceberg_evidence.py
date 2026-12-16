@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from decimal import Decimal
 
 from pyspark.sql import functions as F
 
@@ -38,6 +37,7 @@ from .. import config as C
 from ..migrations import partition_fields
 from ..session import build_session
 from ..tables import PUBLISHED_TABLES
+from kloudkart.files import write_json_atomic, write_text_atomic
 
 
 def _md(headers: list[str], rows: list[list]) -> str:
@@ -289,8 +289,8 @@ def evidence(args) -> int:
            "\n".join(f"* FAILED: {f}" for f in failures), ""]
     out = s.evidence_dir / "iceberg" / s.env
     out.mkdir(parents=True, exist_ok=True)
-    (out / "iceberg_operations.json").write_text(json.dumps(report, indent=2, default=str))
-    (out / "iceberg_operations.md").write_text("\n".join(md))
+    write_json_atomic(out / "iceberg_operations.json", report)
+    write_text_atomic(out / "iceberg_operations.md", "\n".join(md))
     print("\n".join(md))
     return 1 if failures else 0
 

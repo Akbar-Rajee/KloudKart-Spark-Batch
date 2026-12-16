@@ -1,4 +1,4 @@
-### kk-rebuild `local-1797072960058` (tuning-1-default): 0 s wall clock
+### kk-rebuild `local-1797072960058` (tuning-1-default): wall clock not recorded (report taken before the history server had the whole app; the job time is in the run record and runtime report §3a)
 
 Per phase (stage seconds overlap when stages run in parallel):
 

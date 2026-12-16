@@ -112,5 +112,5 @@ project did not do before this incident.
 | Correct the runbook (§2.4 clean-up, §5 exit 137) and record these lessons | mitigate | data engineer | done: `runbooks/recovery.md` |
 | Record the measurements and the fix | mitigate | data engineer | done: runtime report §2 and §5, ADR-001 |
 | Remove the killed runs' unpublished snapshots now rather than waiting 7 days | mitigate | data engineer | decided not to: they are left to expire with the normal 7-day snapshot expiry (at the first `python kk.py maintain` after 2026-12-22, once they are no longer among each table's 10 most recent snapshots). They are harmless meanwhile (about 4 GB, never readable from `main`, 993 GB free) and stay inspectable until then; their ids are recorded in `evidence/incidents/2026-12-15-oom-kills/table_history.txt` |
-| Alert on a run with no end record (for scheduled runs) | detect | data engineer | open: no scheduler exists yet; part of Module 5B |
+| Alert on a run with no end record (for scheduled runs) | detect | data engineer | open: no scheduler exists yet; it comes with the live pipeline |
 | Keep the host awake during timed runs | prevent (bad evidence) | data engineer | done for this session; one timed run was void because the host slept |

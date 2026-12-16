@@ -21,6 +21,7 @@ from pyspark.sql import functions as F
 from .. import migrations, pipeline
 from ..runs import snapshot_of, start_run
 from ..scope import in_scope, month_bounds
+from kloudkart.files import write_json_atomic
 
 
 def rebuild(args) -> int:
@@ -126,7 +127,7 @@ def verify_month(args) -> int:
     report["identical_to_full_rebuild"] = ok
     out = s.evidence_dir / "verify" / s.env
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"{args.month}.json").write_text(json.dumps(report, indent=2, default=str))
+    write_json_atomic(out / f"{args.month}.json", report)
     verdict = "IDENTICAL to the full rebuild" if ok else "DIFFERENT"
     print(f"\nmonth {args.month}: {verdict} (reprocess took {seconds}s) "
           f"-> {out / (args.month + '.json')}")

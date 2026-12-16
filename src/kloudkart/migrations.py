@@ -64,7 +64,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 from dataclasses import dataclass
-from typing import Callable
+from collections.abc import Callable
 
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -246,9 +246,13 @@ def m006_hourly_monthly_partitions(spark: SparkSession, s: Settings, run_id: str
     before = partition_fields(spark, t)
     if before == ["months(hour_start)"]:
         return {"skipped": "already partitioned by months(hour_start)"}
-    snap = lambda: spark.sql(f"SELECT snapshot_id FROM {t}.refs WHERE name = 'main'").first()[0]
-    totals = lambda: [str(v) for v in spark.table(t).agg(
-        F.count(F.lit(1)), F.sum("net_ghs"), F.sum("views")).first()]
+    def snap() -> int:
+        return spark.sql(f"SELECT snapshot_id FROM {t}.refs WHERE name = 'main'").first()[0]
+
+    def totals() -> list[str]:
+        return [str(v) for v in spark.table(t).agg(
+            F.count(F.lit(1)), F.sum("net_ghs"), F.sum("views")).first()]
+
     snap_before, files_before, totals_before = snap(), _files_by_spec(spark, t), totals()
     spark.sql(f"ALTER TABLE {t} REPLACE PARTITION FIELD years(hour_start) WITH months(hour_start)")
     out = {"table": t, "spec_before": before, "spec_after": partition_fields(spark, t),

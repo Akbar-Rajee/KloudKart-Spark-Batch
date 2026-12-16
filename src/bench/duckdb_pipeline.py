@@ -37,6 +37,7 @@ import duckdb  # noqa: E402
 
 from kloudkart import config as C  # noqa: E402
 from kloudkart import sources  # noqa: E402
+from kloudkart.files import write_json_atomic  # noqa: E402
 
 T0 = time.time()
 TIMINGS: list[dict] = []
@@ -265,7 +266,7 @@ def main() -> int:
     doc = {"data": str(ns.data), "replicas": ns.replicas, "memory_limit": ns.memory_limit,
            "threads": ns.threads, "seconds": total, "steps": TIMINGS, "counts": counts,
            "duckdb": duckdb.__version__}
-    (ns.out / "run.json").write_text(json.dumps(doc, indent=2))
+    write_json_atomic(ns.out / "run.json", doc)
     shutil.rmtree(spill, ignore_errors=True)
     print(json.dumps(doc, indent=2))
     return 0

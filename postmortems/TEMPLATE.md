@@ -12,7 +12,7 @@ it, and how it ended.
 
 ## Impact on Nana's numbers
 
-* Could a reader (Adwoa, the dashboards, the 5B pipeline) see a wrong or
+* Could a reader (Adwoa, the dashboards, the live pipeline) see a wrong or
   half-written result? Prove it from the tables' own history:
   `SELECT * FROM lake.<table>.history` / `.snapshots` / `.refs`.
 * Which tables, which months, for how long?

@@ -16,7 +16,7 @@ Who reads the tables, and how:
 | Promotion mart (every run) | one category, one 2–24 h window, and the same window on ~10 ordinary days | many narrow time slices |
 | Adwoa (after the requirement change) | "the last 90 days, by day and category" | a quarter of a year, grouped |
 | A single-month reprocess | replace exactly one month | write, then reconcile one month |
-| Module 5B (live pipeline) | append recent days, read recent days | narrow, recent |
+| The live pipeline (next phase) | append recent days, read recent days | narrow, recent |
 
 Volume: 107.4 M curated events (~1.7 GB as zstd Parquet) and 5.1 M order lines
 (~0.11 GB). Raw clickstream arrives as 9,233 files, 8,847 of them 33 KB
@@ -145,7 +145,7 @@ the next rebuild.
   by how often data arrives, and maintenance compacts what month reprocesses
   leave behind.
 * Narrow time-window questions read the hourly mart (90 k rows), not events.
-* If 5B later needs sub-day pruning on fresh data, the place for it is a
+* If the live pipeline later needs sub-day pruning on fresh data, the place for it is a
   separate recent-data table or the hourly mart, not daily partitions on two
   years of history.
 
@@ -157,4 +157,4 @@ the next rebuild.
 | Partition by category too | 4 categories x 25 months of ~16 MB files; category filters are cheap within a month file, and every promotion is one category, already answered by the mart |
 | Snappy (Spark's default) | 28 % more bytes for no speed gain |
 | Sorted writes for events | +43 % write time, no pruning at this file and row-group size |
-| Merge-on-read deletes | readers (Adwoa's SQL, 5B) would have to merge delete files; corrections touch one file per month anyway |
+| Merge-on-read deletes | readers (Adwoa's SQL, the live pipeline) would have to merge delete files; corrections touch one file per month anyway |

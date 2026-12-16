@@ -151,8 +151,9 @@ def cmd_clean_scratch(rest: list[str]) -> None:
 
 
 def cmd_deps(rest: list[str]) -> None:
-    # Not in the image. Installed once into ./.pylibs, which is not part of the project.
-    in_spark(f"pip install -q --target {WORK}/.pylibs pytest==8.4.2 duckdb==1.4.1")
+    # Not in the image: installed once into ./.pylibs (ignored by Git).
+    # The versions are pinned in requirements.txt, the only place they are set.
+    in_spark(f"pip install -q --target {WORK}/.pylibs -r {WORK}/requirements.txt")
 
 
 def cmd_test(rest: list[str]) -> None:

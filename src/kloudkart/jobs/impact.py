@@ -33,14 +33,16 @@ impact_by_promo.csv
 from __future__ import annotations
 
 import csv
+import io
 import json
 
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
 from .. import config as C
 from ..marts import BULK_MEDIAN_QTY, bulk_buyers
 from ..session import build_session
+from kloudkart.files import write_json_atomic, write_text_atomic
 
 REVENUE_VARIANTS = ["correct", "reseller", "reexport", "clock_skew", "finance", "returned",
                     "analyst"]
@@ -104,7 +106,7 @@ def hourly_event_variants(events: DataFrame) -> DataFrame:
     return _with_all(ev, [], EVENT_VARIANTS)
 
 
-def window_figures(spark: SparkSession, hourly: DataFrame, metrics: list[str],
+def window_figures(hourly: DataFrame, metrics: list[str],
                    perf: DataFrame, baseline_days: DataFrame) -> DataFrame:
     """In-window sum and baseline-day mean of each metric, per promotion."""
     p = perf.select("promo_code", F.col("category").alias("scope_category"), "starts_at",
@@ -170,8 +172,8 @@ def impact(args) -> int:
 
     rev = hourly_revenue_variants(lines).cache()
     evs = hourly_event_variants(events).cache()
-    fr = window_figures(spark, rev, REVENUE_VARIANTS, perf, bdays)
-    fe = window_figures(spark, evs, EVENT_VARIANTS, perf, bdays)
+    fr = window_figures(rev, REVENUE_VARIANTS, perf, bdays)
+    fe = window_figures(evs, EVENT_VARIANTS, perf, bdays)
     meta = perf.select("promo_code", "promo_name", "category", "kind", "starts_at",
                        "retail_net_lift", "retail_net_z")
     rows = [r.asDict() for r in meta.join(fr, "promo_code").join(fe, "promo_code")
@@ -213,11 +215,12 @@ def impact(args) -> int:
     }
     out_dir = s.evidence_dir / "findings" / s.env
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "impact.json").write_text(json.dumps(report, indent=2, default=str))
-    with open(out_dir / "impact_by_promo.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-        w.writeheader()
-        w.writerows(rows)
+    write_json_atomic(out_dir / "impact.json", report)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()), lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    write_text_atomic(out_dir / "impact_by_promo.csv", buf.getvalue())
     print(json.dumps(report, indent=2, default=str))
     return 0
 

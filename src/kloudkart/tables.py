@@ -23,7 +23,7 @@ COMMON_PROPS = {
     "write.parquet.compression-level": "3",
     "write.target-file-size-bytes": str(128 * 1024 * 1024),
     "write.distribution-mode": "hash",
-    # Readers (Adwoa, Module 5B) get whole rewritten files, never delete files to merge.
+    # Readers (Adwoa, the live pipeline) get whole rewritten files, never delete files to merge.
     "write.delete.mode": "copy-on-write",
     "write.update.mode": "copy-on-write",
     "write.merge.mode": "copy-on-write",

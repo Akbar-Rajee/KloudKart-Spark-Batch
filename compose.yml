@@ -17,7 +17,9 @@
 
 name: kloudkart
 
-x-image: &image quay.io/jupyter/pyspark-notebook:2026-07-13   # Spark 4.1.2, Scala 2.13, Java 21
+# Pinned by digest as well as tag, so a re-pushed tag cannot change the image.
+# Spark 4.1.2, Scala 2.13, Java 21, Python 3.13.
+x-image: &image quay.io/jupyter/pyspark-notebook:2026-07-13@sha256:edec05f88e1ef33b2b13fb7a28b31a9aa6c0029ac07097f62fd95a726fd04c59
 
 services:
   # Runs once: downloads the Iceberg runtime jar into a shared volume and

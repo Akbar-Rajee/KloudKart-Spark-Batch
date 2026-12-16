@@ -8,6 +8,16 @@ actually do?
 Everything runs on one ordinary machine inside Docker: Spark 4.1 in local mode
 with 4 CPUs and 6 GB, and a "laptop" container with 2 CPUs and 2 GB.
 
+## Results
+
+| Question | Answer | Where |
+|---|---|---|
+| What did the promotions do? | All 73 comparable promotions sold more than ordinary days; a typical flash sale took about 13 times an ordinary day's revenue for those hours (range 2.4 to 96). Deeper discounts did not buy bigger jumps | [memo](docs/memo.md) |
+| Can the data be trusted? | Every raw row is accounted for: curated, or quarantined with a reason. Unexplained rows: 0 | [data findings](docs/data_findings.md) |
+| Does a single machine do? | Pandas on the 2 GB laptop fails at 3 % of the history; DuckDB does not finish at any scale tried | [runtime report](docs/runtime_report.md) §1, §6 |
+| Does Spark meet the targets? | One month: met (2 min 49 s against 3 min). Full rebuild: missed by 44 s (20 min 44 s against 20 min) on this history | runtime report §5 |
+| Is a cluster needed? | Not today; one larger machine first. The answer changes beyond about 4 times today's volume | [ADR-001](decisions/ADR-001-distributed-processing.md) |
+
 ## Documents
 
 All write-ups are in [docs/](docs/).
@@ -54,34 +64,38 @@ flowchart LR
   C5 & C6 -. results .-> AUD
   ST == "7 publish: fast-forward,<br/>only if every check passed" ==> MAIN
   MAIN --> A["Adwoa (SQL)"]
-  MAIN --> M5B["Module 5B live pipeline"]
+  MAIN --> LIVE["the live pipeline<br/>(next phase)"]
 ```
 
 Every write goes to each table's `staging` branch. Readers only see `main`,
 which moves forward in one step after the row reconciliation, the quality
-gate and the mart reconciliation pass. A job killed half way leaves `main` as it was, and running the same
-command again recovers.
+gate and the mart reconciliation pass. A job killed half way leaves `main` as
+it was, and running the same command again recovers.
 
 ### Tables
 
 | Table | One row per | Partitioning | Notes |
 |---|---|---|---|
 | `curated.events` | storefront event | months(event_ts) | both platforms, one set of event names, duplicates removed |
-| `curated.order_lines` | (order_id, line_no) | months(order_ts) | latest export wins, clock fix, Finance corrections with their reason (M002) |
+| `curated.order_lines` | (order_id, line_no) | months(order_ts) | latest export wins, clock fix, Finance corrections with their reason (added by migration M002) |
 | `curated.products`, `curated.promotions` | reference row | none | |
 | `curated.finance_corrections` | row of Finance's list | none | what happened to every row (applied, duplicate, no matching line...) |
 | `curated.quarantine` | raw row not in the curated tables | (source, period_month) | the raw row as JSON, with the reason: rejected by a rule, or a removed duplicate copy (`duplicate_event_copy`, `superseded_by_later_export`) with the file of the copy that was kept. Nothing is thrown away |
-| `marts.hourly_activity` | hour and category | years | base for promotion windows and baselines |
-| `marts.daily_category_activity` | day and category | years | Adwoa's "last 90 days by day and category" (M001) |
-| `marts.promo_performance` | promotion | none | in-window against comparable ordinary days; lift range and trust grade with reasons (M005) |
+| `marts.hourly_activity` | hour and category | months (years before migration M006) | base for promotion windows and baselines |
+| `marts.daily_category_activity` | day and category | years | Adwoa's "last 90 days by day and category" (migration M001) |
+| `marts.promo_performance` | promotion | none | in-window against comparable ordinary days; lift range and trust grade with reasons (migration M005) |
 | `marts.promo_baseline_days` | promotion and baseline day | none | which days each promotion was compared with |
 | `audit.*` | runs, reconciliation, dq_results, source_files, schema_migrations | | the paper trail |
 
 ## Running it
 
-You need Docker and Python 3.10 or newer. `kk.py` is the only command file and
-works the same on Windows, macOS and Linux. Run `python kk.py help` for the
-full list.
+Prerequisites: Docker with Compose v2, and Python 3.10 or newer on the host
+(standard library only). Everything else is pinned: the image by tag and
+digest in `compose.yml` (Spark 4.1.2, Java 21, Python 3.13), the Iceberg
+runtime 1.11.0 in `spark-defaults.conf`, and the two extra packages in
+`requirements.txt`. `kk.py` is the only command file and works the same on
+Windows, macOS and Linux. Run every command from the repository root;
+`python kk.py help` gives the full list.
 
 ```text
 copy .env.example to .env and set COHORT and JUPYTER_TOKEN
@@ -105,20 +119,31 @@ python kk.py skew                     hot-product skew tests -> evidence/skew
 python kk.py scale --replicas 3 --scope 2025-11   3x volume without storing it
 python kk.py baseline                 the analyst's Pandas script on the 2 GB laptop
 python kk.py duckdb spark 1           DuckDB single-machine alternative
-python kk.py tuning                   tuning before/after ladder -> evidence/tuning
-python kk.py deps                     once, before test or duckdb
+python kk.py tuning DATASET [write]   tuning before/after ladder -> evidence/tuning
+python kk.py deps                     once, before test or duckdb (installs requirements.txt)
 python kk.py test                     unit tests
 ```
 
 Development copy: `python kk.py --data dev --env dev rebuild` writes to the
 `dev_*` namespaces and can never touch what Adwoa queries.
 
+What a run leaves behind: the curated tables and marts in the `lake` catalog
+(published only if every check passed), one record per run in `audit.runs`
+and `evidence/runs/<env>/` (with the commit of the code that ran), and the row
+reconciliation and quality results in `audit.reconciliation` and
+`audit.dq_results`. `python kk.py status` reads them back. Every report file
+is written whole or not at all (to a temporary file, then renamed), so a
+failed job never leaves half a report.
+
 ## Layout
 
 ```text
+README.md              this file
 kk.py                  command runner (host side, wraps docker compose)
-compose.yml            containers and their fixed limits (adapted from the starter bundle)
+compose.yml            containers, pinned image and fixed limits (adapted from the starter bundle)
 spark-defaults.conf    Iceberg catalog and Spark defaults (adapted from the starter bundle)
+requirements.txt       the two packages the image lacks, pinned
+.python-version        the pipeline's Python version (the image's)
 .env.example           settings template; copy to .env (never commit .env)
 resources/             everything the mentor supplied, kept as received
   lab-brief/           the lab requirements register (brief, rubric, checklist)
@@ -134,17 +159,23 @@ src/
     scope.py           month and arrival-window helpers
     events.py          clickstream rules, duplicate removal
     orders.py          order rules, latest export wins, Finance corrections
-    quality.py         row reconciliation, quarantine, quality checks
+    quality.py         row reconciliation, quarantine, quality gate thresholds
     marts.py           hourly and daily activity, promotion performance
     pipeline.py        one code path for the full rebuild and one month
-    runs.py            run id, lock, disk guard, run log, staging and publish
-    tables.py          Iceberg table definitions (v1)
-    migrations.py      requirement changes applied to existing tables
-    jobs/              build, maintenance, rollback, status, profile, impact
-  bench/               layout, skew and scale tests, DuckDB, memory probe, stage report
+    runs.py            run id, lock, disk guard, run record, staging and publish
+    files.py           report files written atomically
+    tables.py          Iceberg table definitions
+    migrations.py      requirement changes applied to existing tables (M001-M006)
+    jobs/              build, maintenance, rollback, status, profile, impact,
+                       iceberg_evidence
+  bench/               layout, skew and scale tests, DuckDB, memory sampler,
+                       stage report
 tests/                 unit tests on hand-made rows
-docs/                  every write-up
-evidence/              run logs, stage metrics, profiles: the numbers in the reports
+docs/                  memo, data findings, runtime report, improvement, querying
+decisions/             decision records ADR-001 to ADR-006
+runbooks/              recovery.md: the on-call runbook
+postmortems/           incident write-ups and their template
+evidence/              what every run wrote: the numbers in the reports (index in its README)
 ```
 
 ## Rules kept
@@ -156,3 +187,20 @@ evidence/              run logs, stage metrics, profiles: the numbers in the rep
   to `evidence/`.
 * Every measurement was taken inside the containers with their fixed limits.
 * The only secret (the Jupyter token) lives in `.env`, which is never shared or committed.
+
+## Assumptions and limitations
+
+* The history is the generated two-year export (October 2024 to September
+  2026) for one cohort. Its defects are measured, not assumed, in the data
+  findings.
+* Promotion lift compares each promotion with ordinary days of the same
+  weekday, hours and season. That is an estimate, not a controlled
+  experiment: each promotion carries a trust grade, and 13 of the 74 carry
+  a caveat (ADR-005).
+* The full rebuild is close to its 20-minute target on this machine (missed
+  by 44 s; met on an earlier generation of the data). Identical runs on this
+  host differ by up to 9 %, so a single run is not a verdict.
+* DuckDB was tried on the raw files only. DuckDB on compacted files was not
+  tested; ADR-001 says what that leaves open.
+* The two incident drills were rehearsed on the dev tables; the live drills
+  are run with the instructor.

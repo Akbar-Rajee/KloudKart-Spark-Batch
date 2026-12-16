@@ -20,12 +20,16 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
 API = "http://localhost:18080/api/v1"
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+from kloudkart.files import write_json_atomic, write_text_atomic  # noqa: E402  (needs the path above)
 
 
 def get(path: str):
@@ -40,6 +44,34 @@ def mb(b) -> str:
 CORES = 4   # local[4]: the Spark container's pinned CPU limit
 
 
+def wait_until_complete(app_id: str, timeout_s: int = 300, unlisted_s: int = 30) -> dict:
+    """The app as the history server has it, once its event log is complete.
+
+    Right after a job ends, the history server still lists the app as
+    incomplete (it re-reads event logs every few seconds): its duration is 0
+    and its last stages may be missing. A report written then is wrong, so
+    wait, and refuse rather than write one if it never completes. An app the
+    server does not list within `unlisted_s` is gone (its event log was
+    removed), so stop at once rather than wait the full timeout."""
+    start = time.time()
+    deadline = start + timeout_s
+    while True:
+        try:
+            app = get(f"/applications/{app_id}")
+            if app["attempts"][-1].get("completed"):
+                return app
+        except urllib.error.HTTPError as exc:
+            if exc.code != 404:
+                raise
+            if time.time() > start + unlisted_s:
+                raise SystemExit(f"{app_id} is not on the history server (event log "
+                                 "removed?); no report written.") from None
+        if time.time() > deadline:
+            raise SystemExit(f"{app_id} is still incomplete on the history server after "
+                             f"{timeout_s} s; no report written. Is the job still running?")
+        time.sleep(5)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("app_id")
@@ -48,8 +80,10 @@ def main() -> int:
     ns = ap.parse_args()
     app_id = ns.app_id
     if app_id == "latest":
-        app_id = get("/applications?limit=1")[0]["id"]
-    app = get(f"/applications/{app_id}")
+        # Completed apps only: a running app (or one whose event log the history
+        # server has not finished reading) would give a partial report.
+        app_id = get("/applications?status=completed&limit=1")[0]["id"]
+    app = wait_until_complete(app_id)
     attempt = app["attempts"][-1]
     base = f"/applications/{app_id}"
     jobs = get(f"{base}/jobs")
@@ -110,7 +144,7 @@ def main() -> int:
     total_s = attempt.get("duration", 0) / 1000
     doc = {"app_id": app_id, "name": app["name"], "duration_s": total_s,
            "phases": phases, "stages": rows}
-    (out / f"{label}.json").write_text(json.dumps(doc, indent=2, default=str))
+    write_json_atomic(out / f"{label}.json", doc)
 
     lines = [f"### {app['name']} `{app_id}` ({label}): {total_s:,.0f} s wall clock", "",
              "Per phase (stage seconds overlap when stages run in parallel):", "",
@@ -131,7 +165,7 @@ def main() -> int:
                      f"{(r['seconds'] or 0):,.0f} | {mb(r['input_bytes'])} | "
                      f"{mb(r['shuffle_write_bytes'])} | {mb(r['shuffle_read_bytes'])} | "
                      f"{mb(r['spill_disk_bytes'])} | {r['task_p50_ms']} / {r['task_max_ms']} | {sk} | {busy} |")
-    (out / f"{label}.md").write_text("\n".join(lines) + "\n")
+    write_text_atomic(out / f"{label}.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
     return 0
 

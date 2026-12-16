@@ -11,7 +11,6 @@ Nothing is written to the lake. Results go to evidence/findings/<env>/.
 
 from __future__ import annotations
 
-import json
 import time
 
 from pyspark.sql import DataFrame, Window
@@ -23,6 +22,7 @@ from ..events import EVENT_PAYLOAD, arrival_upper_bound, read_events
 from ..orders import CHANNELS, read_orders
 from ..pipeline import parse_promotions
 from ..session import build_session
+from kloudkart.files import write_json_atomic
 
 RESULTS: dict[str, object] = {}
 
@@ -266,7 +266,7 @@ def profile(args) -> int:
 
     RESULTS["_meta"] = {"data_root": str(s.data_root), "seconds": round(time.time() - t0, 1),
                         "spark_app_id": spark.sparkContext.applicationId}
-    (out_dir / "profile.json").write_text(json.dumps(RESULTS, indent=2, default=str))
+    write_json_atomic(out_dir / "profile.json", RESULTS)
     print(f"\nwrote {out_dir / 'profile.json'} in {time.time() - t0:.0f}s")
     return 0
 

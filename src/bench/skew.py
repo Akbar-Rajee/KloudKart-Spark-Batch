@@ -23,7 +23,6 @@ Results: evidence/skew/skew_experiments.json and .md
 from __future__ import annotations
 
 import datetime as dt
-import json
 import time
 
 from pyspark.sql import functions as F
@@ -32,6 +31,7 @@ from kloudkart import config as C
 from kloudkart.session import build_session
 
 from .spark_ui import group_stages, rest
+from kloudkart.files import write_json_atomic, write_text_atomic
 
 SAMPLE_MONTHS = 6
 WIDE = ["product_id", "event_id", "event_ts", "event_type", "session_id", "customer_id",
@@ -142,20 +142,18 @@ def skew(args) -> int:
     meta = {"app_id": app_id, "sample_since": str(since.date()), "events": total,
             "hot_product": hot["product_id"], "hot_share": round(hot["count"] / total, 4),
             "taken_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds")}
-    (out / "skew_experiments.json").write_text(
-        json.dumps({"meta": meta, "results": results}, indent=2))
-    with open(out / "skew_experiments.md", "w") as f:
-        f.write(f"Sample: {total:,} curated events since {since:%Y-%m-%d}; product "
-                f"{hot['product_id']} carries {hot['count'] / total:.1%} of them. "
-                f"App `{app_id}`.\n\n")
-        f.write("| variant | s | join/slowest stage | tasks | task p50 ms | task max ms | max/p50 "
-                "| shuffle read p50 MB | shuffle read max MB | spill disk MB |\n")
-        f.write("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")
-        for r in results:
-            f.write(f"| {r['variant']} | {r['seconds']} | {r['stage']} | {r['tasks']} | "
-                    f"{r['task_p50_ms']:.0f} | {r['task_max_ms']:.0f} | "
-                    f"{r['skew_max_over_p50']} | {r['shuffle_read_p50_mb']} | "
-                    f"{r['shuffle_read_max_mb']} | {r['spill_disk_mb']} |\n")
+    write_json_atomic(out / "skew_experiments.json", {"meta": meta, "results": results})
+    lines = [f"Sample: {total:,} curated events since {since:%Y-%m-%d}; product "
+             f"{hot['product_id']} carries {hot['count'] / total:.1%} of them. App `{app_id}`.",
+             "",
+             "| variant | s | join/slowest stage | tasks | task p50 ms | task max ms | max/p50 "
+             "| shuffle read p50 MB | shuffle read max MB | spill disk MB |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lines += [f"| {r['variant']} | {r['seconds']} | {r['stage']} | {r['tasks']} | "
+              f"{r['task_p50_ms']:.0f} | {r['task_max_ms']:.0f} | "
+              f"{r['skew_max_over_p50']} | {r['shuffle_read_p50_mb']} | "
+              f"{r['shuffle_read_max_mb']} | {r['spill_disk_mb']} |" for r in results]
+    write_text_atomic(out / "skew_experiments.md", "\n".join(lines) + "\n")
     spark.stop()
     return 0
 

@@ -1,0 +1,6 @@
+# Python packages the image does not provide, installed into the Spark
+# container (./.pylibs) by `python kk.py deps`. PySpark, pandas and pyarrow
+# come from the pinned image in compose.yml; kk.py on the host needs only the
+# standard library (Python 3.10 or newer).
+duckdb==1.4.1     # single-machine comparison (src/bench/duckdb_pipeline.py)
+pytest==8.4.2     # unit tests (python kk.py test)

@@ -23,13 +23,13 @@ Results go to evidence/maintenance/<env>/<run_id>.json.
 from __future__ import annotations
 
 import datetime as dt
-import json
 
 from pyspark.sql import functions as F
 
 from ..config import STAGING_BRANCH
 from ..runs import start_run
 from ..tables import PUBLISHED_TABLES
+from kloudkart.files import write_json_atomic
 
 TARGET_FILE_BYTES = 128 * 1024 * 1024
 
@@ -154,14 +154,16 @@ def maintain(args) -> int:
         out = s.evidence_dir / "maintenance" / s.env
         out.mkdir(parents=True, exist_ok=True)
         path = out / f"{ctx.run_id}.json"
-        path.write_text(json.dumps(report, indent=2, default=str))
+        write_json_atomic(path, report)
         ctx.facts["maintenance"] = summarise(report, path)
     return 0
 
 
 def summarise(report: dict, path) -> dict:
     """Headline of a maintenance report: totals before and after, and its file."""
-    tot = lambda side, k: sum(t[side][k] for t in report.values())
+    def tot(side: str, key: str) -> int:
+        return sum(t[side][key] for t in report.values())
+
     p = str(path)
     return {"report": "evidence/" + p.split("/evidence/", 1)[1] if "/evidence/" in p else p,
             "tables": len(report),

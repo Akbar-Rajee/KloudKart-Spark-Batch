@@ -1,7 +1,7 @@
 {
   "app_id": "local-1797073708925",
   "name": "kk-rebuild",
-  "duration_s": 0.0,
+  "duration_s": null,
   "phases": {
     "publish": {
       "seconds": 0.12700000000000003,
@@ -2965,5 +2965,6 @@
       "task_seconds": 0.114,
       "cores_busy": null
     }
-  ]
+  ],
+  "duration_note": "not recorded: report taken before the history server had the whole app"
 }

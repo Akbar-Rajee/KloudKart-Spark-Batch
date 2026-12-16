@@ -23,7 +23,7 @@ evening swings. A lift of 3x against a baseline that itself swings by half is
 not the same evidence as 3x against a steady one.
 
 Without a flag, the only defence is a reader who has read ADR-005 and the
-findings. Nana will not, and neither will the Module 5B pipeline that reads
+findings. Nana will not, and neither will the live pipeline that reads
 these tables to decide what to watch live.
 
 ## What was built
@@ -83,7 +83,7 @@ For Adwoa, `WHERE confidence = 'firm'` is the honest default for any ranking,
 and the reasons column answers "why is this one excluded?" without a trip to
 the engineer.
 
-For Module 5B, the columns are a machine-readable contract. The live pipeline
+For the live pipeline, the columns are a machine-readable contract. The live pipeline
 can treat `provisional` promotions as "re-score after the next export" and
 ignore `not_measurable` ones when it learns what a normal hour looks like.
 

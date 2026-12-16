@@ -186,6 +186,21 @@ what the disk guard watches.
 Run-to-run noise: steps 4 and 7 are the same profile and took 230 s and 220 s,
 so differences under ~5 % are not evidence.
 
+### 3b. The two full-scale fixes (whole history)
+
+| change | before | after | evidence |
+|---|---|---|---|
+| Duplicate removal on narrow keys instead of a window over full rows (ADR-003): one aggregate over (event id, hash of the payload, file order) finds the 429,929 duplicated ids and accounts for every row in the same pass; the write keeps the first copy with a broadcast join | window: 10.7 GB shuffled, 69 GB spilled (live snapshot of the first build) | key scan: 1.6 GB shuffled, 1.1 GB spilled to disk | `evidence/stages/v1-window-dedupe-full-live-*.json`, `tuned-full-v2.md` stage 40 |
+| same, on the 10 % ladder sample | step 5: 270 s, 1,011 MB shuffled, 670 MB to disk | step 4/7: 220-230 s, 611 MB, 0 MB | `tuning-5-tuned-window-dedupe.md` |
+| Hash write distribution instead of range (migration M003; ADR-004): range sampling re-read all raw files twice and its write spilled | v1: sampling stages 163 s + 126 s, write stage 460 s with 3.3 GB spill | v2: no sampling stages, write stage 217 s, no spill | `tuned-full-under-swap.md` vs `tuned-full-v2.md` |
+| same, on the 10 % ladder sample | step 6: 258 s, 200 MB to disk | step 7: 220 s, 0 MB | `tuning-6-tuned-range-write.md` |
+| Both together, full rebuild | 1,763 s (29 min 23 s; host swapping, so partly inflated) | 1,108 s (18 min 28 s) | `evidence/runs/prod/rebuild-*` |
+
+Settings we tried and did not keep: daily partitions and sorted files (§4,
+ADR-002), and a smaller `maxPartitionBytes` to even out input splits (ADR-004:
+the big stages already keep all four cores busy, so it would add tasks and gain
+nothing).
+
 ### 3c. The events write, one setting at a time (25 % copy, 15 December)
 
 The write is the largest stage left (§2: shuffle 4.5 GB, write 258 s), so two
@@ -210,21 +225,6 @@ zstd level 1 wrote 5 % more bytes and was no faster: compression is not
 where the write's CPU goes. **Both rejected; production settings unchanged.**
 What does cost time is the CPU work itself (decode, hash, dedupe, encode) on 4
 cores, which is ADR-001's case for more cores, not a different setting.
-
-### 3b. The two full-scale fixes (whole history)
-
-| change | before | after | evidence |
-|---|---|---|---|
-| Duplicate removal on narrow keys instead of a window over full rows (ADR-003): one aggregate over (event id, hash of the payload, file order) finds the 429,929 duplicated ids and accounts for every row in the same pass; the write keeps the first copy with a broadcast join | window: 10.7 GB shuffled, 69 GB spilled (live snapshot of the first build) | key scan: 1.6 GB shuffled, 1.1 GB spilled to disk | `evidence/stages/v1-window-dedupe-full-live-*.json`, `tuned-full-v2.md` stage 40 |
-| same, on the 10 % ladder sample | step 5: 270 s, 1,011 MB shuffled, 670 MB to disk | step 4/7: 220-230 s, 611 MB, 0 MB | `tuning-5-tuned-window-dedupe.md` |
-| Hash write distribution instead of range (migration M003; ADR-004): range sampling re-read all raw files twice and its write spilled | v1: sampling stages 163 s + 126 s, write stage 460 s with 3.3 GB spill | v2: no sampling stages, write stage 217 s, no spill | `tuned-full-under-swap.md` vs `tuned-full-v2.md` |
-| same, on the 10 % ladder sample | step 6: 258 s, 200 MB to disk | step 7: 220 s, 0 MB | `tuning-6-tuned-range-write.md` |
-| Both together, full rebuild | 1,763 s (29 min 23 s; host swapping, so partly inflated) | 1,108 s (18 min 28 s) | `evidence/runs/prod/rebuild-*` |
-
-Settings we tried and did not keep: daily partitions and sorted files (§4,
-ADR-002), and a smaller `maxPartitionBytes` to even out input splits (ADR-004:
-the big stages already keep all four cores busy, so it would add tasks and gain
-nothing).
 
 ## 4. File layout experiments
 

@@ -8,8 +8,10 @@
 # Columns (MB): container total (cgroup memory.current), anonymous memory (not
 # reclaimable), page cache (reclaimable), resident memory of the Java process(es)
 # and of the Python process(es), and the cgroup's OOM-kill count so far.
-out="$1"
+set -euo pipefail
+out="${1:?usage: mem_sampler.sh OUT.tsv}"
 cg=/sys/fs/cgroup
+[ -r "$cg/memory.current" ] || { echo "no cgroup v2 memory files under $cg" >&2; exit 1; }
 echo -e "time\tcontainer_mb\tanon_mb\tfile_mb\tjava_rss_mb\tpython_rss_mb\toom_kills" > "$out"
 while true; do
   cur=$(( $(cat $cg/memory.current) / 1048576 ))

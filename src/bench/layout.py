@@ -24,7 +24,6 @@ Results: evidence/layout/layout_experiments.json and .md
 from __future__ import annotations
 
 import datetime as dt
-import json
 import statistics
 import time
 
@@ -35,6 +34,7 @@ from kloudkart import sources
 from kloudkart.session import build_session
 
 from .spark_ui import group_jobs, rest
+from kloudkart.files import write_json_atomic, write_text_atomic
 
 SAMPLE_MONTHS = 6
 REPEATS = 3
@@ -212,7 +212,7 @@ def layout(args) -> int:
             spark.sql(f"DROP TABLE IF EXISTS {NS}.{name} PURGE")
         spark.sql(f"DROP NAMESPACE IF EXISTS {NS}")
 
-    (out / "layout_experiments.json").write_text(json.dumps(report, indent=2, default=str))
+    write_json_atomic(out / "layout_experiments.json", report)
     lines = ["| variant | files | size MB | avg file MB | write s | "
              + " | ".join(f"{q}: s / MB in files read / files / M rows scanned" for q in ("adwoa_90d", "promo_2h", "full_scan"))
              + " |", "|---" * 8 + "|"]
@@ -226,7 +226,7 @@ def layout(args) -> int:
                          f"{qs[q]['files_read']} / {qs[q]['rows_out_of_scan'] / 1e6:,.1f}"
                          for q in ("adwoa_90d", "promo_2h", "full_scan"))
             + " |")
-    (out / "layout_experiments.md").write_text("\n".join(lines) + "\n")
+    write_text_atomic(out / "layout_experiments.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
     return 0
 

@@ -36,6 +36,20 @@ from .sources import SourceFile
 # They are not rule failures, so the quarantine-rate checks do not count them.
 DUPLICATE_REASONS = ("duplicate_event_copy", "superseded_by_later_export")
 
+# Quality gate thresholds, each with the value the full history gives
+# (production rebuild of 15 December). A breach means the data changed, not
+# noise. Severity "error" stops publishing; "warn" is logged only.
+MAX_LEGACY_MONTHS_LATE = 1         # legacy month folders hold at most next month's events
+MIN_VIEW_SHARE = 0.5               # observed 74.9%; a renamed event type collapses it
+MIN_EVENT_PRICE_IN_BAND = 0.99     # observed 99.95% within the band below
+EVENT_PRICE_BAND = (0.5, 1.0)      # shown price between 50% and 100% of the list price
+MAX_QUARANTINE_RATE = 0.001        # observed 0: any new defect class shows here
+MIN_ORDER_PRICE_MATCH = 0.995      # observed 100%: unit price = catalogue (FREEGIFT: 0)
+MAX_PENDING_SHARE = 0.25           # observed 10.6%; pending lines count as booked revenue
+MAX_UNLINKED_ORDER_SHARE = 0.01    # observed 0: orders with no purchase event
+MAX_OFF_CLOCK_SHARE = 0.001        # observed 0: orders > 2 minutes from their purchase event
+ORDER_EVENT_MAX_GAP_S = 120        # the 2 minutes above
+
 
 # ============================================================ source files
 def record_source_files(spark: SparkSession, ctx: RunContext, files: list[SourceFile]) -> None:
@@ -205,27 +219,30 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
             F.trunc("event_date", "month")))).alias("max_legacy_months_late"),
         F.sum((F.col("event_type") == "view").cast("int")).alias("views"),
         F.sum(F.col("price_ghs").isNotNull().cast("int")).alias("priced"),
-        F.sum(F.col("price_ghs").between(F.col("list_price_ghs") * 0.5,
-                                         F.col("list_price_ghs")).cast("int")).alias("price_ok"),
+        F.sum(F.col("price_ghs").between(F.col("list_price_ghs") * EVENT_PRICE_BAND[0],
+                                         F.col("list_price_ghs") * EVENT_PRICE_BAND[1])
+              .cast("int")).alias("price_ok"),
         # The days that have events (at most ~730), in the same pass.
         F.collect_set("event_date").alias("days"),
     ).first()
     check("arrival_lateness_within_window", "error", e["max_days_late"],
           C.ARRIVAL_LATENESS_DAYS,
           (e["max_days_late"] or 0) <= C.ARRIVAL_LATENESS_DAYS
-          and (e["max_legacy_months_late"] or 0) <= 1,
+          and (e["max_legacy_months_late"] or 0) <= MAX_LEGACY_MONTHS_LATE,
           "a one-month reprocess only reads this many days of later arrivals")
-    check("views_share_of_events", "warn", _ratio(e["views"], e["n"]), 0.5,
-          _ratio(e["views"], e["n"]) >= 0.5, "would collapse if event names changed again")
+    views = _ratio(e["views"], e["n"])
+    check("views_share_of_events", "warn", views, MIN_VIEW_SHARE,
+          views >= MIN_VIEW_SHARE, "would collapse if event names changed again")
     price_share = _ratio(e["price_ok"], e["priced"])
-    check("event_price_within_list_price_band", "error", price_share, 0.99,
-          price_share >= 0.99, "shown price between 50% and 100% of list price")
+    check("event_price_within_list_price_band", "error", price_share, MIN_EVENT_PRICE_IN_BAND,
+          price_share >= MIN_EVENT_PRICE_IN_BAND, "shown price between 50% and 100% of list price")
 
     # Quarantine rates, from the reconciliation.
     for source, st in ctx.facts["reconciliation_totals"].items():
         q = sum(v for k, v in st.items() if k.startswith("quarantined_"))
         rate = _ratio(q, st.get("raw_rows", 0))
-        check(f"quarantine_rate_{source}", "error", rate, 0.001, rate <= 0.001,
+        check(f"quarantine_rate_{source}", "error", rate, MAX_QUARANTINE_RATE,
+              rate <= MAX_QUARANTINE_RATE,
               f"{q:,} rows quarantined")
 
     # Order lines.
@@ -238,11 +255,13 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
         F.sum((~F.col("status_is_final")).cast("int")).alias("pending"),
     ).first()
     share = _ratio(o["price_ok"], o["n"])
-    check("order_unit_price_matches_catalogue", "error", share, 0.995, share >= 0.995,
+    check("order_unit_price_matches_catalogue", "error", share, MIN_ORDER_PRICE_MATCH,
+          share >= MIN_ORDER_PRICE_MATCH,
           "a unit or currency change in the export would break this")
     check("no_negative_net_revenue", "error", o["negative_net"], 0, o["negative_net"] == 0)
-    check("pending_status_share", "warn", _ratio(o["pending"], o["n"]), 0.25,
-          _ratio(o["pending"], o["n"]) <= 0.25, "pending lines are counted as booked revenue")
+    pending = _ratio(o["pending"], o["n"])
+    check("pending_status_share", "warn", pending, MAX_PENDING_SHARE,
+          pending <= MAX_PENDING_SHARE, "pending lines are counted as booked revenue")
 
     # Every order should sit within 2 minutes of its own purchase events.
     # This is what proves the clock fix is right.
@@ -253,12 +272,14 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
         F.count("*").alias("orders"),
         F.sum(F.col("last_buy").isNull().cast("int")).alias("unlinked"),
         F.sum((~(F.unix_timestamp("order_ts") - F.unix_timestamp("last_buy"))
-               .between(0, 120)).cast("int")).alias("off_clock"),
+               .between(0, ORDER_EVENT_MAX_GAP_S)).cast("int")).alias("off_clock"),
     ).first()
     unlinked = _ratio(lk["unlinked"], lk["orders"])
-    check("orders_have_purchase_events", "error", unlinked, 0.01, unlinked <= 0.01)
+    check("orders_have_purchase_events", "error", unlinked, MAX_UNLINKED_ORDER_SHARE,
+          unlinked <= MAX_UNLINKED_ORDER_SHARE)
     off = _ratio(lk["off_clock"], lk["orders"])
-    check("order_ts_within_2_min_of_purchase_event", "error", off, 0.001, off <= 0.001,
+    check("order_ts_within_2_min_of_purchase_event", "error", off, MAX_OFF_CLOCK_SHARE,
+          off <= MAX_OFF_CLOCK_SHARE,
           "catches a new clock fault or a wrong correction window")
 
     # Finance corrections.
