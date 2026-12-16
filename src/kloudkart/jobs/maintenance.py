@@ -149,11 +149,27 @@ def maintain(args) -> int:
         for name in args.tables:
             if spark.catalog.tableExists(s.table(name)):   # absent: migration pending
                 report[name] = maintain_table(spark, s, ctx, name, args, now)
-        ctx.facts["maintenance"] = report
-    out = s.evidence_dir / "maintenance" / s.env
-    out.mkdir(parents=True, exist_ok=True)
-    (out / f"{ctx.run_id}.json").write_text(json.dumps(report, indent=2, default=str))
+        # The full per-table report is written once, to evidence/maintenance;
+        # the run record keeps only the headline and where the report is.
+        out = s.evidence_dir / "maintenance" / s.env
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / f"{ctx.run_id}.json"
+        path.write_text(json.dumps(report, indent=2, default=str))
+        ctx.facts["maintenance"] = summarise(report, path)
     return 0
+
+
+def summarise(report: dict, path) -> dict:
+    """Headline of a maintenance report: totals before and after, and its file."""
+    tot = lambda side, k: sum(t[side][k] for t in report.values())
+    p = str(path)
+    return {"report": "evidence/" + p.split("/evidence/", 1)[1] if "/evidence/" in p else p,
+            "tables": len(report),
+            **{f"{k}_{side}": tot(side, k) for k in ("data_files", "snapshots",
+                                                      "files_on_disk", "bytes_on_disk")
+               for side in ("before", "after")},
+            "orphan_files_removed": sum(t["remove_orphan_files"]["files_removed"]
+                                        for t in report.values())}
 
 
 def register(sub, common, month_arg) -> None:
