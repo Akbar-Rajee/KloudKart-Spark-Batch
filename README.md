@@ -15,7 +15,7 @@ with 4 CPUs and 6 GB, and a "laptop" container with 2 CPUs and 2 GB.
 | What did the promotions do? | All 73 comparable promotions sold more than ordinary days; a typical flash sale took about 13 times an ordinary day's revenue for those hours (range 2.4 to 96). Deeper discounts did not buy bigger jumps | [memo](docs/memo.md) |
 | Can the data be trusted? | Every raw row is accounted for: curated, or quarantined with a reason. Unexplained rows: 0 | [data findings](docs/data_findings.md) |
 | Does a single machine do? | Pandas on the 2 GB laptop fails at 3 % of the history; DuckDB does not finish at any scale tried | [runtime report](docs/runtime_report.md) §1, §6 |
-| Does Spark meet the targets? | One month: met (2 min 49 s against 3 min). Full rebuild: missed by 44 s (20 min 44 s against 20 min) on this history | runtime report §5 |
+| Does Spark meet the targets? | One month: met at the median (164 s against 180 s over 13 runs; 144–206 s, 4 of 13 over). Full rebuild: missed by 44 s (20 min 44 s against 20 min) on this history | runtime report §5 |
 | Is a cluster needed? | Not today; one larger machine first. The answer changes beyond about 4 times today's volume | [ADR-001](decisions/ADR-001-distributed-processing.md) |
 
 ## Documents

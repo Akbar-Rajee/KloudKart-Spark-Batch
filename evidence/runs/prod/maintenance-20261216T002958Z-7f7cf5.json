@@ -1,0 +1,140 @@
+{
+  "run_id": "maintenance-20261216T002958Z-7f7cf5",
+  "job": "maintenance",
+  "status": "succeeded",
+  "message": null,
+  "args": {
+    "command": "maintain",
+    "profile": "tuned",
+    "conf": null,
+    "retain_days": 0,
+    "retain_last": 3,
+    "orphan_age_hours": 72,
+    "tables": [
+      "events",
+      "order_lines",
+      "products",
+      "promotions",
+      "finance_corrections",
+      "quarantine",
+      "hourly_activity",
+      "promo_performance",
+      "promo_baseline_days",
+      "daily_category_activity"
+    ],
+    "skip_compaction": false
+  },
+  "profile": "tuned",
+  "data_root": "/home/jovyan/data/history",
+  "env": "prod",
+  "started_at": "2026-12-16T00:29:58.726987+00:00",
+  "seconds": 176.73,
+  "phases": [
+    {
+      "phase": "events",
+      "seconds": 112.02
+    },
+    {
+      "phase": "order_lines",
+      "seconds": 8.35
+    },
+    {
+      "phase": "products",
+      "seconds": 6.25
+    },
+    {
+      "phase": "promotions",
+      "seconds": 5.81
+    },
+    {
+      "phase": "finance_corrections",
+      "seconds": 6.57
+    },
+    {
+      "phase": "quarantine",
+      "seconds": 5.44
+    },
+    {
+      "phase": "hourly_activity",
+      "seconds": 5.88
+    },
+    {
+      "phase": "promo_performance",
+      "seconds": 6.16
+    },
+    {
+      "phase": "promo_baseline_days",
+      "seconds": 4.73
+    },
+    {
+      "phase": "daily_category_activity",
+      "seconds": 5.19
+    }
+  ],
+  "facts": {
+    "min_free_disk_gb": 984.76,
+    "maintenance": {
+      "report": "evidence/maintenance/prod/maintenance-20261216T002958Z-7f7cf5.json",
+      "tables": 10,
+      "data_files_before": 157,
+      "data_files_after": 85,
+      "snapshots_before": 177,
+      "snapshots_after": 34,
+      "files_on_disk_before": 2356,
+      "files_on_disk_after": 705,
+      "bytes_on_disk_before": 17565485375,
+      "bytes_on_disk_after": 2277006914,
+      "orphan_files_removed": 0
+    }
+  },
+  "published": {},
+  "spark_app_id": "local-1797380987723",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.driver.memory": "3500m",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  },
+  "code": {
+    "commit": "65cd80bdaaab",
+    "uncommitted_changes": [
+      "kk.py",
+      "src/bench/duckdb_pipeline.py",
+      "src/bench/layout.py",
+      "src/bench/mem_sampler.sh",
+      "src/bench/skew.py",
+      "src/bench/stage_report.py",
+      "src/kloudkart/jobs/build.py",
+      "src/kloudkart/jobs/iceberg_evidence.py",
+      "src/kloudkart/jobs/impact.py",
+      "src/kloudkart/jobs/maintenance.py",
+      "src/kloudkart/jobs/profile.py",
+      "src/kloudkart/migrations.py",
+      "src/kloudkart/orders.py",
+      "src/kloudkart/quality.py",
+      "src/kloudkart/runs.py",
+      "src/kloudkart/tables.py"
+    ]
+  }
+}

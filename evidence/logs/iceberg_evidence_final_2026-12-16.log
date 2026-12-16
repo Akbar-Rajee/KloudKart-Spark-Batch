@@ -1,0 +1,145 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 00:32:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 00:33:02 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 00:33:02 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 00:33:02 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 00:33:02 INFO ResourceUtils: ==============================================================
+26/12/16 00:33:02 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 00:33:02 INFO ResourceUtils: ==============================================================
+26/12/16 00:33:02 INFO SparkContext: Submitted application: kk-iceberg-evidence
+26/12/16 00:33:02 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 00:33:02 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 00:33:02 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 00:33:02 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 00:33:02 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 00:33:03 INFO Utils: Successfully started service 'sparkDriver' on port 35333.
+26/12/16 00:33:03 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 00:33:03 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 00:33:03 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 00:33:03 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 00:33:03 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 00:33:03 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-0510451d-8e22-48c1-b9ad-3edddfaf97cf
+26/12/16 00:33:03 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 00:33:03 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 00:33:03 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 00:33:03 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://b03f5a7612c8:35333/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797381182708
+26/12/16 00:33:03 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 00:33:03 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 00:33:03 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 00:33:03 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 00:33:03 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 00:33:03 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 00:33:03 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 00:33:03 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 00:33:04 INFO Executor: Starting executor ID driver on host b03f5a7612c8
+26/12/16 00:33:04 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 00:33:04 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 00:33:04 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 00:33:04 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@2ef85f76 for default.
+26/12/16 00:33:04 INFO Executor: Fetching spark://b03f5a7612c8:35333/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797381182708
+26/12/16 00:33:04 INFO TransportClientFactory: Successfully created connection to b03f5a7612c8/172.20.0.2:35333 after 41 ms (0 ms spent in bootstraps)
+26/12/16 00:33:04 INFO Utils: Fetching spark://b03f5a7612c8:35333/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-92770ad3-c0a9-4cec-84ed-cb49e3ea84d1/userFiles-17d58600-f072-44ea-b4f6-74f06cc7e4bd/fetchFileTemp5071919627227414517.tmp
+26/12/16 00:33:04 INFO Executor: Adding file:/tmp/spark-92770ad3-c0a9-4cec-84ed-cb49e3ea84d1/userFiles-17d58600-f072-44ea-b4f6-74f06cc7e4bd/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 00:33:04 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42571.
+26/12/16 00:33:04 INFO NettyBlockTransferService: Server created on b03f5a7612c8:42571
+26/12/16 00:33:04 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 00:33:04 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, b03f5a7612c8, 42571, None)
+26/12/16 00:33:04 INFO BlockManagerMasterEndpoint: Registering block manager b03f5a7612c8:42571 with 1920.0 MiB RAM, BlockManagerId(driver, b03f5a7612c8, 42571, None)
+26/12/16 00:33:04 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, b03f5a7612c8, 42571, None)
+26/12/16 00:33:04 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, b03f5a7612c8, 42571, None)
+26/12/16 00:33:04 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797381183986/events_1_local-1797381183986.zstd
+26/12/16 00:33:17 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+# Iceberg operations, environment `prod`
+
+Generated by `python kk.py iceberg-evidence` at 2026-12-16T00:33:09 UTC from the tables' own metadata.
+
+## 1. Tables
+
+| table | format | partition spec in force | spec ids in data files | data files | MB | snapshots | tags |
+|---|---|---|---|---|---|---|---|
+| lake.curated.events | 2 | months(event_ts) | 0 | 26 | 1,763.5 | 6 | 0 |
+| lake.curated.order_lines | 2 | months(order_ts) | 0 | 24 | 113.1 | 4 | 4 |
+| lake.curated.products | 2 | none | 0 | 1 | 0.0 | 3 | 0 |
+| lake.curated.promotions | 2 | none | 0 | 1 | 0.0 | 3 | 0 |
+| lake.curated.finance_corrections | 2 | none | 0 | 1 | 0.0 | 3 | 0 |
+| lake.curated.quarantine | 2 | none | 0 | 2 | 22.1 | 3 | 0 |
+| lake.marts.hourly_activity | 2 | months(hour_start) | 1 | 25 | 2.8 | 3 | 0 |
+| lake.marts.promo_performance | 2 | none | 0 | 1 | 0.0 | 3 | 0 |
+| lake.marts.promo_baseline_days | 2 | none | 0 | 1 | 0.0 | 3 | 0 |
+| lake.marts.daily_category_activity | 2 | years(activity_date) | 0 | 3 | 0.2 | 3 | 0 |
+
+## 2. Snapshot history of curated.order_lines (latest 15)
+
+`ancestor of main`: part of the published lineage. `visible on main`: main pointed at this snapshot itself, so a reader could have seen it. A run writes several snapshots on the staging branch (lines, then the corrections merge) and publishes only the last one; the earlier ones become ancestors but were never visible. A snapshot that is neither belongs to a run that was not published (failed, killed, or a check that only verifies).
+
+| committed_at | snapshot | operation | added files | deleted files | total records | run | ancestor of main | visible on main |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-16 00:31:57 | 7235276759779751421 | replace |  |  | 5081952 |  | True | True |
+| 2026-12-16 00:26:52 | 1415077672481228354 | overwrite | 1 | 1 | 5081952 | reprocess_month-20261216T002437Z-7c7c3d | True | True |
+| 2026-12-16 00:19:57 | 5591677444114671407 | overwrite | 1 | 1 | 5081952 |  | True | True |
+| 2026-12-16 00:18:50 | 1484399523201402006 | overwrite | 24 | 24 | 5081952 | rebuild-20261215T235701Z-2d6f8a | True | False |
+
+## 3. Schema evolution (M002: every corrected line records why)
+
+Columns added to the existing table with `ALTER TABLE ... ADD COLUMNS`: `correction_reason`, `correction_raised_on`, `corrected_in_run`. Adding a column is a metadata commit: no data file is rewritten, and rows written before it read NULL. The schema versions recorded in this table's metadata log: 1.
+
+* Corrections Finance's list applied: 1,852
+* Order lines carrying a correction reason: 1,852
+* Lines where the reason and the list disagree (either side missing or different): **0**
+
+| correction_reason | lines |
+|---|---|
+| promo discount not recorded on app orders | 1,852 |
+
+## 4. Partition evolution (M006: hourly_activity by month, was by year)
+
+Spec in force: `months(hour_start)`. Data files by the spec they were written with (1 spec(s) present in the data files). Specs the table has had: {0: '[ 1000: hour_start_year: year(1) ]', 1: '[ 1001: hour_start_month: month(1) ]'}. Old files are never rewritten by the change; they move to the new spec only when a later write replaces them.
+
+| spec_id | files | records | bytes |
+|---|---|---|---|
+| 1 | 25 | 87,720 | 2,783,065 |
+
+Applied 2026-12-15 22:29:17 by `migrate-20261215T222911Z-512d7e`: main snapshot 4009715117846712492 before and 4009715117846712492 after (no new snapshot); files per spec before {'0': {'data_files': 3, 'bytes': 2504229}}, after {'0': {'data_files': 3, 'bytes': 2504229}}; rows, net GHS, views before ['87720', '22741874800.22', '160867940'], after ['87720', '22741874800.22', '160867940'].
+
+## 5. Finance corrections, before and after, by time travel
+
+Both sides are read from the same table with `VERSION AS OF '<tag>'`; the tags are kept (expiry never removes a tagged snapshot).
+
+| version | lines | discount GHS | net GHS |
+|---|---|---|---|
+| corrections-before | 5,081,952 | 132,017,706.74 | 12,430,285,013.28 |
+| corrections-after | 5,081,952 | 133,526,364.01 | 12,428,776,356.01 |
+| change | 0 | 1,508,657.27 | -1,508,657.27 |
+
+* Lines whose figures changed between the tags: 1,852. Of those, not on Finance's list: 0; discount not the listed amount: 0; reason missing or different: 0; net not moved by exactly the discount change: 0.
+* Their discount changes add up to 1,508,657.27 GHS, the table's change at the tags. Applied corrections (1,852) that do not hold in the current table: 0. (An applied correction can confirm the discount already on the line, so fewer lines change than are applied.)
+* What happened to every row of the list (the awkward rows are everything but `applied`):
+
+| outcome | rows |
+|---|---|
+| applied | 1,852 |
+| no_matching_order_line | 5 |
+| duplicate_in_file | 2 |
+
+## 6. Live data against what is on disk
+
+What `python kk.py maintain` works on: snapshots kept for time travel and rollback (the last 10, anything younger than 7 days, every tag), metadata, and files no snapshot points to.
+
+| table | live files | live MB | files on disk | MB on disk | disk / live |
+|---|---|---|---|---|---|
+| lake.curated.events | 26 | 1,763.5 | 96 | 2,113.4 | 1.2x |
+| lake.curated.order_lines | 24 | 113.1 | 123 | 125.7 | 1.1x |
+| lake.curated.products | 1 | 0.0 | 47 | 0.5 | 25.9x |
+| lake.curated.promotions | 1 | 0.0 | 47 | 0.5 | 103.5x |
+| lake.curated.finance_corrections | 1 | 0.0 | 111 | 0.8 | 51.2x |
+| lake.curated.quarantine | 2 | 22.1 | 62 | 30.5 | 1.4x |
+| lake.marts.hourly_activity | 25 | 2.8 | 70 | 3.4 | 1.2x |
+| lake.marts.promo_performance | 1 | 0.0 | 46 | 0.8 | 25.0x |
+| lake.marts.promo_baseline_days | 1 | 0.0 | 47 | 0.4 | 126.5x |
+| lake.marts.daily_category_activity | 3 | 0.2 | 56 | 0.9 | 6.0x |
+
+## Checks
+
+All checks passed.
+

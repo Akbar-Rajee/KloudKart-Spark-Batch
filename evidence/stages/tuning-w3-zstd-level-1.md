@@ -1,4 +1,4 @@
-### kk-rebuild `local-1797377718117` (tuning-w3-zstd-level-1): 0 s wall clock
+### kk-rebuild `local-1797377718117` (tuning-w3-zstd-level-1): 408 s wall clock
 
 Per phase (stage seconds overlap when stages run in parallel):
 

@@ -15,10 +15,10 @@ memory limit, duration, peak memory, result. The consolidated log is in
 | 2 | The full rebuild in Spark, with stage evidence | 20 min 44 s (job) on this history with the 3.5 GB heap, all rows reconciled; with the earlier 4 GB heap 2 of 5 runs were killed for memory |
 | 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | 330 -> 220 s on a 10 % sample; 29.4 -> 18.5 min full (earlier generation) |
 | 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
-| 5 | The targets: 20 min full, 3 min one month | month met (2 min 49 s); full missed by 44 s on this history (20 min 44 s; met at 18 min 28 s on the earlier generation) |
+| 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full missed by 44 s on this history (20 min 44 s; met at 18 min 28 s on the earlier generation) |
 | 6 | Single-machine alternative (DuckDB) | does not finish on either box at any scale tried (2 %–100 %); fails on file count, not volume |
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
-| 8 | Table maintenance: compaction, expiry, orphans | events 3.26 -> 1.66 GB on disk; 64 -> 1 files for corrections |
+| 8 | Table maintenance: compaction, expiry, orphans | all tables 17.57 -> 2.28 GB on disk before submission; 64 -> 1 files for corrections |
 
 ### 0. Measurement log
 
@@ -37,7 +37,8 @@ One row per measured configuration, in the register's measurement-log fields.
 | 1x | DuckDB | 4 | 6 GB | 854 s | 6.00 GiB | no progress (paging); stopped |
 | 1x full rebuild | Spark 4.1.2 `local[4]`, 4 GB heap | 4 | 6 GB | 1,314–1,777 s | 6.00 GiB | 3 succeeded, 2 OOM-killed (memory outside the heap) |
 | 1x full rebuild | Spark, 3.5 GB heap | 4 | 6 GB | 1,244 s; 1,479 s | 5.30 GiB (719 MB headroom, 1,244 s run) | succeeded, 0 kills (§5) |
-| 1x one month (2025-11) | Spark, 3.5 GB heap | 4 | 6 GB | 200.7 s | – | succeeded; identical to the full rebuild |
+| 1x full rebuild, final (16 Dec) | Spark, 3.5 GB heap | 4 | 6 GB | 1,632 s | – | succeeded, 0 kills; **not a clean timing**: other work (code checks, history-server report regeneration) ran on the same host during it (`rebuild-20261215T235701Z-2d6f8a`) |
+| 1x one month (2025-11) | Spark, 4 GB then 3.5 GB heap | 4 | 6 GB | 144–206 s, median 164 s (13 runs) | – | all succeeded; identical to the full rebuild; slow runs = throttled CPU (§5) |
 | 3x, one month (events phase) | Spark | 4 | 6 GB | 159.1 s (1x: 71.5 s) | – | succeeded (§7; earlier generation) |
 | 3x, full key scan | Spark | 4 | 6 GB | 958.1 s (1x: 418.0 s) | – | succeeded (§7; earlier generation) |
 
@@ -259,8 +260,22 @@ On this history (15 December 2026):
 | target | measured | runs | verdict |
 |---|---|---|---|
 | full rebuild < 20 min | 1,243.7 s (20 min 44 s) with the 3.5 GB heap; with the 4 GB heap 1,314-1,777 s in 3 successful runs and 2 runs killed for memory | `rebuild-20261215T203641Z-a58c57` (3.5 GB); the 4 GB runs are listed below | **missed by 44 s** |
-| one month < 3 min, other months untouched | 168.6 s (2 min 49 s) for 2025-11, including the month check's own reprocess | `reprocess_month-20261215T152849Z-cbd6a1` | met, 11 s to spare |
+| one month < 3 min, other months untouched | median 164 s over 13 successful runs (144–206 s); 9 under 180 s, 4 over | `evidence/runs/prod/reprocess_month-*` | **met at the median, no margin** |
 | month = full rebuild for that month | identical row-for-row for 2025-11 on every table; the 30 event files and 23 order-line files of the other months are the very same files | `python kk.py verify-month 2025-11`, `evidence/verify/prod/2025-11.json` | met |
+
+Why the month time moves between 144 and 206 s. The slow runs do the same
+work: the stage reports of a 169 s run and a 197 s run
+(`evidence/stages/month-2025-11-fast-169s.md`, `...-slow-197s.md`) show the same
+input bytes (1,364 MB in order lines), the same shuffle, the same stages and no
+spill in either. The heaviest stage, 10 tasks with every core busy, took
+31.9 s in one and 40.0 s in the other. A one-month run at the old 4 GB heap
+took 202.2 s (`evidence/logs/month_heap4g_2026-12-16.log`), so the memory fix
+is not the cause. The CPU is: a 15 W laptop processor (i7-10510U) whose speed
+follows its temperature, measured between 76 % and 132 % of its base clock at
+idle on the Balanced power plan. The 4 runs over 180 s are the last 4, taken
+after hours of back-to-back load (the last on an otherwise idle host,
+`evidence/logs/month_clean_2026-12-16.log`). So the month target is met in a
+typical run and missed when the machine is hot: on this box it has no margin.
 
 On the earlier generation (12 December 2026), the same pipeline without the
 quarantine of removed copies met both: 18 min 28 s full
@@ -437,6 +452,30 @@ reachable. Seven days later the same command frees them, as run 1 showed.
 Finance's before/after tags are kept for 10 years whatever expiry does. One
 commit (daily_category_activity) hit "stale table metadata"; Iceberg retried it
 automatically and it succeeded.
+
+Run 3, before submission (16 December, `maintenance-20261216T002958Z-7f7cf5`,
+177 s), after the final full rebuild and month check, with a short retention
+chosen on purpose: `python kk.py maintain --retain-days 0 --retain-last 3`.
+Two days of rebuilds, reprocesses, drills and tuning runs had left 17.6 GB on
+disk for 1.9 GB of live data. The trade-off: rollback and time travel now
+reach the last three snapshots of each table and every tagged one (Finance's
+`corrections-before/after` and the month tags), not seven days back. The
+scheduled policy stays at 7 days and 10 snapshots.
+
+| all 10 tables | before | after |
+|---|---:|---:|
+| data files | 157 | 85 |
+| snapshots | 177 | 34 |
+| files on disk (data + metadata) | 2,356 | 705 |
+| bytes on disk | 17.57 GB | 2.28 GB |
+| orphan files removed | | 0 |
+
+Events went from 16.26 GB to 2.11 GB on disk for 1.76 GB live (1.2 times; it
+was 9.2 times before this run). The small tables still show 25-127 times, but that is
+metadata of a few hundred KB against near-empty data files, not waste worth
+acting on. Afterwards the checked Iceberg report
+(`python kk.py iceberg-evidence`, `evidence/iceberg/prod/`) passed every check,
+including the corrections compared between their tags.
 
 The bench tables (the tuning ladder's `bench_*` namespaces, 1.4 GB) were dropped
 with their files after the measurements. Production tables were not touched.

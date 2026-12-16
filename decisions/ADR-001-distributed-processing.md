@@ -103,7 +103,8 @@ should be superseded.
 1. A distributed engine: yes, today. Neither single-process option finishes
    the history on the lab machine, and the cause (memory that grows with
    distinct keys) gets worse with volume. Spark on one machine finishes and
-   meets the month target at 1x (11 s to spare). The full rebuild is marginal:
+   meets the month target at 1x at the median (164 s over 13 runs, 144–206 s;
+   the 4 runs over 180 s ran on a thermally throttled CPU, same work). The full rebuild is marginal:
    18 min 28 s on the earlier generation, 20 min 44 s on this history, so the
    20-minute target is missed today by 44 s. At 6 GB the box is also tight on
    memory: with a 4 GB heap, Java's heap plus its native memory plus the Python

@@ -52,8 +52,9 @@ Earlier today the machine also ran short of memory: 2 of 5 rebuilds were
 stopped by it, with nothing published and nothing lost. We changed how the
 machine's memory is shared out (same machine, same limits), and the runs since
 then finished with room to spare. One month
-re-runs in under 3 minutes (2 minutes 49 seconds) without touching the others,
-which meets its target. We tried two cheaper approaches on the same machine.
+re-runs in about 2 minutes 45 seconds without touching the others, which meets
+its 3-minute target in a typical run; after hours of heavy use the same laptop takes
+up to 3 minutes 26 seconds, so there is no margin. We tried two cheaper approaches on the same machine.
 Neither finished, even on a small fraction of the data: one fails as the data
 grows, the other fails on the sheer number of export files. The approach we
 use splits the work into small pieces, so it has neither problem. One cheaper
