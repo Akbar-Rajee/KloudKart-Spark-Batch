@@ -63,8 +63,8 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -298,7 +298,7 @@ def apply_pending(spark: SparkSession, s: Settings, run_id: str) -> list[dict]:
         print(f"  applying {m.id}: {m.description}", flush=True)
         details = m.apply(spark, s, run_id)
         spark.createDataFrame(
-            [(m.id, m.description, dt.datetime.now(dt.timezone.utc).replace(tzinfo=None),
+            [(m.id, m.description, dt.datetime.now(dt.UTC).replace(tzinfo=None),
               run_id, json.dumps(details, default=str))],
             "id string, description string, applied_at timestamp, run_id string, details string"
         ).writeTo(t).append()

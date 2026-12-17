@@ -14,7 +14,16 @@ import re
 import sys
 
 from bench import layout, scale, skew
-from kloudkart.jobs import build, iceberg_evidence, impact, maintenance, profile, rollback, status
+from kloudkart import config as C
+from kloudkart.jobs import (
+    build,
+    iceberg_evidence,
+    impact,
+    maintenance,
+    profile,
+    rollback,
+    status,
+)
 from kloudkart.session import PROFILES
 
 JOB_MODULES = (build, maintenance, rollback, status, profile, impact, iceberg_evidence,
@@ -24,6 +33,12 @@ JOB_MODULES = (build, maintenance, rollback, status, profile, impact, iceberg_ev
 def month_arg(value: str) -> str:
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):
         raise argparse.ArgumentTypeError(f"expected YYYY-MM, got {value!r}")
+    first, last = f"{C.HISTORY_START:%Y-%m}", f"{C.HISTORY_END:%Y-%m}"
+    if not first <= value <= last:
+        # Outside the history there is nothing to reprocess, and the empty
+        # month would only fail later with a misleading message.
+        raise argparse.ArgumentTypeError(
+            f"{value} is outside the history ({first} to {last})")
     return value
 
 

@@ -31,6 +31,7 @@ from pyspark.sql import functions as F
 
 from . import events, marts, migrations, orders, quality, sources
 from .runs import DataQualityFailure, RunContext, staging
+from .scope import in_scope
 from .tables import PUBLISHED_TABLES
 
 
@@ -67,7 +68,46 @@ def load_reference(spark: SparkSession, ctx: RunContext) -> None:
     ctx.stage(promos.withColumn("ingest_run_id", run), s.table("promotions")).overwrite(F.lit(True))
 
 
-def run(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
+def check_month_run_is_enough(spark: SparkSession, ctx: RunContext, scope: str) -> None:
+    """Stop a month run whose new data changes something every month depends on.
+
+    A month run rebuilds one month, but two inputs span the whole history: a
+    product's category (copied into events and order lines of every month)
+    and who counts as a bulk buyer (a customer's median quantity over all
+    their lines). If either changed, the other months would keep the old
+    value and no longer match a full rebuild, so nothing is published.
+    """
+    s = ctx.s
+    # 1. Catalogue categories of products already on main.
+    new_cat = spark.table(staging(s.table("products"))).select("product_id", "category")
+    old_cat = spark.table(s.table("products")).select("product_id", "category")
+    changed = (new_cat.alias("n").join(old_cat.alias("o"), "product_id")
+               .filter(~F.col("n.category").eqNullSafe(F.col("o.category")))
+               .select("product_id").limit(20).collect())
+    if changed:
+        raise DataQualityFailure(
+            f"{len(changed)}+ products changed category (e.g. {changed[0]['product_id']}); "
+            "every month carries the category, so run a full rebuild, not a month.")
+    # 2. Bulk-buyer status of the customers who bought in the month: only their
+    #    median can have moved.
+    new_lines = spark.table(staging(s.table("order_lines")))
+    buyers = F.broadcast(new_lines.filter(in_scope("order_ts", scope))
+                         .select("customer_id").distinct())
+    now = marts.bulk_buyers(new_lines.join(buyers, "customer_id")).withColumnRenamed(
+        "is_bulk", "bulk_now")
+    before = marts.bulk_buyers(spark.table(s.table("order_lines")).join(
+        buyers, "customer_id")).withColumnRenamed("is_bulk", "bulk_before")
+    flipped = (now.join(before, "customer_id", "full_outer")
+               .filter(F.col("bulk_now").isNull() | F.col("bulk_before").isNull()).count())
+    ctx.facts["bulk_status_changed"] = flipped
+    if flipped:
+        raise DataQualityFailure(
+            f"{flipped} customer(s) crossed the bulk-buyer line with this month's data; "
+            "bulk figures of every month depend on it, so run a full rebuild, not a month.")
+
+
+def run(spark: SparkSession, ctx: RunContext, scope: str | None,
+        publish: bool = True) -> list[str]:
     s = ctx.s
 
     with ctx.phase("schema_migrations"):
@@ -101,6 +141,8 @@ def run(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     with ctx.phase("reconcile_and_quality_gate"):
         quality.reconcile(spark, ctx, scope)
         quality.run_checks(spark, ctx, scope)
+        if scope is not None:
+            check_month_run_is_enough(spark, ctx, scope)
 
     with ctx.phase("marts"):
         marts.build(spark, ctx, scope)
@@ -109,5 +151,7 @@ def run(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
         # The quality gate ran before the marts existed; this one checks them.
         quality.check_marts(spark, ctx, scope)
 
-    with ctx.phase("publish"):
-        ctx.publish(tables)
+    if publish:
+        with ctx.phase("publish"):
+            ctx.publish(tables)
+    return tables

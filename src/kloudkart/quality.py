@@ -111,14 +111,51 @@ def record_raw_counts(ctx: RunContext, source: str, counts: list[dict], scope: s
     ctx.facts.setdefault("rows_read_for_other_months", {})[source] = other_months
 
 
-def reconcile(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
+def event_day_summary(spark: SparkSession, ctx: RunContext, scope: str | None) -> list[dict]:
+    """One narrow pass over the staged events, one row per event day (~730).
+
+    The reconciliation and the quality checks both need figures from all
+    ~107 M curated events. Grouping by day once and adding up in Python reads
+    the table once instead of twice; the figures are the same sums and maxima.
+    """
+    cached = getattr(ctx, "_event_days", None)
+    if cached is not None and cached[0] == scope:
+        return cached[1]
     s = ctx.s
     ev = spark.table(staging(s.table("events"))).filter(in_scope("event_ts", scope))
+    prices = F.broadcast(spark.table(staging(s.table("products")))
+                         .select("product_id", "list_price_ghs"))
+    rows = [r.asDict() for r in ev.join(prices, "product_id", "left").groupBy("event_date").agg(
+        F.count("*").alias("n"),
+        F.sum(F.col("copies_received") - 1).alias("duplicates_removed"),
+        F.max(F.when(F.length("arrival_partition") == C.DAILY_FOLDER_LEN,
+                     F.datediff(F.to_date("arrival_partition"), F.col("event_date"))))
+         .alias("max_days_late"),
+        F.max(F.when(F.length("arrival_partition") == C.MONTHLY_FOLDER_LEN, F.months_between(
+            F.to_date(F.concat("arrival_partition", F.lit("-01"))),
+            F.trunc("event_date", "month")))).alias("max_legacy_months_late"),
+        F.sum((F.col("event_type") == "view").cast("int")).alias("views"),
+        F.sum(F.col("price_ghs").isNotNull().cast("int")).alias("priced"),
+        F.sum(F.col("price_ghs").between(F.col("list_price_ghs") * EVENT_PRICE_BAND[0],
+                                         F.col("list_price_ghs") * EVENT_PRICE_BAND[1])
+              .cast("int")).alias("price_ok"),
+    ).collect()]
+    ctx._event_days = (scope, rows)
+    return rows
+
+
+def reconcile(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
+    s = ctx.s
     ol = spark.table(staging(s.table("order_lines"))).filter(in_scope("order_ts", scope))
+    by_month: dict[str, dict] = {}
+    for r in event_day_summary(spark, ctx, scope):
+        m = by_month.setdefault(r["event_date"].strftime("%Y-%m"),
+                                {"m": r["event_date"].strftime("%Y-%m"),
+                                 "curated_rows": 0, "duplicates_removed": 0})
+        m["curated_rows"] += r["n"]
+        m["duplicates_removed"] += r["duplicates_removed"] or 0
     curated = {
-        "clickstream": ev.groupBy(F.date_format("event_ts", "yyyy-MM").alias("m")).agg(
-            F.count("*").alias("curated_rows"),
-            F.sum(F.col("copies_received") - 1).alias("duplicates_removed")),
+        "clickstream": list(by_month.values()),
         "orders": ol.groupBy(F.date_format("order_ts", "yyyy-MM").alias("m")).agg(
             F.count("*").alias("curated_rows"),
             F.sum(F.col("export_copies") - 1).alias("duplicates_removed")),
@@ -137,7 +174,8 @@ def reconcile(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     for source, df in curated.items():
         # The tuning benchmark's window dedupe does not keep removed copies.
         window_mode = source == "clickstream" and ctx.facts.get("dedupe_strategy") == "window"
-        cur = {r["m"]: r.asDict() for r in df.collect()}
+        cur = {r["m"]: (r if isinstance(r, dict) else r.asDict())
+               for r in (df if isinstance(df, list) else df.collect())}
         raw = ctx.facts["reconciliation_raw"][source]
         for month in sorted(set(raw) | set(cur)):
             stages = dict(raw.get(month, {"raw_rows": 0}))
@@ -184,7 +222,13 @@ _DQ_SCHEMA = T.StructType([
 
 
 def _ratio(num, den) -> float:
+    """Share of good rows; with no rows nothing is wrong, so 1.0."""
     return float(num or 0) / float(den) if den else 1.0
+
+
+def _rate(num, den) -> float:
+    """Share of bad rows; with no rows nothing is wrong, so 0.0."""
+    return float(num or 0) / float(den) if den else 0.0
 
 
 def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
@@ -204,27 +248,23 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
         results.append((ctx.run_id, name, severity, bool(passed),
                         None if observed is None else float(observed),
                         None if threshold is None else float(threshold), detail,
-                        dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)))
+                        dt.datetime.now(dt.UTC).replace(tzinfo=None)))
         mark = "ok  " if passed else ("FAIL" if severity == "error" else "warn")
         print(f"   [{mark}] {name}: observed={observed} threshold={threshold} {detail}")
 
-    # One pass over the events in scope.
-    e = ev.join(prices, "product_id", "left").agg(
-        F.count("*").alias("n"),
-        F.max(F.when(F.length("arrival_partition") == 10,
-                     F.datediff(F.to_date("arrival_partition"), F.col("event_date"))))
-         .alias("max_days_late"),
-        F.max(F.when(F.length("arrival_partition") == 7, F.months_between(
-            F.to_date(F.concat("arrival_partition", F.lit("-01"))),
-            F.trunc("event_date", "month")))).alias("max_legacy_months_late"),
-        F.sum((F.col("event_type") == "view").cast("int")).alias("views"),
-        F.sum(F.col("price_ghs").isNotNull().cast("int")).alias("priced"),
-        F.sum(F.col("price_ghs").between(F.col("list_price_ghs") * EVENT_PRICE_BAND[0],
-                                         F.col("list_price_ghs") * EVENT_PRICE_BAND[1])
-              .cast("int")).alias("price_ok"),
-        # The days that have events (at most ~730), in the same pass.
-        F.collect_set("event_date").alias("days"),
-    ).first()
+    # The events figures come from the same one pass as the reconciliation.
+    day_rows = event_day_summary(spark, ctx, scope)
+
+    def _max(k):
+        vals = [r[k] for r in day_rows if r[k] is not None]
+        return max(vals) if vals else None
+    e = {"n": sum(r["n"] for r in day_rows),
+         "max_days_late": _max("max_days_late"),
+         "max_legacy_months_late": _max("max_legacy_months_late"),
+         "views": sum(r["views"] or 0 for r in day_rows),
+         "priced": sum(r["priced"] or 0 for r in day_rows),
+         "price_ok": sum(r["price_ok"] or 0 for r in day_rows),
+         "days": [r["event_date"] for r in day_rows]}
     check("arrival_lateness_within_window", "error", e["max_days_late"],
           C.ARRIVAL_LATENESS_DAYS,
           (e["max_days_late"] or 0) <= C.ARRIVAL_LATENESS_DAYS
@@ -240,7 +280,7 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     # Quarantine rates, from the reconciliation.
     for source, st in ctx.facts["reconciliation_totals"].items():
         q = sum(v for k, v in st.items() if k.startswith("quarantined_"))
-        rate = _ratio(q, st.get("raw_rows", 0))
+        rate = _rate(q, st.get("raw_rows", 0))
         check(f"quarantine_rate_{source}", "error", rate, MAX_QUARANTINE_RATE,
               rate <= MAX_QUARANTINE_RATE,
               f"{q:,} rows quarantined")
@@ -259,7 +299,7 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
           share >= MIN_ORDER_PRICE_MATCH,
           "a unit or currency change in the export would break this")
     check("no_negative_net_revenue", "error", o["negative_net"], 0, o["negative_net"] == 0)
-    pending = _ratio(o["pending"], o["n"])
+    pending = _rate(o["pending"], o["n"])
     check("pending_status_share", "warn", pending, MAX_PENDING_SHARE,
           pending <= MAX_PENDING_SHARE, "pending lines are counted as booked revenue")
 
@@ -274,20 +314,29 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
         F.sum((~(F.unix_timestamp("order_ts") - F.unix_timestamp("last_buy"))
                .between(0, ORDER_EVENT_MAX_GAP_S)).cast("int")).alias("off_clock"),
     ).first()
-    unlinked = _ratio(lk["unlinked"], lk["orders"])
+    unlinked = _rate(lk["unlinked"], lk["orders"])
     check("orders_have_purchase_events", "error", unlinked, MAX_UNLINKED_ORDER_SHARE,
           unlinked <= MAX_UNLINKED_ORDER_SHARE)
-    off = _ratio(lk["off_clock"], lk["orders"])
+    off = _rate(lk["off_clock"], lk["orders"])
     check("order_ts_within_2_min_of_purchase_event", "error", off, MAX_OFF_CLOCK_SHARE,
           off <= MAX_OFF_CLOCK_SHARE,
           "catches a new clock fault or a wrong correction window")
 
     # Finance corrections.
+    # Checked against every month, not only the scope: the list is classified
+    # against all order lines, so a month run marks a new correction for another
+    # month "applied" without merging it. That must stop the publish.
     fc = spark.table(staging(s.table("finance_corrections")))
-    applied = fc.filter("outcome = 'applied'").join(
-        ol.select("order_id", "line_no", "discount_ghs"), ["order_id", "line_no"])
-    not_landed = applied.filter(F.col("discount_ghs") != F.col("correct_discount_ghs")).count()
-    check("applied_corrections_landed", "error", not_landed, 0, not_landed == 0)
+    all_lines = spark.table(staging(s.table("order_lines")))
+    applied = F.broadcast(fc.filter("outcome = 'applied'")).join(
+        all_lines.select("order_id", "line_no", "discount_ghs", "order_ts"),
+        ["order_id", "line_no"])
+    missed = (applied.filter(F.col("discount_ghs") != F.col("correct_discount_ghs"))
+              .groupBy(F.date_format("order_ts", "yyyy-MM").alias("m")).count().collect())
+    not_landed = sum(r["count"] for r in missed)
+    check("applied_corrections_landed", "error", not_landed, 0, not_landed == 0,
+          "" if not missed else "not merged in month(s) " + ", ".join(
+              sorted(r["m"] for r in missed)) + ": reprocess those months or rebuild")
     unresolved = fc.filter("outcome NOT IN ('applied', 'duplicate_in_file')").count()
     check("corrections_needing_finance_follow_up", "warn", unresolved, 0, unresolved == 0,
           "orphan or conflicting rows; listed in curated.finance_corrections")
@@ -344,7 +393,7 @@ def check_marts(spark: SparkSession, ctx: RunContext, scope: str | None) -> None
     Cheap: the marts are small, order lines are 5 M rows, and the event counts
     come from the reconciliation or from partition-pruned scans.
     """
-    from .marts import CATEGORIES_ALL, mart_window   # marts does not import quality
+    from .marts import CATEGORIES_ALL, mart_window  # marts does not import quality
 
     s = ctx.s
     start, end = mart_window(scope)
@@ -395,7 +444,7 @@ def check_marts(spark: SparkSession, ctx: RunContext, scope: str | None) -> None
         "curated_events": curated_events, "mart_events": mart_events,
         "events_outside_mart_hours": outside,
         "booked_net_ghs": str(curated_orders["net_ghs"]), "problems": problems}
-    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    now = dt.datetime.now(dt.UTC).replace(tzinfo=None)
     detail = (f"curated {curated_events:,} events = mart {mart_events:,} + {outside:,} outside "
               f"the mart's hours; booked net GHS {curated_orders['net_ghs']:,} in curated, "
               "hourly ALL row, categories and daily")

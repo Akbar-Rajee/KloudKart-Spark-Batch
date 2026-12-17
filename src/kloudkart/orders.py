@@ -15,7 +15,7 @@ from . import config as C
 from . import quality, sources
 from .events import file_attributes, read_raw
 from .runs import RunContext, staging
-from .scope import in_scope
+from .scope import in_scope, month_bounds
 from .sources import SourceFile
 
 ORDER_STATUSES = ("delivered", "cancelled", "returned", "pending")
@@ -55,6 +55,8 @@ def read_orders(spark: SparkSession, files: list[SourceFile]) -> DataFrame:
             F.lit(contract.version).alias("source_system"),
             "arrival_partition", "source_file",
         ))
+    if not parts:
+        raise quality.DataQualityFailure("no order exports for this scope: nothing to process")
     out = parts[0]
     for p in parts[1:]:
         out = out.unionByName(p)
@@ -177,15 +179,44 @@ def finalise(df: DataFrame, run_id: str) -> DataFrame:
     )
 
 
+def files_for_month(files: list[SourceFile], scope: str) -> list[SourceFile]:
+    """The order exports that can hold a line of the month `scope`.
+
+    A line belongs to the month of its corrected order time, which is its
+    recorded time or one hour earlier (F-03). So a line of the month has a
+    recorded time in [month start, month end + 1 hour], and a file whose
+    footer range lies wholly outside that window cannot hold one. Kept
+    whatever its range: a file without statistics, and a file with lines that
+    have no order time (those are filed under their arrival month).
+    The rows-read check then compares against exactly the files read, and the
+    month's reconciliation is unchanged, because it only counts the month.
+    """
+    start, end = month_bounds(scope)
+    window_end = end + dt.timedelta(seconds=C.GATEWAY_SKEW_SECONDS)
+
+    def can_hold(f: SourceFile) -> bool:
+        if f.ts_nulls is None or f.ts_nulls > 0:
+            return True
+        if f.ts_min is None:            # no timestamps at all: nothing to place
+            return False
+        return f.ts_min <= window_end and f.ts_max >= start
+
+    return [f for f in files if can_hold(f)]
+
+
 def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
           products: DataFrame, scope: str | None) -> None:
     """Raw order exports to curated order lines, for the scope, on staging.
 
-    The exports are small (one file a month), so every export is read. That way
-    a re-export of any month is always seen. Rows are then scoped by their
-    corrected order month.
+    A full rebuild reads every export. A month reads every export whose footer
+    says it can hold a line of that month (files_for_month), so a re-export of
+    the month is always seen, wherever it was filed. Rows are then scoped by
+    their corrected order month.
     """
     s = ctx.s
+    if scope is not None:
+        files = files_for_month(files, scope)
+        ctx.facts["order_files_read"] = len(files)
     raw = read_orders(spark, files)
     # Events are already on staging, so the boundary hour of the clock fix can
     # be settled from each order's own purchase events.
@@ -194,27 +225,30 @@ def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
     raw = resolve_skew_boundary(raw, purchases)
     checked = add_reject_reason(raw, products).withColumn("period_month", F.coalesce(
         F.date_format("order_ts", "yyyy-MM"), F.substring("arrival_partition", 1, 7))).cache()
-    rows_in_scope = checked.filter(F.lit(True) if scope is None else F.col("period_month") == scope)
-    valid = rows_in_scope.filter("reject_reason IS NULL")
+    # Released even when a check below stops the run.
+    try:
+        rows_in_scope = checked.filter(F.lit(True) if scope is None else F.col("period_month") == scope)
+        valid = rows_in_scope.filter("reject_reason IS NULL")
 
-    # Every row read is accounted for before anything is written (as for events).
-    # The counts also fill the cache, so the write below reads no file again.
-    counts = [r.asDict() for r in checked.groupBy("period_month", "reject_reason").count().collect()]
-    unmatched = sum(r["count"] for r in counts if r["reject_reason"] == "unknown_source_file")
-    if unmatched:
-        raise quality.DataQualityFailure(
-            f"orders: {unmatched:,} rows could not be matched to the checked file list "
-            "(did the file URI format change?). Nothing was written.")
-    ctx.facts["order_raw_rows_read"] = quality.check_rows_read("orders", counts, files)
+        # Every row read is accounted for before anything is written (as for events).
+        # The counts also fill the cache, so the write below reads no file again.
+        counts = [r.asDict() for r in checked.groupBy("period_month", "reject_reason").count().collect()]
+        unmatched = sum(r["count"] for r in counts if r["reject_reason"] == "unknown_source_file")
+        if unmatched:
+            raise quality.DataQualityFailure(
+                f"orders: {unmatched:,} rows could not be matched to the checked file list "
+                "(did the file URI format change?). Nothing was written.")
+        ctx.facts["order_raw_rows_read"] = quality.check_rows_read("orders", counts, files)
 
-    good = finalise(drop_duplicates(valid), ctx.run_id)
-    ctx.stage(good, s.table("order_lines")).overwrite(in_scope("order_ts", scope))
-    # Rejected rows and superseded copies: nothing leaves without a record.
-    to_quarantine = rows_in_scope.filter("reject_reason IS NOT NULL").unionByName(
-        superseded_copies(valid), allowMissingColumns=True)
-    quality.write_quarantine(ctx, "orders", to_quarantine, scope, has_rows=True)
-    quality.record_raw_counts(ctx, "orders", counts, scope)
-    checked.unpersist()
+        good = finalise(drop_duplicates(valid), ctx.run_id)
+        ctx.stage(good, s.table("order_lines")).overwrite(in_scope("order_ts", scope))
+        # Rejected rows and superseded copies: nothing leaves without a record.
+        to_quarantine = rows_in_scope.filter("reject_reason IS NOT NULL").unionByName(
+            superseded_copies(valid), allowMissingColumns=True)
+        quality.write_quarantine(ctx, "orders", to_quarantine, scope, has_rows=True)
+        quality.record_raw_counts(ctx, "orders", counts, scope)
+    finally:
+        checked.unpersist()
 
 
 # ======================================================== Finance corrections
@@ -275,41 +309,47 @@ def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -
         "order_id", "line_no", "order_ts", "gross_ghs",
         F.col("discount_ghs_exported").alias("discount_before"))
     classified = classify_corrections(raw, lines).cache()
-    ctx.stage(classified.select(
-        "order_id", "line_no", "correct_discount_ghs", "reason", "raised_on", "file_row",
-        "outcome", "discount_before", F.lit(ctx.run_id).alias("ingest_run_id"),
-    ), s.table("finance_corrections")).overwrite(F.lit(True))
-    ctx.facts["correction_outcomes"] = {
-        r["outcome"]: r["count"] for r in classified.groupBy("outcome").count().collect()}
+    try:
+        ctx.stage(classified.select(
+            "order_id", "line_no", "correct_discount_ghs", "reason", "raised_on", "file_row",
+            "outcome", "discount_before", F.lit(ctx.run_id).alias("ingest_run_id"),
+        ), s.table("finance_corrections")).overwrite(F.lit(True))
+        ctx.facts["correction_outcomes"] = {
+            r["outcome"]: r["count"] for r in classified.groupBy("outcome").count().collect()}
 
-    to_apply = classified.filter("outcome = 'applied'").filter(in_scope("order_ts", scope))
-    n = to_apply.count()
-    ctx.facts["corrections_applied_in_scope"] = n
-    if n == 0:
+        to_apply = classified.filter("outcome = 'applied'").filter(in_scope("order_ts", scope))
+        n = to_apply.count()
+        ctx.facts["corrections_applied_in_scope"] = n
+        if n == 0:
+            return
+        before = ctx.staged_snapshot(s.table("order_lines"))
+        # MERGE needs a fixed source, and the classification read the very table we
+        # merge into, so the (small) list is collected first.
+        cols = ["order_id", "line_no", "correct_discount_ghs", "reason", "raised_on"]
+        small = to_apply.select(*cols)
+        spark.createDataFrame(small.collect(), small.schema).createOrReplaceTempView("kk_corrections")
+        spark.sql(f"""
+            MERGE INTO {lines_table} t
+            USING kk_corrections c
+            ON t.order_id = c.order_id AND t.line_no = c.line_no
+            WHEN MATCHED THEN UPDATE SET
+              t.discount_ghs = c.correct_discount_ghs,
+              t.net_ghs = CAST(t.gross_ghs - c.correct_discount_ghs AS DECIMAL(14,2)),
+              t.correction_reason = c.reason,
+              t.correction_raised_on = c.raised_on,
+              t.corrected_in_run = '{ctx.run_id}'
+        """)
+        after = ctx.staged_snapshot(s.table("order_lines"))
+        # The dated tags are audit evidence and must not move: a month run names
+        # its own with the month, so it never replaces a full rebuild's tag (or
+        # another month's) for the same raised-on day. corrections-before/after
+        # are the moving "latest run" tags (ADR-003).
+        suffix = "" if scope is None else f"-{scope}"
+        for day in sorted({str(r["raised_on"]) for r in small.select("raised_on").distinct().collect()}):
+            ctx.tag(s.table("order_lines"), f"finance-{day}{suffix}-before", before)
+            ctx.tag(s.table("order_lines"), f"finance-{day}{suffix}-after", after)
+        ctx.tag(s.table("order_lines"), "corrections-before", before)
+        ctx.tag(s.table("order_lines"), "corrections-after", after)
+        ctx.facts["corrections_snapshots"] = {"before": before, "after": after}
+    finally:
         classified.unpersist()
-        return
-    before = ctx.staged_snapshot(s.table("order_lines"))
-    # MERGE needs a fixed source, and the classification read the very table we
-    # merge into, so the (small) list is collected first.
-    cols = ["order_id", "line_no", "correct_discount_ghs", "reason", "raised_on"]
-    small = to_apply.select(*cols)
-    spark.createDataFrame(small.collect(), small.schema).createOrReplaceTempView("kk_corrections")
-    spark.sql(f"""
-        MERGE INTO {lines_table} t
-        USING kk_corrections c
-        ON t.order_id = c.order_id AND t.line_no = c.line_no
-        WHEN MATCHED THEN UPDATE SET
-          t.discount_ghs = c.correct_discount_ghs,
-          t.net_ghs = CAST(t.gross_ghs - c.correct_discount_ghs AS DECIMAL(14,2)),
-          t.correction_reason = c.reason,
-          t.correction_raised_on = c.raised_on,
-          t.corrected_in_run = '{ctx.run_id}'
-    """)
-    after = ctx.staged_snapshot(s.table("order_lines"))
-    for day in sorted({str(r["raised_on"]) for r in small.select("raised_on").distinct().collect()}):
-        ctx.tag(s.table("order_lines"), f"finance-{day}-before", before)
-        ctx.tag(s.table("order_lines"), f"finance-{day}-after", after)
-    ctx.tag(s.table("order_lines"), "corrections-before", before)
-    ctx.tag(s.table("order_lines"), "corrections-after", after)
-    ctx.facts["corrections_snapshots"] = {"before": before, "after": after}
-    classified.unpersist()

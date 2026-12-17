@@ -19,9 +19,9 @@ from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
 from .. import migrations, pipeline
-from ..runs import snapshot_of, start_run
+from ..files import write_json_atomic
+from ..runs import DataQualityFailure, snapshot_of, start_run
 from ..scope import in_scope, month_bounds
-from kloudkart.files import write_json_atomic
 
 
 def rebuild(args) -> int:
@@ -89,49 +89,72 @@ def verify_month(args) -> int:
     """Reprocess one month and prove it equals the full rebuild and touches nothing else.
 
     1. Note the published snapshot of each table (normally a full rebuild's output).
-    2. Run the normal one-month reprocess.
-    3. Compare the month's rows before and after on every column except the
-       run lineage columns, and the whole promotion tables.
+    2. Run the normal one-month reprocess, up to but not including publish.
+    3. Compare the month's staged rows with the published ones on every column
+       except the run lineage columns, and the whole promotion tables.
     4. Check that every data file of every other month is the very same file
        as before: the other months were not rewritten, not just equal.
+    5. Publish only if all of that holds. A difference publishes nothing.
 
     Writes evidence/verify/<env>/<month>.json. Exits 1 on any difference.
     """
     spark, s, ctx = start_run("reprocess_month", args)
     tables = {k: s.table(k) for k in VERIFY_TABLES}
     ref = {k: snapshot_of(spark, t) for k, t in tables.items()}
-
-    with ctx:
-        pipeline.run(spark, ctx, scope=args.month)
-    seconds = round(sum(p["seconds"] for p in ctx.phases), 1)
-
-    new = {k: snapshot_of(spark, t) for k, t in tables.items()}
-    report = {"month": args.month, "run_id": ctx.run_id, "reprocess_seconds": seconds,
-              "reference_snapshots": ref, "new_snapshots": new, "tables": {}}
+    report = {"month": args.month, "run_id": ctx.run_id, "reference_snapshots": ref,
+              "tables": {}}
     ok = True
-    for k, col in VERIFY_TABLES.items():
-        a = _rows(spark, tables[k], ref[k], col, args.month)
-        b = _rows(spark, tables[k], new[k], col, args.month)
-        only_ref, only_new = a.exceptAll(b).count(), b.exceptAll(a).count()
-        entry = {"rows_reference": a.count(), "rows_reprocessed": b.count(),
-                 "rows_only_in_reference": only_ref, "rows_only_in_reprocessed": only_new}
-        if k in ("events", "order_lines"):
-            before = _other_month_files(spark, tables[k], ref[k], col, args.month)
-            after = _other_month_files(spark, tables[k], new[k], col, args.month)
-            entry["other_month_files_reference"] = len(before)
-            entry["other_month_files_identical"] = before == after
-            ok &= before == after
-        ok &= only_ref == 0 and only_new == 0
-        report["tables"][k] = entry
-        print(f"  {k:24s} {entry}")
-    report["identical_to_full_rebuild"] = ok
+    try:
+        with ctx:
+            published = pipeline.run(spark, ctx, scope=args.month, publish=False)
+            new = {k: ctx.staged_snapshot(t) for k, t in tables.items()}
+            report["new_snapshots"] = new
+            report["reprocess_seconds"] = round(sum(p["seconds"] for p in ctx.phases), 1)
+            with ctx.phase("compare_with_published"):
+                for k, col in VERIFY_TABLES.items():
+                    entry = _compare(spark, tables[k], ref[k], new[k], col, args.month)
+                    ok &= entry.pop("ok")
+                    report["tables"][k] = entry
+                    print(f"  {k:24s} {entry}")
+            if not ok:
+                raise DataQualityFailure(
+                    f"month {args.month} differs from the published tables; nothing was "
+                    "published (see the comparison above)")
+            with ctx.phase("publish"):
+                ctx.publish(published)
+    finally:
+        _write_verify_report(s, args.month, report, ok)
+    return 0
+
+
+def _compare(spark, table: str, ref: int, new: int, col: str | None, scope: str) -> dict:
+    """Rows of the month in two snapshots, and (time tables) the other months' files."""
+    a = _rows(spark, table, ref, col, scope)
+    b = _rows(spark, table, new, col, scope)
+    only_ref, only_new = a.exceptAll(b).count(), b.exceptAll(a).count()
+    entry = {"rows_reference": a.count(), "rows_reprocessed": b.count(),
+             "rows_only_in_reference": only_ref, "rows_only_in_reprocessed": only_new}
+    ok = only_ref == 0 and only_new == 0
+    if col and table.endswith(("events", "order_lines")):
+        before = _other_month_files(spark, table, ref, col, scope)
+        after = _other_month_files(spark, table, new, col, scope)
+        entry["other_month_files_reference"] = len(before)
+        entry["other_month_files_identical"] = before == after
+        ok &= before == after
+    entry["ok"] = ok
+    return entry
+
+
+def _write_verify_report(s, month: str, report: dict, ok: bool) -> None:
+    complete = len(report["tables"]) == len(VERIFY_TABLES)
+    report["identical_to_full_rebuild"] = ok if complete else None
     out = s.evidence_dir / "verify" / s.env
-    out.mkdir(parents=True, exist_ok=True)
-    write_json_atomic(out / f"{args.month}.json", report)
-    verdict = "IDENTICAL to the full rebuild" if ok else "DIFFERENT"
-    print(f"\nmonth {args.month}: {verdict} (reprocess took {seconds}s) "
-          f"-> {out / (args.month + '.json')}")
-    return 0 if ok else 1
+    write_json_atomic(out / f"{month}.json", report)
+    verdict = ("IDENTICAL to the full rebuild, published" if ok and complete
+               else "DIFFERENT, nothing published" if complete
+               else "not compared (the reprocess failed), nothing published")
+    print(f"\nmonth {month}: {verdict} (reprocess took "
+          f"{report.get('reprocess_seconds', '-')}s) -> {out / (month + '.json')}")
 
 
 def register(sub, common, month_arg) -> None:

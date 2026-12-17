@@ -23,14 +23,22 @@ def status(args) -> int:
         return 0
 
     runs = spark.table(s.table("runs"))
-    ends = runs.filter("status != 'running'").select(
+    ends = runs.filter("status NOT IN ('running', 'publishing')").select(
         "ingest_run_id", F.col("status").alias("end_status"), "finished_at", "seconds",
         F.col("message").alias("end_message"))
+    # A run that wrote "publishing" and then nothing was stopped part way through
+    # publishing: some tables may be on it and others not (runbook section 2).
+    publishing = runs.filter("status = 'publishing'").select(
+        "ingest_run_id", F.lit(True).alias("publish_started"))
     summary = (runs.filter("status = 'running'")
                .select("ingest_run_id", "job", "started_at", "args")
                .join(ends, "ingest_run_id", "left")
+               .join(publishing, "ingest_run_id", "left")
                .withColumn("outcome", F.coalesce(
-                   "end_status", F.lit("NO END RECORD: killed or still running")))
+                   "end_status",
+                   F.when(F.col("publish_started"),
+                          F.lit("NO END RECORD, STOPPED WHILE PUBLISHING: re-run or roll back")),
+                   F.lit("NO END RECORD: killed or still running")))
                .orderBy(F.desc("started_at")))
     print("\n== Last runs (a run with no end record was killed, or is running now)")
     summary.select("started_at", "job", "ingest_run_id", "outcome", "seconds",

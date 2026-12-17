@@ -17,6 +17,7 @@ reconciliation.
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -184,6 +185,12 @@ class SourceFile:
     size_bytes: int
     mtime: float
     partition: str         # arrival folder: "2025-11-03" (a day) or "2025-03" (a month)
+    # Order exports only, from the footer statistics: the range of order_ts in
+    # the file and how many rows have none. None when a row group has no
+    # statistics, so the file is never skipped on their account.
+    ts_min: dt.datetime | None = None
+    ts_max: dt.datetime | None = None
+    ts_nulls: int | None = None
 
 
 def schema_diff(found: pa.Schema, want: pa.Schema) -> list[str]:
@@ -227,6 +234,25 @@ def _arrival_partition(source: str, path: str) -> str:
     return m.group("day") or f"{m.group('y')}-{m.group('m')}"
 
 
+def _column_range(meta: pq.FileMetaData, column: str):
+    """(min, max, nulls) of a column over all row groups, or None if any lacks statistics."""
+    idx = meta.schema.to_arrow_schema().get_field_index(column)
+    if idx < 0:
+        return None
+    lo = hi = None
+    nulls = 0
+    for g in range(meta.num_row_groups):
+        st = meta.row_group(g).column(idx).statistics
+        if st is None or st.null_count is None:
+            return None
+        nulls += st.null_count
+        if not st.has_min_max:          # a row group of NULLs only
+            continue
+        lo = st.min if lo is None else min(lo, st.min)
+        hi = st.max if hi is None else max(hi, st.max)
+    return lo, hi, nulls
+
+
 def _inspect(source: str, path: Path) -> tuple[SourceFile | None, str | None]:
     try:
         meta = pq.read_metadata(path)
@@ -237,10 +263,13 @@ def _inspect(source: str, path: Path) -> tuple[SourceFile | None, str | None]:
     if contract is None:
         return None, f"{path}:\n      " + "\n      ".join(diff)
     st = path.stat()
+    ts = _column_range(meta, "order_ts") if source == "orders" else None
     return SourceFile(
         path=str(path), source=source, contract=contract.key,
         num_rows=meta.num_rows, size_bytes=st.st_size, mtime=st.st_mtime,
         partition=_arrival_partition(source, str(path)),
+        ts_min=ts[0] if ts else None, ts_max=ts[1] if ts else None,
+        ts_nulls=ts[2] if ts else None,
     ), None
 
 

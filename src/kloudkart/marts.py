@@ -247,7 +247,9 @@ def promo_performance(spark: SparkSession, promos: DataFrame, hourly: DataFrame,
         return j.groupBy(*key).agg(*[F.sum(m).alias(m + suffix) for m in metrics])
 
     pp = p.withColumn("scope_category", F.col("category"))
-    shift = lambda c, days: c + F.make_dt_interval(days=days)  # noqa: E731
+
+    def shift(c, days):
+        return c + F.make_dt_interval(days=days)
 
     # Inside the promotion window, and the 24 h after it (pull-forward check).
     inside = window_sum(pp, pp.starts_at, pp.ends_at, ["promo_code"])

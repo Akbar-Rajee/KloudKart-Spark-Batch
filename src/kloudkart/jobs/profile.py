@@ -16,13 +16,14 @@ import time
 from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
+from kloudkart.files import write_json_atomic
+
 from .. import config as C
 from .. import sources
 from ..events import EVENT_PAYLOAD, arrival_upper_bound, read_events
 from ..orders import CHANNELS, read_orders
 from ..pipeline import parse_promotions
 from ..session import build_session
-from kloudkart.files import write_json_atomic
 
 RESULTS: dict[str, object] = {}
 

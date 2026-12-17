@@ -43,6 +43,11 @@ EARLIEST_PLAUSIBLE = HISTORY_START - dt.timedelta(days=1)
 # lateness and fails if it is ever larger (check arrival_lateness_within_window).
 ARRIVAL_LATENESS_DAYS = 10
 
+# Arrival folders are named by date: one per day on the platform (yyyy-MM-dd)
+# and one per month on the legacy system (yyyy-MM). Their length tells them apart.
+DAILY_FOLDER_LEN = len("2026-01-31")
+MONTHLY_FOLDER_LEN = len("2026-01")
+
 # The storefront moved platforms on this date (F-01).
 PLATFORM_LIVE = dt.date(2025, 7, 14)
 

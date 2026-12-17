@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import re
 
+from pyspark import StorageLevel
 from pyspark.sql import Column, DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
 from . import config as C
 from . import quality
-from .runs import RunContext
+from .memory_guards import size_to_bytes
+from .runs import DataQualityFailure, RunContext
 from .scope import files_in_arrival_window, in_scope
 from .sources import CONTRACT_BY_KEY, SourceFile
 
@@ -87,7 +89,7 @@ def read_raw(spark: SparkSession, files: list[SourceFile], attrs: DataFrame) -> 
 
 def arrival_upper_bound(partition: Column) -> Column:
     """The latest moment a row in this arrival folder can have happened (not included)."""
-    is_day = F.length(partition) == 10
+    is_day = F.length(partition) == C.DAILY_FOLDER_LEN
     day_end = F.date_add(F.to_date(partition), 1)
     month_end = F.add_months(F.to_date(F.concat(partition, F.lit("-01"))), 1)
     return F.when(is_day, day_end).otherwise(month_end).cast("timestamp")
@@ -132,6 +134,8 @@ def read_events(spark: SparkSession, files: list[SourceFile],
             F.col("source_file"),
             F.col("file_seq"),
         ))
+    if not parts:
+        raise DataQualityFailure("no clickstream files for this scope: nothing to process")
     out = parts[0]
     for p in parts[1:]:
         out = out.unionByName(p)
@@ -178,7 +182,18 @@ def _stop_on_conflict(conflict: Column, event_id: Column) -> Column:
         F.lit(" arrived more than once with different content")))).otherwise(F.lit(True))
 
 
-def scan_event_keys(checked: DataFrame, scope_cond: Column) -> DataFrame:
+def dedupe_key(mode: str) -> Column:
+    """The key duplicates are found by: the event id, or its 64-bit hash.
+
+    "hash" shuffles 8 bytes a row instead of the id string. Two different ids
+    with the same hash (odds about 1 in 3,000 per full history) would look like
+    copies with different content, and the conflict check stops the run: a
+    false alarm, never a wrong result.
+    """
+    return F.xxhash64("event_id") if mode == "hash" else F.col("event_id")
+
+
+def scan_event_keys(checked: DataFrame, scope_cond: Column, key_mode: str = "id") -> DataFrame:
     """One pass over the raw events that does two jobs.
 
     It returns one row per accounting group (_acct = 1) and one per duplicated
@@ -191,37 +206,44 @@ def scan_event_keys(checked: DataFrame, scope_cond: Column) -> DataFrame:
 
     Both come out of one aggregate with two grouping sets, so the raw files are
     decoded once instead of twice. Only narrow columns cross the shuffle
-    (event id, a hash of the content, file number), about 30 bytes a row.
-    The result is small, so callers should checkpoint it once and split it.
+    (event id, file number, month, reason).
+
+    No content hash here: hashing every row's content forced Spark to decode
+    all the wide text columns (session, city, device, referrer) of every row,
+    only to compare the few that are duplicated. check_copies_agree does that
+    comparison on the files that hold a copy of a duplicated id. The result is
+    small, so callers should checkpoint it once and split it.
     """
-    content_hash = F.xxhash64(*EVENT_PAYLOAD)
-    key = F.when(F.col("reject_reason").isNull() & scope_cond, F.col("event_id"))
-    narrow = checked.select(key.alias("k_id"), content_hash.alias("_h"), "file_seq",
-                            "period_month", "reject_reason")
-    agg = (narrow.groupingSets([["k_id"], ["period_month", "reject_reason"]],
-                               "k_id", "period_month", "reject_reason")
-           .agg(F.grouping("k_id").alias("_acct"),
-                F.count(F.lit(1)).alias("n"),
-                F.min("_h").alias("_h1"), F.max("_h").alias("_h2"),
-                F.min("file_seq").alias("keep_seq"),
-                F.max("file_seq").alias("last_seq"))
-           .filter((F.col("_acct") == 1) | (F.col("k_id").isNotNull() & (F.col("n") > 1))))
-    return agg.filter(_stop_on_conflict((F.col("_acct") == 0) & (F.col("_h1") != F.col("_h2")),
-                                        F.col("k_id")))
+    key = F.when(F.col("reject_reason").isNull() & scope_cond, dedupe_key(key_mode))
+    # Days between a valid row's event and its daily arrival folder, over every
+    # row read (all months, not only the scope): a month run can then see a
+    # late arrival that belongs to a month it does not rebuild.
+    late = F.when(F.col("reject_reason").isNull() & (F.length("arrival_partition") == C.DAILY_FOLDER_LEN),
+                  F.datediff(F.to_date("arrival_partition"), F.to_date("event_ts")))
+    narrow = checked.select(key.alias("k_id"), "file_seq", "period_month", "reject_reason",
+                            late.alias("_late"))
+    return (narrow.groupingSets([["k_id"], ["period_month", "reject_reason"]],
+                                "k_id", "period_month", "reject_reason")
+            .agg(F.grouping("k_id").alias("_acct"),
+                 F.count(F.lit(1)).alias("n"),
+                 F.min("file_seq").alias("keep_seq"),
+                 F.max("file_seq").alias("last_seq"),
+                 F.max("_late").alias("max_days_late"))
+            .filter((F.col("_acct") == 1) | (F.col("k_id").isNotNull() & (F.col("n") > 1))))
 
 
 def split_event_keys(scanned: DataFrame) -> tuple[list[dict], DataFrame]:
     """(row counts as dicts, duplicates DataFrame) from scan_event_keys' output."""
     counts = [{"period_month": r["period_month"], "reject_reason": r["reject_reason"],
-               "count": r["n"]}
+               "count": r["n"], "max_days_late": r["max_days_late"]}
               for r in scanned.filter("_acct = 1").collect()]
     dups = scanned.filter("_acct = 0").select(
-        F.col("k_id").alias("event_id"), "keep_seq",
+        F.col("k_id").alias("dedupe_key"), "keep_seq",
         F.col("n").cast("int").alias("copies_received"), "last_seq")
     return counts, dups
 
 
-def drop_duplicates(valid: DataFrame, dups: DataFrame) -> DataFrame:
+def drop_duplicates(valid: DataFrame, dups: DataFrame, key_mode: str = "id") -> DataFrame:
     """Keep every event that arrived once, and the first-arriving copy of the rest (F-04).
 
     "First" means earliest arrival folder, then file name. That choice is
@@ -229,34 +251,54 @@ def drop_duplicates(valid: DataFrame, dups: DataFrame) -> DataFrame:
     copies_received records how many copies came; the reconciliation counts
     removed duplicates from it.
     """
-    j = valid.join(F.broadcast(dups.select("event_id", "keep_seq", "copies_received")),
-                   "event_id", "left")
+    j = valid.withColumn("dedupe_key", dedupe_key(key_mode)).join(
+        F.broadcast(dups.select("dedupe_key", "keep_seq", "copies_received")),
+        "dedupe_key", "left")
     return (j.filter(F.col("keep_seq").isNull() | (F.col("file_seq") == F.col("keep_seq")))
              .withColumn("copies_received", F.coalesce("copies_received", F.lit(1)))
-             .drop("keep_seq"))
+             .drop("keep_seq", "dedupe_key"))
 
 
 DUPLICATE_REASON = "duplicate_event_copy"
 
 
-def files_with_dropped_copies(files: list[SourceFile], dups: DataFrame) -> list[SourceFile]:
-    """The raw files that hold a copy drop_duplicates leaves out.
+def files_holding_copies(files: list[SourceFile], dups: DataFrame) -> list[SourceFile]:
+    """The raw files that hold any copy of a duplicated event id.
 
-    With two copies of an id, the dropped one is in file last_seq, so only
-    those files are read again (for the history, a handful of files out of
-    ~9,000). If any id arrived three or more times, a middle copy can sit in
-    any file, so every file is read: slower, never incomplete.
+    With two copies of an id, the kept one is in file keep_seq and the dropped
+    one in file last_seq, so only those files are read again (for the history,
+    a few dozen files out of ~9,000). If any id arrived three or more times, a
+    middle copy can sit in any file, so every file is read: slower, never
+    incomplete.
     """
-    most, last = dups.agg(F.max("copies_received"), F.collect_set("last_seq")).first()
+    most, keep, last = dups.agg(F.max("copies_received"), F.collect_set("keep_seq"),
+                                F.collect_set("last_seq")).first()
     ordered = files_in_arrival_order(files)
     if not most:
         return []
     if most > 2:
         return ordered
-    return [ordered[i] for i in sorted(last)]
+    return [ordered[i] for i in sorted(set(keep) | set(last))]
 
 
-def duplicate_copies(rows: DataFrame, dups: DataFrame) -> DataFrame:
+def check_copies_agree(rows: DataFrame, dups: DataFrame, key_mode: str = "id") -> DataFrame:
+    """Stops the job if two copies of a duplicated event id differ in content.
+
+    `rows` are the valid, in-scope rows of the files that hold the copies
+    (files_holding_copies). Only rows whose id is duplicated are hashed, so
+    this costs a few files' worth of work instead of a hash of every row.
+    Returns one row per duplicated id; call count() to run the check.
+    """
+    d = F.broadcast(dups.select("dedupe_key"))
+    return (rows.withColumn("dedupe_key", dedupe_key(key_mode)).join(d, "dedupe_key")
+                .groupBy("dedupe_key")
+                .agg(F.min(F.xxhash64(*EVENT_PAYLOAD)).alias("_h1"),
+                     F.max(F.xxhash64(*EVENT_PAYLOAD)).alias("_h2"),
+                     F.first("event_id").alias("_id"))
+                .filter(_stop_on_conflict(F.col("_h1") != F.col("_h2"), F.col("_id"))))
+
+
+def duplicate_copies(rows: DataFrame, dups: DataFrame, key_mode: str = "id") -> DataFrame:
     """The copies drop_duplicates leaves out (F-04), for the quarantine.
 
     Nothing is thrown away: every dropped copy is kept as evidence with the
@@ -265,11 +307,11 @@ def duplicate_copies(rows: DataFrame, dups: DataFrame) -> DataFrame:
     that their number equals the duplicates removed.
     """
     extra = ["kept_source_file"] if "kept_source_file" in dups.columns else []
-    d = F.broadcast(dups.select("event_id", "keep_seq", "copies_received", *extra))
-    return (rows.join(d, "event_id")
+    d = F.broadcast(dups.select("dedupe_key", "keep_seq", "copies_received", *extra))
+    return (rows.withColumn("dedupe_key", dedupe_key(key_mode)).join(d, "dedupe_key")
                 .filter(F.col("file_seq") != F.col("keep_seq"))
                 .withColumn("reject_reason", F.lit(DUPLICATE_REASON))
-                .drop("keep_seq"))
+                .drop("keep_seq", "dedupe_key"))
 
 
 def drop_duplicates_window(df: DataFrame) -> DataFrame:
@@ -306,6 +348,31 @@ def with_period_month(df: DataFrame) -> DataFrame:
         F.date_format("event_ts", "yyyy-MM"), F.substring("arrival_partition", 1, 7)))
 
 
+ADVISORY_SIZE = "spark.sql.adaptive.advisoryPartitionSizeInBytes"
+
+
+def _materialise(df: DataFrame) -> DataFrame:
+    """Compute a persisted DataFrame now, so later actions read the stored copy."""
+    df.count()
+    return df
+
+
+def _with_partition_size(spark: SparkSession, size: str, action):
+    """Runs `action` with a different post-shuffle partition size, then restores it.
+
+    The key scan shuffles only narrow columns (~0.55 GB for the history), but
+    aggregates ~108 M almost unique keys. Merged to the session's 32 MB, that
+    is a few tasks whose hash maps outgrow memory and spill; 8 MB keeps enough
+    tasks that none does.
+    """
+    before = spark.conf.get(ADVISORY_SIZE)
+    spark.conf.set(ADVISORY_SIZE, size)
+    try:
+        return action()
+    finally:
+        spark.conf.set(ADVISORY_SIZE, before)
+
+
 def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
           products: DataFrame, scope: str | None) -> None:
     """Raw clickstream to curated events, for the scope, on the staging branch.
@@ -315,13 +382,18 @@ def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
       2. the curated write, with one full-width shuffle so Iceberg can group
          rows by month. Hash distribution, not range: a range shuffle samples
          its input first, which means two more full scans.
-    Then only the few files that hold a dropped duplicate copy are read once
-    more, so those copies go to the quarantine as evidence instead of being lost.
+    Then only the few files that hold a copy of a duplicated id are read once
+    more: to check that the copies agree, and so the dropped copies go to the
+    quarantine as evidence instead of being lost.
     """
     s = ctx.s
     files = files_in_arrival_window(files, scope)
     ctx.facts["event_files_read"] = len(files)
     checked = with_period_month(add_reject_reason(read_events(spark, files), products))
+    # The checked rows are not kept between the key scan and the write:
+    # persisting them to disk made the events phase 39 % slower on the 25 %
+    # copy (296 s against 213 s), because reading the stored rows back costs
+    # more than decoding the raw Parquet again (runtime report section 3d).
     scope_cond = F.lit(True) if scope is None else F.col("period_month") == scope
     rows_in_scope = checked.filter(scope_cond)
     valid = rows_in_scope.filter("reject_reason IS NULL")
@@ -329,28 +401,50 @@ def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
     strategy = spark.conf.get("spark.kk.dedupe", "keyed")
     ctx.facts["dedupe_strategy"] = strategy
     dropped = None   # duplicate copies left out of the curated table, for the quarantine
+    scanned = None
     if strategy == "window":
         # Tuning measurement only (bench tables): dropped copies are not kept.
         counts = [r.asDict() for r in
                   checked.groupBy("period_month", "reject_reason").count().collect()]
         deduped = drop_duplicates_window(valid)
     else:
-        # localCheckpoint keeps the small result, so neither the collect below
-        # nor the broadcast join in the write reads the raw files again.
-        scanned = scan_event_keys(checked, scope_cond).localCheckpoint(eager=True)
+        # The small result is persisted, so neither the collect below nor the
+        # broadcast join in the write reads the raw files again. persist, not
+        # localCheckpoint: a lost piece is recomputed instead of failing the job.
+        key_mode = spark.conf.get("spark.kk.dedupe_key", "id")
+        ctx.facts["dedupe_key"] = key_mode
+        scanned = _with_partition_size(
+            spark, spark.conf.get("spark.kk.key_scan_partition_bytes", "8m"),
+            lambda: _materialise(scan_event_keys(checked, scope_cond, key_mode)
+                                 .persist(StorageLevel.MEMORY_AND_DISK)))
         counts, dups = split_event_keys(scanned)
         ctx.facts["duplicated_event_ids"] = dups.count()
-        deduped = drop_duplicates(valid, dups)
-        dup_files = files_with_dropped_copies(files, dups)
-        ctx.facts["files_holding_dropped_copies"] = [relative_path(f.path) for f in dup_files][:50]
+        deduped = drop_duplicates(valid, dups, key_mode)
+        dup_files = files_holding_copies(files, dups)
+        ctx.facts["files_holding_copies"] = len(dup_files)
+        ctx.facts["files_holding_copies_sample"] = [relative_path(f.path) for f in dup_files][:50]
         if dup_files:
             kept = file_attributes(spark, files).select(
                 F.col("file_seq").alias("keep_seq"), F.col("source_file").alias("kept_source_file"))
             copies = with_period_month(add_reject_reason(
-                read_events(spark, dup_files, all_files=files), products))
-            dropped = duplicate_copies(
-                copies.filter(scope_cond & F.col("reject_reason").isNull()),
-                dups.join(F.broadcast(kept), "keep_seq"))
+                read_events(spark, dup_files, all_files=files), products)).filter(
+                    scope_cond & F.col("reject_reason").isNull())
+            # Before anything is written: a duplicated id whose copies differ stops the run.
+            ctx.facts["duplicate_copies_compared"] = check_copies_agree(copies, dups, key_mode).count()
+            dropped = duplicate_copies(copies, dups.join(F.broadcast(kept), "keep_seq"), key_mode)
+
+    # A month run reads ARRIVAL_LATENESS_DAYS of later arrivals and no more.
+    # Rows that came later than that, for any month, would be missing from that
+    # month's own run: stop before anything is written. (The window strategy
+    # is a tuning benchmark and does not carry the figure.)
+    late = max((r.get("max_days_late") or 0 for r in counts), default=0)
+    ctx.facts["events_max_days_late_read"] = late
+    if late > C.ARRIVAL_LATENESS_DAYS:
+        raise quality.DataQualityFailure(
+            f"clickstream: events arrived up to {late} days after they happened, more than "
+            f"the {C.ARRIVAL_LATENESS_DAYS} days a one-month run reads. A month run would "
+            "miss them: run a full rebuild, and widen ARRIVAL_LATENESS_DAYS if this is the "
+            "new normal. Nothing was written.")
 
     # Every row read is accounted for before anything is written.
     unmatched = sum(r["count"] for r in counts if r["reject_reason"] == "unknown_source_file")
@@ -360,7 +454,17 @@ def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
             "(did the file URI format change?). Nothing was written.")
     ctx.facts["events_raw_rows_read"] = quality.check_rows_read("clickstream", counts, files)
 
-    ctx.stage(finalise(deduped, ctx.run_id), s.table("events")).overwrite(in_scope("event_ts", scope))
+    writer = ctx.stage(finalise(deduped, ctx.run_id), s.table("events"))
+    if scope is not None:
+        # One month is one partition, and Iceberg's hash distribution sends a
+        # partition to one task: the month's write ran on 1 of 4 cores (24 s).
+        # An advisory size lets Spark split it over several tasks, each
+        # writing a file of about that size.
+        size = spark.conf.get("spark.kk.month_write_partition_bytes", "64m")
+        ctx.facts["month_write_partition_bytes"] = size
+        if size != "off":
+            writer = writer.option("advisory-partition-size", str(size_to_bytes(size)))
+    writer.overwrite(in_scope("event_ts", scope))
 
     rejected = [r for r in counts
                 if r["reject_reason"] and (scope is None or r["period_month"] == scope)]
@@ -374,3 +478,5 @@ def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
     quality.write_quarantine(ctx, "clickstream", to_quarantine.drop("file_seq"),
                              scope, has_rows=bool(rejected) or dropped is not None)
     quality.record_raw_counts(ctx, "clickstream", counts, scope)
+    if scanned is not None:
+        scanned.unpersist()   # kept only for this phase; the later phases need the memory

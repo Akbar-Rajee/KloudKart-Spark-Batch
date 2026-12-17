@@ -26,10 +26,11 @@ import datetime as dt
 
 from pyspark.sql import functions as F
 
+from kloudkart.files import write_json_atomic
+
 from ..config import STAGING_BRANCH
 from ..runs import start_run
 from ..tables import PUBLISHED_TABLES
-from kloudkart.files import write_json_atomic
 
 TARGET_FILE_BYTES = 128 * 1024 * 1024
 
@@ -92,14 +93,14 @@ def remove_orphans(spark, table: str, older_than: dt.datetime) -> int:
     shorter age, and then the Action API is called directly. It does the same
     listing and checks, without that floor.
     """
-    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    now = dt.datetime.now(dt.UTC).replace(tzinfo=None)
     if older_than <= now - dt.timedelta(hours=24):
         return spark.sql(f"""CALL lake.system.remove_orphan_files(
                 table => '{table}',
                 older_than => TIMESTAMP '{older_than:%Y-%m-%d %H:%M:%S}')""").count()
     jvm = spark._jvm
     jtable = jvm.org.apache.iceberg.spark.Spark3Util.loadIcebergTable(spark._jsparkSession, table)
-    millis = int(older_than.replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
+    millis = int(older_than.replace(tzinfo=dt.UTC).timestamp() * 1000)
     result = (jvm.org.apache.iceberg.spark.actions.SparkActions.get(spark._jsparkSession)
               .deleteOrphanFiles(jtable).olderThan(millis).execute())
     it, removed = result.orphanFileLocations().iterator(), 0
@@ -143,7 +144,7 @@ def maintain_table(spark, s, ctx, name: str, args, now: dt.datetime) -> dict:
 def maintain(args) -> int:
     # Maintenance frees space, so it may start with little of it.
     spark, s, ctx = start_run("maintenance", args, min_free_to_start_gb=2)
-    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    now = dt.datetime.now(dt.UTC).replace(tzinfo=None)
     report = {}
     with ctx:
         for name in args.tables:

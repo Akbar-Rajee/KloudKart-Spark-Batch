@@ -12,7 +12,7 @@ from kloudkart import events, sources
 from kloudkart.scope import arrival_window
 
 PRODUCTS = [(10001, "Phones and Accessories")]
-UTC = dt.timezone.utc
+UTC = dt.UTC
 
 
 def write(tmp_path, folder, contract, rows, name="part-00000.parquet"):
@@ -123,6 +123,22 @@ def test_scan_counts_every_row_and_finds_in_scope_duplicates(spark):
     assert [tuple(r) for r in dups.collect()] == [("ev1", 0, 2, 1)]
 
 
+def test_scan_measures_lateness_of_every_row_read(spark):
+    """A month run must see a late arrival of another month, not only its own rows."""
+    rows = [
+        row("ev1", "2026-02-12", "f1", 0),                      # 2 days late, in scope
+        row("ev2", "2026-02-23", "f2", 1, month="2026-01"),     # 13 days late, other month
+        row("ev3", "2026-04-01", "f3", 2, reason="missing_product"),  # rejected: not measured
+        row("ev4", "2026-02", "f4", 3),                         # legacy monthly folder: not measured
+    ]
+    df = spark.createDataFrame(rows, COLS)
+    counts, _ = events.split_event_keys(
+        events.scan_event_keys(df, F.col("period_month") == "2026-02").localCheckpoint())
+    late = {(r["period_month"], r["reject_reason"]): r["max_days_late"] for r in counts}
+    assert late == {("2026-02", None): 2, ("2026-01", None): 13,
+                    ("2026-02", "missing_product"): None}
+
+
 def test_keyed_and_window_dedupe_keep_the_same_rows(spark):
     df = spark.createDataFrame([
         row("ev1", "2026-02-16", "clickstream/ingest_date=2026-02-16/part-00001-resend.parquet", 1),
@@ -140,13 +156,33 @@ def test_keyed_and_window_dedupe_keep_the_same_rows(spark):
     assert kept["ev2"].copies_received == 1
 
 
+def test_hashed_key_keeps_and_quarantines_the_same_rows_as_the_id(spark):
+    first = "clickstream/ingest_date=2026-02-10/part-00000.parquet"
+    resend = "clickstream/ingest_date=2026-02-16/part-00001-resend.parquet"
+    df = spark.createDataFrame([row("ev1", "2026-02-10", first, 0),
+                                row("ev1", "2026-02-16", resend, 1),
+                                row("ev2", "2026-02-10", first, 0),
+                                row("ev3", "2026-02-11", first, 0)], COLS)
+    out = {}
+    for mode in ("id", "hash"):
+        _, dups = events.split_event_keys(
+            events.scan_event_keys(df, F.lit(True), mode).localCheckpoint())
+        kept = events.drop_duplicates(df, dups, mode)
+        copies = events.duplicate_copies(df, dups, mode)
+        out[mode] = (sorted(map(tuple, kept.collect())), sorted(map(tuple, copies.collect())))
+    assert out["hash"] == out["id"]
+    assert len(out["id"][0]) == 3 and len(out["id"][1]) == 1
+
+
 @pytest.mark.parametrize("dedupe", ["keyed", "window"])
 def test_conflicting_copies_stop_the_job(spark, dedupe):
     df = spark.createDataFrame([row("ev1", "2026-02-10", "f1", 0),
                                 row("ev1", "2026-02-16", "f2", 1, price=Decimal("9.99"))], COLS)
     with pytest.raises(Exception, match="conflicting duplicate"):
         if dedupe == "keyed":
-            events.scan_event_keys(df, F.lit(True)).collect()
+            _, dups = events.split_event_keys(
+                events.scan_event_keys(df, F.lit(True)).localCheckpoint())
+            events.check_copies_agree(df, dups).collect()
         else:
             events.drop_duplicates_window(df).collect()
 
@@ -190,17 +226,27 @@ def _file(part, name):
                               num_rows=1, size_bytes=1, mtime=0.0, partition=part)
 
 
-def test_only_files_holding_dropped_copies_are_read_again(spark):
+def test_only_files_holding_copies_are_read_again(spark):
     files = [_file("2026-02-16", "part-00001-resend.parquet"),
              _file("2026-02-10", "part-00000.parquet"),
              _file("2026-02-11", "part-00000.parquet")]
     # file_seq: 0 = 02-10, 1 = 02-11, 2 = 02-16 (arrival order)
     two = spark.createDataFrame([("ev1", 0, 2, 2)],
                                 "event_id string, keep_seq int, copies_received int, last_seq int")
-    assert [f.partition for f in events.files_with_dropped_copies(files, two)] == ["2026-02-16"]
+    # the kept copy's file (02-10) and the dropped copy's file (02-16), nothing else
+    assert [f.partition for f in events.files_holding_copies(files, two)] == \
+        ["2026-02-10", "2026-02-16"]
     # a third copy could be in any file between the first and the last: read them all
     three = spark.createDataFrame([("ev1", 0, 3, 2)],
                                   "event_id string, keep_seq int, copies_received int, last_seq int")
-    assert len(events.files_with_dropped_copies(files, three)) == 3
+    assert len(events.files_holding_copies(files, three)) == 3
     none = two.limit(0)
-    assert events.files_with_dropped_copies(files, none) == []
+    assert events.files_holding_copies(files, none) == []
+
+
+def test_identical_copies_pass_the_content_check(spark):
+    df = spark.createDataFrame([row("ev1", "2026-02-10", "f1", 0),
+                                row("ev1", "2026-02-16", "f2", 1),
+                                row("ev2", "2026-02-10", "f1", 0)], COLS)
+    _, dups = events.split_event_keys(events.scan_event_keys(df, F.lit(True)).localCheckpoint())
+    assert events.check_copies_agree(df, dups).count() == 1

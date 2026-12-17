@@ -55,7 +55,7 @@ def files_in_arrival_window(files: list, scope: str | None) -> list:
     first, last, legacy_months = arrival_window(scope)
     keep = []
     for f in files:
-        if len(f.partition) == 10:          # platform: one folder per day
+        if len(f.partition) == C.DAILY_FOLDER_LEN:   # platform: one folder per day
             if first <= f.partition <= last:
                 keep.append(f)
         elif f.partition in legacy_months:  # legacy: one folder per month
