@@ -51,7 +51,10 @@ corrections, and Finance later asked that every corrected line say why.
 4. Before and after are kept by Iceberg tags, not by copies of data.
    `finance-<raised_on>-before` / `-after` (and the moving `corrections-before`
    / `-after`) point at the snapshots on either side of the merge. They are
-   retained for 10 years, so snapshot expiry never removes them. The original
+   created only after the run has published (16 December 2026: before that,
+   they were set during the run, so a run that then failed its checks would
+   have left them on unpublished data). They are retained for 10 years, so
+   snapshot expiry never removes them. The original
    value also stays on every line (`discount_ghs_exported`), and since M002 so
    do the reason, list date and run (`correction_reason`,
    `correction_raised_on`, `corrected_in_run`).

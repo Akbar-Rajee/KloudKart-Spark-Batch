@@ -51,6 +51,22 @@ facts, Spark settings, what was published) and, in the lake, in `audit.runs`,
 
 ## 2. Recover from a failed run
 
+**Choose the smallest recovery first.** Times measured on the lab laptop
+(4 CPU / 6 GB container), quiet host:
+
+| What was killed | What readers see | Smallest correct recovery | Time |
+|---|---|---|---|
+| any run, before `publish` | the previous good run, unchanged (prove it with step 1) | nothing has to be re-run for readers; re-run only to get the new data in | 0 min |
+| a one-month run (`kk.py month`) | unchanged | `python kk.py month YYYY-MM` | ~3 min (median 164 s) |
+| a full rebuild (`kk.py rebuild`) | unchanged | `python kk.py rebuild` | ~18.5 min (1,109 s) |
+| any run, during `publish` | some tables new, some old (step 2) | re-run the same command, or roll back ([section 4](#4-roll-a-table-back-to-a-known-good-version)) | as above |
+
+The full rebuild meets its 20-minute target only when the laptop is otherwise
+idle: with a video call or a virus scan running, the same rebuild took 23 to
+27 minutes (runtime report §5). Before a timed re-run, close calls and heavy
+apps and keep the laptop awake; `python kk.py status` shows the phase times
+afterwards.
+
 1. Find out what readers can see. In the normal case the second table of
    `python kk.py status` shows every table's `main` still on the previous good
    run's snapshot. The drill asks you to prove it from the table's own history:
@@ -75,10 +91,12 @@ facts, Spark settings, what was published) and, in the lake, in `audit.runs`,
    are invisible orphans.
 
 2. The exception is a run killed during `publish`. Publishing fast-forwards the
-   tables one after another (curated first, marts last). If the run's evidence
-   file (`evidence/runs/.../<run_id>.json`, `phases`) shows the `publish` phase
-   started but there is no end record, some tables may be on the new run and
-   others on the old. Either re-run (step 3, which republishes everything) or roll
+   tables one after another (curated first, marts last). Just before the first
+   one, the run writes a `publishing` row to `audit.runs` with the snapshot it
+   is about to publish for every table. If `python kk.py status` shows
+   "NO END RECORD, STOPPED WHILE PUBLISHING", some tables may be on the new
+   run and others on the old (the per-table list shows which are "in sync").
+   A killed run writes no evidence file, so `status` is the place to look. Either re-run (step 3, which republishes everything) or roll
    every table back to the last good run
    ([section 4](#4-roll-a-table-back-to-a-known-good-version)).
 
@@ -187,7 +205,7 @@ Tagged snapshots are kept 10 years.
 | `only N GB free on the lake/temp disk; a run needs at least 12 GB to start` | Disk. | `python kk.py maintain` (compaction and expiry free old files); remove scratch scale copies under the data volume; `docker builder prune`. **Never delete anything under `data/history`: the raw exports are evidence.** |
 | `free disk fell below 5 GB, all Spark jobs were cancelled; main is unchanged` | The disk filled during the run. | Same as above, then re-run. Nothing was published. |
 | `the marts do not reconcile with the curated tables` | A mart total differs from the curated tables (the message lists each measure, expected and found). The curated tables passed their own checks; the fault is in the mart build. | Nothing was published. Do not re-run until the mart code is fixed: the check is exact, so a re-run fails the same way. A difference of exactly 2x usually means a sum that included the `ALL` row. |
-| Exit 137 / `OOM`, or `NO END RECORD` with nothing running | The kernel killed the job at the container's 6 GB limit (`docker compose exec spark grep oom_kill /sys/fs/cgroup/memory.events` counts the kills since the container started). | Check first that only one job was running. If it was alone, the Java heap leaves too little of the 6 GB for the memory outside it (native buffers, garbage collector, the Python driver: ~2 GB measured). Keep `spark.driver.memory` at 3500m or lower; never raise the container limit to make a measurement pass. To see where memory goes, run `src/bench/mem_sampler.sh` during the job (instructions at the top of the file). Then re-run. See `postmortems/2026-12-15-rebuild-oom-kills.md`. |
+| Exit 137 / `OOM`, or `NO END RECORD` with nothing running | The kernel killed the job at the container's 6 GB limit (`docker compose exec spark grep oom_kill /sys/fs/cgroup/memory.events` counts the kills since the container started). | Check first that only one job was running. If it was alone, the Java heap leaves too little of the 6 GB for the memory outside it (native buffers, garbage collector, the Python driver: ~2 GB measured). Check that the job was started with `python kk.py` (it sets `MALLOC_ARENA_MAX=2`) and that `spark.driver.extraJavaOptions` in `spark-defaults.conf` still caps Java's native memory (direct 256m, metaspace 256m, code cache 128m, stacks 512k) with the 4g heap; the startup guard checks both and stops with `memory guards not in force` if one is missing. Never raise the container limit to make a measurement pass. To see where memory goes, run `src/bench/mem_sampler.sh` during the job (instructions at the top of the file). Then re-run. See `postmortems/2026-12-15-rebuild-oom-kills.md`. |
 
 ## 6. New export with a changed column
 

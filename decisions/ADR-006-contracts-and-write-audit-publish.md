@@ -44,7 +44,23 @@ reconciles them with the curated tables (events, units, money, the category
 roll-up and the daily mart must equal exactly; added 2026-12-15, check
 `marts_reconcile_with_curated`), and only then does
 `fast_forward(main -> staging)` per table. A failure at any point leaves
-`main` untouched. The next run replaces `staging`, so recovery is "run the
+`main` untouched.
+
+Hardened on 16 December 2026, after an independent review of the code:
+
+* Audit tags (Finance before/after) are created only after the publish.
+* Just before the first fast-forward, the run writes a `publishing` row with
+  the snapshot it will publish for each table, so a run stopped half way
+  through publishing shows as such in `python kk.py status`.
+* A tripped disk guard is checked again before every later step and before
+  publishing, not only when it fires.
+* `verify-month` compares the staged month with what is published and
+  publishes only if they are identical.
+* A month run stops, and asks for a full rebuild, if its data changes
+  something every month depends on: a product's category, or which customers
+  count as bulk buyers.
+* Applied corrections are checked against every month, so a month run cannot
+  mark a correction for another month "applied" without merging it. The next run replaces `staging`, so recovery is "run the
 same command again". One writer at a time is enforced with an OS file lock.
 The kernel releases it if the job is killed, so there is never a stale lock.
 

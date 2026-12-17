@@ -16,8 +16,9 @@ container reached its 6 GB memory limit in the marts phase, after about 18
 minutes each. Readers never saw any of their data: both had written only to the
 `staging` branches, and `main` stayed on the previous good run. The next run
 recovered each time. The cause was a Java heap (4 GB) that left too little of
-the 6 GB for the memory Java and Python use outside it; a 3.5 GB heap fixed it
-in the same container.
+the 6 GB for the memory Java and Python use outside it, with nothing capping
+that memory. Capping Java's native memory fixed it in the same container, with
+the lab's 4 GB heap kept.
 
 ## Impact on Nana's numbers
 
@@ -50,9 +51,11 @@ in the same container.
 | ~16:09 | killed in the marts phase after ~1,089 s, exit 137 | `oom_kill 1`; app `local-1797349845076` |
 | 16:12-16:30 | investigation: history-server memory metrics show the heap full and ~1.5 GB unaccounted for | runtime report §5 |
 | 16:32 | re-run with a 2-second memory sampler and Spark's process-tree metrics: succeeds in 1,476 s, peak 106 MB below the limit; Java 5,478 MB resident, Python 674-704 MB | `evidence/logs/memory_rebuild_2026-12-15.tsv`, `evidence/stages/full-2026-12-15-memory.md` |
-| 16:59 | fix: `spark.driver.memory` 4g -> 3500m; container limits unchanged | `spark-defaults.conf` |
-| 17:01 | test run succeeds, 816 MB headroom (its time is void: the host slept 3 h 11 min mid-run) | `evidence/logs/memory_rebuild_2026-12-15_heap3500.tsv` |
-| 20:36 | timed run succeeds in 1,244 s, 719 MB headroom; published | `rebuild-20261215T203641Z-a58c57` |
+| 16 Dec 10:04 | fix: 4 GB heap kept; Java's native memory capped (`spark.driver.extraJavaOptions`: direct 512m, metaspace 256m, code cache 128m); container limits unchanged | `spark-defaults.conf` |
+| 16 Dec 10:24, 10:44 | two full rebuilds succeed in 1,204 s and 1,189 s, 0 kills, peak 6,000 of 6,144 MB; published | `evidence/logs/confirm_full_rebuilds_4g_caps_2026-12-16.log`, `evidence/logs/memory_confirm_full_4g_caps_2026-12-16.tsv` |
+| 16 Dec 12:38 | the caps alone were not enough: a full rebuild is killed again in marts (exit 137; Java 5.4 GB resident, Python 0.7 GB); `main` untouched | `evidence/logs/confirm_full_rebuilds_rewrite_2026-12-16.log`, `evidence/logs/memory_confirm_full_rewrite_2026-12-16.tsv` |
+| 16 Dec 12:55-13:24 | second fix: `MALLOC_ARENA_MAX=2` for every job (glibc arenas were what kept growing), smaller caps (direct 256m, stacks 512k), and a startup guard that refuses to run unless the live JVM has them | `kk.py`, `spark-defaults.conf`, `src/kloudkart/memory_guards.py` |
+| 16 Dec 15:11 | final settings on a quiet host: full rebuild succeeds in 1,147 s, 0 kills, peak 5,616 of 6,144 MB, guard on; published | `evidence/logs/clean_rebuilds_arena_2026-12-16.log` |
 | 21:07-21:12 | runbook §1 and §2 followed: state proven from table history, `maintain --skip-compaction --orphan-age-hours 1` | `evidence/incidents/2026-12-15-oom-kills/` |
 
 ## Detection
@@ -100,15 +103,18 @@ project did not do before this incident.
   saw a partial result. Re-running the same command was the whole recovery.
 * The run records (`audit.runs`) made the killed runs visible immediately, and
   the table history proved the impact without guesswork.
-* The fix was measured before it was trusted: two runs at 3.5 GB, both with
-  ~0.7-0.8 GB headroom, and the timed one the fastest run of the day.
+* The fix was measured before it was trusted, and that is how the first fix
+  was found to be incomplete: the caps passed two runs, then a third was
+  killed. The allocator limit and the guard were added and measured on three
+  more full rebuilds, none killed.
 
 ## Follow-up actions
 
 | Action | Type | Owner | Status / change |
 |---|---|---|---|
-| Lower the heap to 3.5 GB within the same 6 GB container | prevent | data engineer | done: `spark-defaults.conf` |
-| Keep a container memory sampler for heavy runs | detect | data engineer | done: `src/bench/mem_sampler.sh`; used for the 16:32, 17:01 and 20:36 runs |
+| Bound Java's memory outside the heap, keeping the lab's 4 GB heap, within the same 6 GB container | prevent | data engineer | done: native caps in `spark-defaults.conf`, `MALLOC_ARENA_MAX=2` in `kk.py` |
+| Refuse to run if those bounds are not live (a misspelled option is silently ignored by Java) | prevent | data engineer | done: `src/kloudkart/memory_guards.py`, tests in `tests/test_memory_guards.py` |
+| Keep a container memory sampler for heavy runs | detect | data engineer | done: `src/bench/mem_sampler.sh`; used for the 16:32 run and the 16 December runs |
 | Correct the runbook (§2.4 clean-up, §5 exit 137) and record these lessons | mitigate | data engineer | done: `runbooks/recovery.md` |
 | Record the measurements and the fix | mitigate | data engineer | done: runtime report §2 and §5, ADR-001 |
 | Remove the killed runs' unpublished snapshots now rather than waiting 7 days | mitigate | data engineer | decided not to: they are left to expire with the normal 7-day snapshot expiry (at the first `python kk.py maintain` after 2026-12-22, once they are no longer among each table's 10 most recent snapshots). They are harmless meanwhile (about 4 GB, never readable from `main`, 993 GB free) and stay inspectable until then; their ids are recorded in `evidence/incidents/2026-12-15-oom-kills/table_history.txt` |

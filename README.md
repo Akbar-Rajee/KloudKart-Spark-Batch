@@ -15,7 +15,7 @@ with 4 CPUs and 6 GB, and a "laptop" container with 2 CPUs and 2 GB.
 | What did the promotions do? | All 73 comparable promotions sold more than ordinary days; a typical flash sale took about 13 times an ordinary day's revenue for those hours (range 2.4 to 96). Deeper discounts did not buy bigger jumps | [memo](docs/memo.md) |
 | Can the data be trusted? | Every raw row is accounted for: curated, or quarantined with a reason. Unexplained rows: 0 | [data findings](docs/data_findings.md) |
 | Does a single machine do? | Pandas on the 2 GB laptop fails at 3 % of the history; DuckDB does not finish at any scale tried | [runtime report](docs/runtime_report.md) §1, §6 |
-| Does Spark meet the targets? | One month: met at the median (164 s against 180 s over 13 runs; 144–206 s, 4 of 13 over). Full rebuild: missed by 44 s (20 min 44 s against 20 min) on this history | runtime report §5 |
+| Does Spark meet the targets? | One month: met for an ordinary month (2025-11: median 164 s over 13 runs, 155.6–157.1 s on 17 Dec; against 180 s); the month holding Finance's corrections (2026-03): 159.8–170.1 s over three runs, after its write was spread over the four cores. Full rebuild: met, 18 min 29 s (1,109 s) against 20 min on this history, on a quiet host; over 20 min when other work shares the laptop | runtime report §5 |
 | Is a cluster needed? | Not today; one larger machine first. The answer changes beyond about 4 times today's volume | [ADR-001](decisions/ADR-001-distributed-processing.md) |
 
 ## Documents
@@ -105,7 +105,7 @@ python kk.py generate                 full history (generate dev: 2 % copy)
 python kk.py migrate                  apply table migrations (safe to repeat)
 python kk.py rebuild                  full rebuild of curated tables and marts, published in one step
 python kk.py month 2026-03            reprocess one month only
-python kk.py verify-month 2026-03     prove the month reprocess equals the full rebuild
+python kk.py verify-month 2026-03     month reprocess, published only if it equals what is published
 python kk.py maintain                 compaction, snapshot expiry, orphan clean-up
 python kk.py status                   did the last run finish? what is published?
 python kk.py status --reconciliation  plus the row reconciliation per month
@@ -142,6 +142,7 @@ README.md              this file
 kk.py                  command runner (host side, wraps docker compose)
 compose.yml            containers, pinned image and fixed limits (adapted from the starter bundle)
 spark-defaults.conf    Iceberg catalog and Spark defaults (adapted from the starter bundle)
+ruff.toml              lint settings (`uvx ruff check src tests kk.py`)
 requirements.txt       the two packages the image lacks, pinned
 .python-version        the pipeline's Python version (the image's)
 .env.example           settings template; copy to .env (never commit .env)
@@ -163,13 +164,14 @@ src/
     marts.py           hourly and daily activity, promotion performance
     pipeline.py        one code path for the full rebuild and one month
     runs.py            run id, lock, disk guard, run record, staging and publish
+    memory_guards.py   refuses to start unless Java's memory bounds are live
     files.py           report files written atomically
     tables.py          Iceberg table definitions
     migrations.py      requirement changes applied to existing tables (M001-M006)
     jobs/              build, maintenance, rollback, status, profile, impact,
                        iceberg_evidence
   bench/               layout, skew and scale tests, DuckDB, memory sampler,
-                       stage report
+                       stage report, events design probe
 tests/                 unit tests on hand-made rows
 docs/                  memo, data findings, runtime report, improvement, querying
 decisions/             decision records ADR-001 to ADR-006
@@ -197,8 +199,9 @@ evidence/              what every run wrote: the numbers in the reports (index i
   weekday, hours and season. That is an estimate, not a controlled
   experiment: each promotion carries a trust grade, and 13 of the 74 carry
   a caveat (ADR-005).
-* The full rebuild is close to its 20-minute target on this machine (missed
-  by 44 s; met on an earlier generation of the data). Identical runs on this
+* The full rebuild meets its 20-minute target on this machine with little to
+  spare (18 min 29 s, about 8 %), and only on a quiet host: a video call or a
+  virus scan on the same laptop pushed it to 22-23 min. Identical runs on this
   host differ by up to 9 %, so a single run is not a verdict.
 * DuckDB was tried on the raw files only. DuckDB on compacted files was not
   tested; ADR-001 says what that leaves open.

@@ -45,13 +45,14 @@ last point below).
 
 ## Cluster: not needed
 
-The whole two-year history rebuilds on one ordinary machine in just under
-21 minutes, against a target of 20. That misses by 44 seconds, and we say so;
-an earlier measurement on a same-sized copy of the history took 18.5 minutes.
-Earlier today the machine also ran short of memory: 2 of 5 rebuilds were
-stopped by it, with nothing published and nothing lost. We changed how the
-machine's memory is shared out (same machine, same limits), and the runs since
-then finished with room to spare. One month
+The whole two-year history rebuilds on one ordinary machine in about 18 and a
+half minutes, against a target of 20. That is inside the target with little to
+spare, and only when nothing else is running on the machine: during a video
+call the same rebuild took 22 to 23 minutes. The machine also ran short of
+memory on some earlier runs, with nothing published and nothing lost. We
+changed how its memory is shared out (same machine, same limits) and added a
+check that refuses to start if that protection is missing; no run since has
+run out of memory. One month
 re-runs in about 2 minutes 45 seconds without touching the others, which meets
 its 3-minute target in a typical run; after hours of heavy use the same laptop takes
 up to 3 minutes 26 seconds, so there is no margin. We tried two cheaper approaches on the same machine.
