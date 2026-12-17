@@ -33,12 +33,13 @@ import threading
 import time
 import traceback
 import uuid
-from pathlib import Path
 from collections.abc import Iterator
+from pathlib import Path
 
 from pyspark.sql import SparkSession
 from pyspark.sql import types as T
 
+from . import memory_guards
 from .config import LAKE_DIR, STAGING_BRANCH, Settings, load_settings
 from .files import write_json_atomic
 from .session import build_session, parse_overrides
@@ -124,13 +125,16 @@ class RunContext:
         self.take_lock = take_lock
         self.min_free_to_start = (MIN_FREE_TO_START_GB if min_free_to_start_gb is None
                                   else min_free_to_start_gb)
-        now = dt.datetime.now(dt.timezone.utc)
+        now = dt.datetime.now(dt.UTC)
         self.run_id = f"{job}-{now:%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"
         self.started = now
         self.phases: list[dict] = []
         self.facts: dict[str, object] = {}
         self.published: dict[str, int] = {}
         self._lock_fh = None
+        # Tags asked for during the run, created only once everything is
+        # published (an audit tag must never point at data that failed a check).
+        self._pending_tags: list[tuple[str, str, int, int]] = []
         self._t0 = time.time()
         self._watch_stop = threading.Event()
         self._disk_tripped = False
@@ -163,13 +167,18 @@ class RunContext:
         try:
             self._log_run(status, message=msg)
         finally:
-            self._write_evidence(status, msg)
+            try:
+                self._write_evidence(status, msg)
+            except Exception as e:  # e.g. disk full; the table record above stands
+                print(f"[{self.run_id}] warning: could not write the evidence file: {e}",
+                      flush=True)
             self._release_lock()
         print(f"[{self.run_id}] {status} in {time.time() - self._t0:,.1f}s", flush=True)
         return False   # never swallow the error: the job must exit non-zero
 
     @contextlib.contextmanager
     def phase(self, name: str) -> Iterator[None]:
+        self._raise_if_disk_tripped()
         t = time.time()
         print(f"[{self.run_id}] -> {name}", flush=True)
         # Tag every Spark job with the phase, so the Spark UI, the history
@@ -232,18 +241,28 @@ class RunContext:
             self._lock_fh = None
 
     # ------------------------------------------------------------ run log
-    def _log_run(self, status: str, message: str | None = None) -> None:
-        try:
-            end = None if status == "running" else dt.datetime.now(dt.timezone.utc)
-            row = (self.run_id, self.job, json.dumps(self.args, default=str), self.profile,
-                   self.started.replace(tzinfo=None),
-                   end.replace(tzinfo=None) if end else None, status,
-                   None if end is None else round(time.time() - self._t0, 2),
-                   json.dumps(self.published) if self.published else None,
-                   self.spark.sparkContext.applicationId, message)
-            self.spark.createDataFrame([row], _RUNS_SCHEMA).writeTo(self.s.table("runs")).append()
-        except Exception as e:  # logging must never hide the real error
-            print(f"[{self.run_id}] warning: could not write the run log: {e}", flush=True)
+    def _log_run(self, status: str, message: str | None = None,
+                 published: dict | None = None) -> None:
+        for attempt in (1, 2):
+            try:
+                self._append_run_row(status, message, published)
+                return
+            except Exception as e:  # logging must never hide the real error
+                print(f"[{self.run_id}] warning: could not write the run log "
+                      f"(attempt {attempt}): {e}", flush=True)
+
+    def _append_run_row(self, status: str, message: str | None,
+                        published: dict | None) -> None:
+        open_ended = status in ("running", "publishing")
+        end = None if open_ended else dt.datetime.now(dt.UTC)
+        snapshots = published or self.published
+        row = (self.run_id, self.job, json.dumps(self.args, default=str), self.profile,
+               self.started.replace(tzinfo=None),
+               end.replace(tzinfo=None) if end else None, status,
+               None if end is None else round(time.time() - self._t0, 2),
+               json.dumps(snapshots) if snapshots else None,
+               self.spark.sparkContext.applicationId, message)
+        self.spark.createDataFrame([row], _RUNS_SCHEMA).writeTo(self.s.table("runs")).append()
 
     def _write_evidence(self, status: str, message: str | None) -> None:
         out = self.s.evidence_dir / "runs" / self.s.env
@@ -290,14 +309,33 @@ class RunContext:
         A fast-forward refuses if main moved since the branch was opened, so a
         concurrent writer can never be overwritten without anyone noticing.
         """
+        self._raise_if_disk_tripped()
+        # 5: say what is about to be published before the first fast-forward,
+        # so a run killed half way through is visible as such in `status`.
+        planned = {t: self.staged_snapshot(t) for t in tables}
+        self._log_run("publishing", message="publish started", published=planned)
         for t in tables:
             self.spark.sql(f"CALL lake.system.fast_forward('{t}', 'main', '{STAGING_BRANCH}')")
             self.published[t] = self.staged_snapshot(t)
         print(f"[{self.run_id}] published {len(tables)} tables", flush=True)
+        # Staged snapshots are now ancestors of main, so the tags can point at them.
+        for table, name, snapshot_id, retain_days in self._pending_tags:
+            self.spark.sql(f"ALTER TABLE {table} CREATE OR REPLACE TAG `{name}` "
+                           f"AS OF VERSION {snapshot_id} RETAIN {retain_days} DAYS")
+        if self._pending_tags:
+            self.facts["tags_created"] = [n for _, n, _, _ in self._pending_tags]
+        self._pending_tags.clear()
+
+    def _raise_if_disk_tripped(self) -> None:
+        if self._disk_tripped:
+            raise DiskSpaceGuard(
+                f"free disk fell below {MIN_FREE_WHILE_RUNNING_GB:.0f} GB during the run; "
+                "stopped before the next step, nothing published")
 
     def tag(self, table: str, name: str, snapshot_id: int, retain_days: int = 3650) -> None:
-        self.spark.sql(f"ALTER TABLE {table} CREATE OR REPLACE TAG `{name}` "
-                       f"AS OF VERSION {snapshot_id} RETAIN {retain_days} DAYS")
+        """Ask for a tag on a staged snapshot; publish() creates it, after every
+        check has passed. A run that fails leaves the existing tags alone."""
+        self._pending_tags.append((table, name, snapshot_id, retain_days))
 
 
 def start_run(job: str, args, take_lock: bool = True,
@@ -305,8 +343,10 @@ def start_run(job: str, args, take_lock: bool = True,
     """Build the session, make sure every table exists, and open a RunContext."""
     settings = load_settings()
     spark = build_session(f"kk-{job}", args.profile, parse_overrides(args.conf))
+    guards = memory_guards.check(spark)      # before any table is touched
     ensure_tables(spark, settings)
     plain_args = {k: v for k, v in vars(args).items() if not callable(v)}
     ctx = RunContext(spark, settings, job=job, args=plain_args, profile=args.profile,
                      take_lock=take_lock, min_free_to_start_gb=min_free_to_start_gb)
+    ctx.facts["memory_guards"] = guards
     return spark, settings, ctx

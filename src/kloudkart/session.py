@@ -60,7 +60,11 @@ PROFILES: dict[str, dict[str, str]] = {
         # execution merge the small ones.
         "spark.sql.shuffle.partitions": "64",
         "spark.sql.adaptive.coalescePartitions.enabled": "true",
-        "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+        # 32m, not 128m (2026-12-16, evidence/stages/opt-*.md): merging to
+        # 128 MB left the duplicate-key stage with 4 tasks that spilled
+        # 0.41 GB on the 25 % copy (1.62 GB in 13 tasks at full scale);
+        # 32 MB gives it 16 tasks and no spill, and 30 % less CPU time.
+        "spark.sql.adaptive.advisoryPartitionSizeInBytes": "32m",
         "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
         "spark.sql.adaptive.skewJoin.enabled": "true",
         # The catalogue and the promotion calendar are always broadcast.

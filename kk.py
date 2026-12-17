@@ -99,15 +99,29 @@ def read_env() -> dict[str, str]:
     return values
 
 
+def arena_env() -> list[str]:
+    """`-e MALLOC_ARENA_MAX=2` for every command that starts Spark.
+
+    glibc otherwise gives each busy thread its own malloc arena, and Java's
+    memory outside the heap grows with them until the 6 GB container kills the
+    job (runtime report section 5). Applies to the Java driver and the Python
+    driver alike; the container limits are unchanged. KK_MALLOC_ARENA_MAX
+    overrides it for a measurement only; the memory guard then refuses a
+    pipeline run unless --conf spark.kk.memory_guards=off is given.
+    """
+    return ["-e", f"MALLOC_ARENA_MAX={os.environ.get('KK_MALLOC_ARENA_MAX', '2')}"]
+
+
 def spark_submit(data: str, env: str, job_args: list[str], check: bool = True) -> int:
-    return compose("exec", "-T",
+    return compose("exec", "-T", *arena_env(),
                    "-e", f"KK_DATA_ROOT={DATA}/{data}", "-e", f"KK_ENV={env}",
                    "spark", "spark-submit", f"{WORK}/src/main.py", *job_args, check=check)
 
 
 def in_spark(script: str, check: bool = True) -> int:
     """Run a bash line in the Spark container from the project folder."""
-    return compose("exec", "-T", "-w", WORK, "spark", "bash", "-c", script, check=check)
+    return compose("exec", "-T", *arena_env(), "-w", WORK, "spark", "bash", "-c", script,
+                   check=check)
 
 
 def in_laptop(script: str, check: bool = True) -> int:
@@ -215,7 +229,7 @@ def cmd_tuning(rest: list[str]) -> None:
         t0 = time.time()
         with open(log, "w") as f:
             code = subprocess.call(
-                ["docker", "compose", "exec", "-T", "-e", f"KK_DATA_ROOT={DATA}/{data}",
+                ["docker", "compose", "exec", "-T", *arena_env(), "-e", f"KK_DATA_ROOT={DATA}/{data}",
                  "-e", "KK_ENV=bench", "spark", "spark-submit", f"{WORK}/src/main.py",
                  "rebuild", "--profile", profile, *extra],
                 cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
