@@ -45,16 +45,8 @@ def record(key: str, value, show: bool = True):
             print("  ", value)
 
 
-def profile(args) -> int:
-    s = C.load_settings()
-    t0 = time.time()
-    spark = build_session("kk-profile-sources")
-    out_dir = s.evidence_dir / "findings" / s.env
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    # ------------------------------------------------------------ files
-    ev_files = sources.discover(s.clickstream_dir, "clickstream")
-    or_files = sources.discover(s.orders_dir, "orders")
+def _profile_files(spark, ev_files, or_files) -> None:
+    """File counts and sizes by contract, and the resent files."""
     files = spark.createDataFrame([f.__dict__ for f in ev_files + or_files])
     files = files.withColumn("micro_batch", F.col("path").contains("/mb-")) \
                  .withColumn("resend", F.col("path").contains("resend"))
@@ -67,10 +59,9 @@ def profile(args) -> int:
         .orderBy("source", "contract", "micro_batch")))
     record("resend_files", rows(files.filter("resend").select("path", "num_rows")))
 
-    products = spark.read.schema(sources.PRODUCTS).parquet(str(s.products_file))
-    ev = read_events(spark, ev_files)
-    orders = read_orders(spark, or_files).withColumn("export_date", F.col("arrival_partition"))
 
+def _profile_events(spark, ev, orders, products) -> None:
+    """Event findings: vocabulary, dark days, arrival lag, duplicates, prices, skew."""
     # --------------------------------------------- F-01 vocabulary split
     record("event_types_by_platform", rows(
         ev.groupBy("source_system", "source_event_type").count()
@@ -139,6 +130,9 @@ def profile(args) -> int:
                    F.col("price_ghs").isNull().alias("no_price")).count()
           .orderBy("event_type")))
 
+
+def _profile_orders(ev, orders) -> None:
+    """Order findings: re-exports, pending lines and the gateway clock skew."""
     # --------------------------------------------- orders: re-export, pending
     record("order_lines_per_export", rows(
         orders.groupBy("export_date", "source_system").agg(
@@ -193,6 +187,9 @@ def profile(args) -> int:
         "order_lines_dedup": orders.dropDuplicates(["order_id", "line_no"]).count(),
     })
 
+
+def _profile_customers(orders, products):
+    """Customer findings on the deduplicated lines; returns those lines."""
     # --------------------------------------------- customers, gifts, resellers
     record("customer_id_format_by_export_system", rows(
         orders.groupBy("source_system").agg(F.min("customer_id"), F.max("customer_id"),
@@ -215,7 +212,11 @@ def profile(args) -> int:
             (F.col("promo_code") == "FREEGIFT").alias("gift")).count()))
     record("cities", rows(dd.groupBy("city").count().orderBy(F.desc("count"))))
     record("status_mix", rows(dd.groupBy("status").count()))
+    return dd
 
+
+def _profile_promotions(spark, s, dd, products) -> None:
+    """Promotion calendar overlaps and discounts missing inside promotion windows."""
     # --------------------------------------------- promotions calendar
     promos = parse_promotions(spark.read.schema(sources.PROMOTIONS_CSV)
                                 .option("header", True).csv(str(s.promotions_file)))
@@ -246,6 +247,9 @@ def profile(args) -> int:
           .withColumn("gap", F.col("web") - F.col("app"))
           .orderBy(F.desc("gap")), 5))
 
+
+def _profile_corrections(spark, s, dd) -> None:
+    """How Finance's correction list matches the order lines."""
     # --------------------------------------------- corrections
     corr = spark.read.schema(sources.CORRECTIONS_CSV).option("header", True) \
                 .csv(str(s.corrections_file))
@@ -264,6 +268,29 @@ def profile(args) -> int:
     record("corrections_same_line_different_amount", rows(
         corr.groupBy("order_id", "line_no").agg(F.countDistinct("correct_discount_ghs").alias("n"))
             .filter("n > 1")))
+
+
+def profile(args) -> int:
+    s = C.load_settings()
+    t0 = time.time()
+    spark = build_session("kk-profile-sources")
+    out_dir = s.evidence_dir / "findings" / s.env
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # ------------------------------------------------------------ files
+    ev_files = sources.discover(s.clickstream_dir, "clickstream")
+    or_files = sources.discover(s.orders_dir, "orders")
+    _profile_files(spark, ev_files, or_files)
+
+    products = spark.read.schema(sources.PRODUCTS).parquet(str(s.products_file))
+    ev = read_events(spark, ev_files)
+    orders = read_orders(spark, or_files).withColumn("export_date", F.col("arrival_partition"))
+
+    _profile_events(spark, ev, orders, products)
+    _profile_orders(ev, orders)
+    dd = _profile_customers(orders, products)
+    _profile_promotions(spark, s, dd, products)
+    _profile_corrections(spark, s, dd)
 
     RESULTS["_meta"] = {"data_root": str(s.data_root), "seconds": round(time.time() - t0, 1),
                         "spark_app_id": spark.sparkContext.applicationId}

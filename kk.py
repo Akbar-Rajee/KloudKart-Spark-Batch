@@ -280,7 +280,38 @@ def usage() -> None:
         print(f"  {name:14s} {text}")
 
 
-def main(argv: list[str]) -> int:
+def cmd_up(rest: list[str]) -> None:
+    """Start the stack and show its containers."""
+    read_env()
+    compose("up", "-d")
+    compose("ps")
+
+
+def cmd_history_ui(rest: list[str]) -> None:
+    """Start the Spark history server."""
+    compose("--profile", "history", "up", "-d", "spark-history")
+    print("Spark history server: http://localhost:18080")
+
+
+COMMANDS = {
+    "up": cmd_up,
+    "down": lambda rest: compose("down"),
+    "ps": lambda rest: compose("ps"),
+    "shell": lambda rest: compose("exec", "spark", "bash"),
+    "history-ui": cmd_history_ui,
+    "generate": cmd_generate,
+    "deps": cmd_deps,
+    "clean-scratch": cmd_clean_scratch,
+    "test": cmd_test,
+    "baseline": cmd_baseline,
+    "duckdb": cmd_duckdb,
+    "tuning": cmd_tuning,
+    "stage-report": cmd_stage_report,
+}
+
+
+def parse_globals(argv: list[str]) -> tuple[str, str, list[str]]:
+    """Strip leading --data/--env options; return data, env and the remaining args."""
     data, env = "history", "prod"
     while argv and argv[0] in ("--data", "--env"):
         if len(argv) < 2:
@@ -290,6 +321,11 @@ def main(argv: list[str]) -> int:
         else:
             env = argv[1]
         argv = argv[2:]
+    return data, env, argv
+
+
+def main(argv: list[str]) -> int:
+    data, env, argv = parse_globals(argv)
     if not argv or argv[0] in ("help", "-h", "--help"):
         usage()
         return 0
@@ -297,40 +333,12 @@ def main(argv: list[str]) -> int:
 
     if command in SPARK_JOBS:
         return spark_submit(data, env, [command, *rest], check=False)
-    if command == "up":
-        read_env()
-        compose("up", "-d")
-        compose("ps")
-    elif command == "down":
-        compose("down")
-    elif command == "ps":
-        compose("ps")
-    elif command == "shell":
-        compose("exec", "spark", "bash")
-    elif command == "history-ui":
-        compose("--profile", "history", "up", "-d", "spark-history")
-        print("Spark history server: http://localhost:18080")
-    elif command == "generate":
-        cmd_generate(rest)
-    elif command == "deps":
-        cmd_deps(rest)
-    elif command == "clean-scratch":
-        cmd_clean_scratch(rest)
-    elif command == "test":
-        cmd_test(rest)
-    elif command == "baseline":
-        cmd_baseline(rest)
-    elif command == "duckdb":
-        cmd_duckdb(rest)
-    elif command == "tuning":
-        cmd_tuning(rest)
-    elif command == "stage-report":
-        cmd_stage_report(rest)
-    else:
+    handler = COMMANDS.get(command)
+    if handler is None:
         print(f"kk: unknown command {command!r}. Run `python kk.py help`.", file=sys.stderr)
         return 2
+    handler(rest)
     return 0
-
 
 if __name__ == "__main__":
     try:

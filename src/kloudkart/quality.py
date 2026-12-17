@@ -231,27 +231,8 @@ def _rate(num, den) -> float:
     return float(num or 0) / float(den) if den else 0.0
 
 
-def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
-    """Checks that catch what a schema check cannot: units, clocks, coverage.
-
-    "error" checks stop the run before publishing. "warn" checks are recorded
-    and printed only.
-    """
-    s = ctx.s
-    ev = spark.table(staging(s.table("events"))).filter(in_scope("event_ts", scope))
-    ol = spark.table(staging(s.table("order_lines"))).filter(in_scope("order_ts", scope))
-    prices = F.broadcast(spark.table(staging(s.table("products")))
-                         .select("product_id", "list_price_ghs"))
-    results: list[tuple] = []
-
-    def check(name, severity, observed, threshold, passed, detail=""):
-        results.append((ctx.run_id, name, severity, bool(passed),
-                        None if observed is None else float(observed),
-                        None if threshold is None else float(threshold), detail,
-                        dt.datetime.now(dt.UTC).replace(tzinfo=None)))
-        mark = "ok  " if passed else ("FAIL" if severity == "error" else "warn")
-        print(f"   [{mark}] {name}: observed={observed} threshold={threshold} {detail}")
-
+def _event_checks(spark: SparkSession, ctx: RunContext, scope: str | None, check) -> dict:
+    """Event lateness, view share and price checks; returns the event day figures."""
     # The events figures come from the same one pass as the reconciliation.
     day_rows = event_day_summary(spark, ctx, scope)
 
@@ -276,7 +257,11 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     price_share = _ratio(e["price_ok"], e["priced"])
     check("event_price_within_list_price_band", "error", price_share, MIN_EVENT_PRICE_IN_BAND,
           price_share >= MIN_EVENT_PRICE_IN_BAND, "shown price between 50% and 100% of list price")
+    return e
 
+
+def _quarantine_checks(ctx: RunContext, check) -> None:
+    """Quarantine rate per source, from the reconciliation."""
     # Quarantine rates, from the reconciliation.
     for source, st in ctx.facts["reconciliation_totals"].items():
         q = sum(v for k, v in st.items() if k.startswith("quarantined_"))
@@ -285,6 +270,9 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
               rate <= MAX_QUARANTINE_RATE,
               f"{q:,} rows quarantined")
 
+
+def _order_checks(ol: DataFrame, prices: DataFrame, check) -> None:
+    """Order line price, net revenue and pending checks."""
     # Order lines.
     o = ol.join(prices, "product_id", "left").agg(
         F.count("*").alias("n"),
@@ -303,6 +291,9 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     check("pending_status_share", "warn", pending, MAX_PENDING_SHARE,
           pending <= MAX_PENDING_SHARE, "pending lines are counted as booked revenue")
 
+
+def _order_event_link_checks(ev: DataFrame, ol: DataFrame, check) -> None:
+    """Orders against their own purchase events: linked and on the clock."""
     # Every order should sit within 2 minutes of its own purchase events.
     # This is what proves the clock fix is right.
     buys = ev.filter("event_type = 'purchase'").groupBy("order_id").agg(
@@ -322,6 +313,9 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
           off <= MAX_OFF_CLOCK_SHARE,
           "catches a new clock fault or a wrong correction window")
 
+
+def _correction_checks(spark: SparkSession, s, check) -> None:
+    """Finance corrections landed and followed up."""
     # Finance corrections.
     # Checked against every month, not only the scope: the list is classified
     # against all order lines, so a month run marks a new correction for another
@@ -341,6 +335,9 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
     check("corrections_needing_finance_follow_up", "warn", unresolved, 0, unresolved == 0,
           "orphan or conflicting rows; listed in curated.finance_corrections")
 
+
+def _coverage_check(scope: str | None, e: dict, check) -> None:
+    """Every day in scope has events, apart from the known dark days."""
     # Every day in scope has events, apart from the known dark days.
     if scope is None:
         first, last = C.HISTORY_START, C.HISTORY_END
@@ -352,6 +349,35 @@ def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
                if d not in days and d not in C.DARK_DAYS]
     check("no_unexplained_days_without_events", "warn", len(missing), 0, not missing,
           ", ".join(map(str, missing[:10])))
+
+
+def run_checks(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
+    """Checks that catch what a schema check cannot: units, clocks, coverage.
+
+    "error" checks stop the run before publishing. "warn" checks are recorded
+    and printed only.
+    """
+    s = ctx.s
+    ev = spark.table(staging(s.table("events"))).filter(in_scope("event_ts", scope))
+    ol = spark.table(staging(s.table("order_lines"))).filter(in_scope("order_ts", scope))
+    prices = F.broadcast(spark.table(staging(s.table("products")))
+                         .select("product_id", "list_price_ghs"))
+    results: list[tuple] = []
+
+    def check(name, severity, observed, threshold, passed, detail=""):
+        results.append((ctx.run_id, name, severity, bool(passed),
+                        None if observed is None else float(observed),
+                        None if threshold is None else float(threshold), detail,
+                        dt.datetime.now(dt.UTC).replace(tzinfo=None)))
+        mark = "ok  " if passed else ("FAIL" if severity == "error" else "warn")
+        print(f"   [{mark}] {name}: observed={observed} threshold={threshold} {detail}")
+
+    e = _event_checks(spark, ctx, scope, check)
+    _quarantine_checks(ctx, check)
+    _order_checks(ol, prices, check)
+    _order_event_link_checks(ev, ol, check)
+    _correction_checks(spark, s, check)
+    _coverage_check(scope, e, check)
 
     spark.createDataFrame(results, _DQ_SCHEMA).writeTo(s.table("dq_results")).append()
     failed = [r[1] for r in results if r[2] == "error" and not r[3]]

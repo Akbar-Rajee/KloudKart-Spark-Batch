@@ -373,6 +373,61 @@ def _with_partition_size(spark: SparkSession, size: str, action):
         spark.conf.set(ADVISORY_SIZE, before)
 
 
+def _dedupe_keyed(spark: SparkSession, ctx: RunContext, checked: DataFrame, valid: DataFrame,
+                  files: list[SourceFile], products: DataFrame, scope_cond):
+    """Key-scan deduplication: return counts, deduped rows, dropped copies and the scan."""
+    dropped = None
+    # The small result is persisted, so neither the collect below nor the
+    # broadcast join in the write reads the raw files again. persist, not
+    # localCheckpoint: a lost piece is recomputed instead of failing the job.
+    key_mode = spark.conf.get("spark.kk.dedupe_key", "id")
+    ctx.facts["dedupe_key"] = key_mode
+    scanned = _with_partition_size(
+        spark, spark.conf.get("spark.kk.key_scan_partition_bytes", "8m"),
+        lambda: _materialise(scan_event_keys(checked, scope_cond, key_mode)
+                             .persist(StorageLevel.MEMORY_AND_DISK)))
+    counts, dups = split_event_keys(scanned)
+    ctx.facts["duplicated_event_ids"] = dups.count()
+    deduped = drop_duplicates(valid, dups, key_mode)
+    dup_files = files_holding_copies(files, dups)
+    ctx.facts["files_holding_copies"] = len(dup_files)
+    ctx.facts["files_holding_copies_sample"] = [relative_path(f.path) for f in dup_files][:50]
+    if dup_files:
+        kept = file_attributes(spark, files).select(
+            F.col("file_seq").alias("keep_seq"), F.col("source_file").alias("kept_source_file"))
+        copies = with_period_month(add_reject_reason(
+            read_events(spark, dup_files, all_files=files), products)).filter(
+                scope_cond & F.col("reject_reason").isNull())
+        # Before anything is written: a duplicated id whose copies differ stops the run.
+        ctx.facts["duplicate_copies_compared"] = check_copies_agree(copies, dups, key_mode).count()
+        dropped = duplicate_copies(copies, dups.join(F.broadcast(kept), "keep_seq"), key_mode)
+    return counts, deduped, dropped, scanned
+
+
+def _check_rows_accounted(ctx: RunContext, counts: list[dict], files: list[SourceFile]) -> None:
+    """Stop before writing if rows arrived too late or cannot be matched to a file."""
+    # A month run reads ARRIVAL_LATENESS_DAYS of later arrivals and no more.
+    # Rows that came later than that, for any month, would be missing from that
+    # month's own run: stop before anything is written. (The window strategy
+    # is a tuning benchmark and does not carry the figure.)
+    late = max((r.get("max_days_late") or 0 for r in counts), default=0)
+    ctx.facts["events_max_days_late_read"] = late
+    if late > C.ARRIVAL_LATENESS_DAYS:
+        raise quality.DataQualityFailure(
+            f"clickstream: events arrived up to {late} days after they happened, more than "
+            f"the {C.ARRIVAL_LATENESS_DAYS} days a one-month run reads. A month run would "
+            "miss them: run a full rebuild, and widen ARRIVAL_LATENESS_DAYS if this is the "
+            "new normal. Nothing was written.")
+
+    # Every row read is accounted for before anything is written.
+    unmatched = sum(r["count"] for r in counts if r["reject_reason"] == "unknown_source_file")
+    if unmatched:
+        raise quality.DataQualityFailure(
+            f"clickstream: {unmatched:,} rows could not be matched to the checked file list "
+            "(did the file URI format change?). Nothing was written.")
+    ctx.facts["events_raw_rows_read"] = quality.check_rows_read("clickstream", counts, files)
+
+
 def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
           products: DataFrame, scope: str | None) -> None:
     """Raw clickstream to curated events, for the scope, on the staging branch.
@@ -408,51 +463,10 @@ def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
                   checked.groupBy("period_month", "reject_reason").count().collect()]
         deduped = drop_duplicates_window(valid)
     else:
-        # The small result is persisted, so neither the collect below nor the
-        # broadcast join in the write reads the raw files again. persist, not
-        # localCheckpoint: a lost piece is recomputed instead of failing the job.
-        key_mode = spark.conf.get("spark.kk.dedupe_key", "id")
-        ctx.facts["dedupe_key"] = key_mode
-        scanned = _with_partition_size(
-            spark, spark.conf.get("spark.kk.key_scan_partition_bytes", "8m"),
-            lambda: _materialise(scan_event_keys(checked, scope_cond, key_mode)
-                                 .persist(StorageLevel.MEMORY_AND_DISK)))
-        counts, dups = split_event_keys(scanned)
-        ctx.facts["duplicated_event_ids"] = dups.count()
-        deduped = drop_duplicates(valid, dups, key_mode)
-        dup_files = files_holding_copies(files, dups)
-        ctx.facts["files_holding_copies"] = len(dup_files)
-        ctx.facts["files_holding_copies_sample"] = [relative_path(f.path) for f in dup_files][:50]
-        if dup_files:
-            kept = file_attributes(spark, files).select(
-                F.col("file_seq").alias("keep_seq"), F.col("source_file").alias("kept_source_file"))
-            copies = with_period_month(add_reject_reason(
-                read_events(spark, dup_files, all_files=files), products)).filter(
-                    scope_cond & F.col("reject_reason").isNull())
-            # Before anything is written: a duplicated id whose copies differ stops the run.
-            ctx.facts["duplicate_copies_compared"] = check_copies_agree(copies, dups, key_mode).count()
-            dropped = duplicate_copies(copies, dups.join(F.broadcast(kept), "keep_seq"), key_mode)
+        counts, deduped, dropped, scanned = _dedupe_keyed(
+            spark, ctx, checked, valid, files, products, scope_cond)
 
-    # A month run reads ARRIVAL_LATENESS_DAYS of later arrivals and no more.
-    # Rows that came later than that, for any month, would be missing from that
-    # month's own run: stop before anything is written. (The window strategy
-    # is a tuning benchmark and does not carry the figure.)
-    late = max((r.get("max_days_late") or 0 for r in counts), default=0)
-    ctx.facts["events_max_days_late_read"] = late
-    if late > C.ARRIVAL_LATENESS_DAYS:
-        raise quality.DataQualityFailure(
-            f"clickstream: events arrived up to {late} days after they happened, more than "
-            f"the {C.ARRIVAL_LATENESS_DAYS} days a one-month run reads. A month run would "
-            "miss them: run a full rebuild, and widen ARRIVAL_LATENESS_DAYS if this is the "
-            "new normal. Nothing was written.")
-
-    # Every row read is accounted for before anything is written.
-    unmatched = sum(r["count"] for r in counts if r["reject_reason"] == "unknown_source_file")
-    if unmatched:
-        raise quality.DataQualityFailure(
-            f"clickstream: {unmatched:,} rows could not be matched to the checked file list "
-            "(did the file URI format change?). Nothing was written.")
-    ctx.facts["events_raw_rows_read"] = quality.check_rows_read("clickstream", counts, files)
+    _check_rows_accounted(ctx, counts, files)
 
     writer = ctx.stage(finalise(deduped, ctx.run_id), s.table("events"))
     if scope is not None:

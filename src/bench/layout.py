@@ -107,6 +107,55 @@ def table_shape(spark, t: str) -> dict:
     return {"data_files": r["n"], "bytes": int(r["b"] or 0), "avg_file_mb": round((r["a"] or 0) / 1e6, 1)}
 
 
+def run_variants(spark, s, sample, measure, report: dict) -> None:
+    """Write the sample into each layout variant table in turn and measure it."""
+    spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {NS}")
+    try:
+        for name, (part, order, codec, mb, desc) in VARIANTS.items():
+            t = f"{NS}.{name}"
+            spark.sql(f"DROP TABLE IF EXISTS {t} PURGE")
+            spark.sql(f"""CREATE TABLE {t} USING iceberg {part}
+                TBLPROPERTIES ('format-version'='2',
+                  'write.parquet.compression-codec'='{codec}',
+                  'write.target-file-size-bytes'='{mb * 1024 * 1024}',
+                  'write.distribution-mode'='{'range' if order else 'hash'}')
+                AS SELECT * FROM {s.table('events')} WHERE false""")
+            if order:
+                spark.sql(f"ALTER TABLE {t} WRITE ORDERED BY {order}")
+            spark.sparkContext.setJobGroup(f"write:{name}", "write", True)
+            t0 = time.time()
+            sample.writeTo(t).append()
+            write_s = round(time.time() - t0, 1)
+            shape = table_shape(spark, t)
+            print(f"{name}: wrote {shape} in {write_s}s", flush=True)
+            report["variants"][name] = {"description": desc, "shape": shape,
+                                        "write_s": write_s,
+                                        "queries": measure(name, spark.table(t))}
+            spark.sql(f"DROP TABLE {t} PURGE")    # one copy on disk at a time
+    finally:
+        for name in VARIANTS:
+            spark.sql(f"DROP TABLE IF EXISTS {NS}.{name} PURGE")
+        spark.sql(f"DROP NAMESPACE IF EXISTS {NS}")
+
+
+def markdown_lines(report: dict) -> list[str]:
+    """Render the layout report as a Markdown table."""
+    lines = ["| variant | files | size MB | avg file MB | write s | "
+             + " | ".join(f"{q}: s / MB in files read / files / M rows scanned" for q in ("adwoa_90d", "promo_2h", "full_scan"))
+             + " |", "|---" * 8 + "|"]
+    for name, v in report["variants"].items():
+        sh, qs = v["shape"], v["queries"]
+        lines.append(
+            f"| {name} | {sh['data_files']:,} | {sh['bytes'] / 1e6:,.0f} | "
+            f"{sh.get('avg_file_mb', round(sh['bytes'] / max(sh['data_files'], 1) / 1e6, 2))} | "
+            f"{v.get('write_s', '-')} | "
+            + " | ".join(f"{qs[q]['median_s']} / {qs[q]['bytes_in_files_read'] / 1e6:,.0f} / "
+                         f"{qs[q]['files_read']} / {qs[q]['rows_out_of_scan'] / 1e6:,.1f}"
+                         for q in ("adwoa_90d", "promo_2h", "full_scan"))
+            + " |")
+    return lines
+
+
 def layout(args) -> int:
     s = C.load_settings()
     spark = build_session("kk-layout-experiments", "tuned")
@@ -184,48 +233,10 @@ def layout(args) -> int:
         "shape": {"data_files": len(paths), "bytes": sum(f.size_bytes for f in files)},
         "queries": measure("raw_exports", raw)}
 
-    spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {NS}")
-    try:
-        for name, (part, order, codec, mb, desc) in VARIANTS.items():
-            t = f"{NS}.{name}"
-            spark.sql(f"DROP TABLE IF EXISTS {t} PURGE")
-            spark.sql(f"""CREATE TABLE {t} USING iceberg {part}
-                TBLPROPERTIES ('format-version'='2',
-                  'write.parquet.compression-codec'='{codec}',
-                  'write.target-file-size-bytes'='{mb * 1024 * 1024}',
-                  'write.distribution-mode'='{'range' if order else 'hash'}')
-                AS SELECT * FROM {s.table('events')} WHERE false""")
-            if order:
-                spark.sql(f"ALTER TABLE {t} WRITE ORDERED BY {order}")
-            spark.sparkContext.setJobGroup(f"write:{name}", "write", True)
-            t0 = time.time()
-            sample.writeTo(t).append()
-            write_s = round(time.time() - t0, 1)
-            shape = table_shape(spark, t)
-            print(f"{name}: wrote {shape} in {write_s}s", flush=True)
-            report["variants"][name] = {"description": desc, "shape": shape,
-                                        "write_s": write_s,
-                                        "queries": measure(name, spark.table(t))}
-            spark.sql(f"DROP TABLE {t} PURGE")    # one copy on disk at a time
-    finally:
-        for name in VARIANTS:
-            spark.sql(f"DROP TABLE IF EXISTS {NS}.{name} PURGE")
-        spark.sql(f"DROP NAMESPACE IF EXISTS {NS}")
+    run_variants(spark, s, sample, measure, report)
 
     write_json_atomic(out / "layout_experiments.json", report)
-    lines = ["| variant | files | size MB | avg file MB | write s | "
-             + " | ".join(f"{q}: s / MB in files read / files / M rows scanned" for q in ("adwoa_90d", "promo_2h", "full_scan"))
-             + " |", "|---" * 8 + "|"]
-    for name, v in report["variants"].items():
-        sh, qs = v["shape"], v["queries"]
-        lines.append(
-            f"| {name} | {sh['data_files']:,} | {sh['bytes'] / 1e6:,.0f} | "
-            f"{sh.get('avg_file_mb', round(sh['bytes'] / max(sh['data_files'], 1) / 1e6, 2))} | "
-            f"{v.get('write_s', '-')} | "
-            + " | ".join(f"{qs[q]['median_s']} / {qs[q]['bytes_in_files_read'] / 1e6:,.0f} / "
-                         f"{qs[q]['files_read']} / {qs[q]['rows_out_of_scan'] / 1e6:,.1f}"
-                         for q in ("adwoa_90d", "promo_2h", "full_scan"))
-            + " |")
+    lines = markdown_lines(report)
     write_text_atomic(out / "layout_experiments.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
     return 0

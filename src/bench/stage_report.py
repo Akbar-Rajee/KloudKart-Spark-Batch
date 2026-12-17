@@ -72,27 +72,8 @@ def wait_until_complete(app_id: str, timeout_s: int = 300, unlisted_s: int = 30)
         time.sleep(5)
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("app_id")
-    ap.add_argument("--label")
-    ap.add_argument("--top", type=int, default=12)
-    ns = ap.parse_args()
-    app_id = ns.app_id
-    if app_id == "latest":
-        # Completed apps only: a running app (or one whose event log the history
-        # server has not finished reading) would give a partial report.
-        app_id = get("/applications?status=completed&limit=1")[0]["id"]
-    app = wait_until_complete(app_id)
-    attempt = app["attempts"][-1]
-    base = f"/applications/{app_id}"
-    jobs = get(f"{base}/jobs")
-    stages = get(f"{base}/stages?details=false")
-    stage_group = {}
-    for j in jobs:
-        for sid in j.get("stageIds", []):
-            stage_group[sid] = j.get("jobGroup") or "(no phase)"
-
+def stage_rows(base: str, stages: list, stage_group: dict) -> list[dict]:
+    """One row of timings and bytes per completed stage."""
     rows = []
     for st in stages:
         if st["status"] != "COMPLETE":
@@ -128,6 +109,56 @@ def main() -> int:
             "cores_busy": (st.get("executorRunTime", 0) / 1000 / (dur * CORES))
                           if dur and dur >= 1 else None,
         })
+    return rows
+
+
+def report_lines(app: dict, app_id: str, label: str, total_s: float, phases: dict,
+                 rows: list[dict], top: int) -> list[str]:
+    """Render the per-phase and slowest-stage Markdown tables."""
+    lines = [f"### {app['name']} `{app_id}` ({label}): {total_s:,.0f} s wall clock", "",
+             "Per phase (stage seconds overlap when stages run in parallel):", "",
+             "| phase | stages | tasks | stage s | input MB | shuffle write MB | shuffle read MB | spill mem MB | spill disk MB |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for name, p in phases.items():
+        lines.append(f"| {name} | {p['stages']:.0f} | {p['tasks']:.0f} | {p['seconds']:,.0f} | "
+                     f"{mb(p['input_bytes'])} | {mb(p['shuffle_write_bytes'])} | "
+                     f"{mb(p['shuffle_read_bytes'])} | {mb(p['spill_memory_bytes'])} | "
+                     f"{mb(p['spill_disk_bytes'])} |")
+    lines += ["", f"Slowest {top} stages:", "",
+              "| stage | phase | what | tasks | s | input MB | shuffle w MB | shuffle r MB | spill disk MB | task p50 / max ms | skew | cores busy |",
+              "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|"]
+    for r in sorted(rows, key=lambda r: -(r["seconds"] or 0))[:top]:
+        sk = f"{r['skew_max_over_median']:.1f}" if r["skew_max_over_median"] else "-"
+        busy = f"{r['cores_busy']:.2f}" if r["cores_busy"] else "-"
+        lines.append(f"| {r['stage']} | {r['phase']} | {r['name']} | {r['tasks']} | "
+                     f"{(r['seconds'] or 0):,.0f} | {mb(r['input_bytes'])} | "
+                     f"{mb(r['shuffle_write_bytes'])} | {mb(r['shuffle_read_bytes'])} | "
+                     f"{mb(r['spill_disk_bytes'])} | {r['task_p50_ms']} / {r['task_max_ms']} | {sk} | {busy} |")
+    return lines
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("app_id")
+    ap.add_argument("--label")
+    ap.add_argument("--top", type=int, default=12)
+    ns = ap.parse_args()
+    app_id = ns.app_id
+    if app_id == "latest":
+        # Completed apps only: a running app (or one whose event log the history
+        # server has not finished reading) would give a partial report.
+        app_id = get("/applications?status=completed&limit=1")[0]["id"]
+    app = wait_until_complete(app_id)
+    attempt = app["attempts"][-1]
+    base = f"/applications/{app_id}"
+    jobs = get(f"{base}/jobs")
+    stages = get(f"{base}/stages?details=false")
+    stage_group = {}
+    for j in jobs:
+        for sid in j.get("stageIds", []):
+            stage_group[sid] = j.get("jobGroup") or "(no phase)"
+
+    rows = stage_rows(base, stages, stage_group)
 
     phases = defaultdict(lambda: defaultdict(float))
     for r in rows:
@@ -146,25 +177,7 @@ def main() -> int:
            "phases": phases, "stages": rows}
     write_json_atomic(out / f"{label}.json", doc)
 
-    lines = [f"### {app['name']} `{app_id}` ({label}): {total_s:,.0f} s wall clock", "",
-             "Per phase (stage seconds overlap when stages run in parallel):", "",
-             "| phase | stages | tasks | stage s | input MB | shuffle write MB | shuffle read MB | spill mem MB | spill disk MB |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    for name, p in phases.items():
-        lines.append(f"| {name} | {p['stages']:.0f} | {p['tasks']:.0f} | {p['seconds']:,.0f} | "
-                     f"{mb(p['input_bytes'])} | {mb(p['shuffle_write_bytes'])} | "
-                     f"{mb(p['shuffle_read_bytes'])} | {mb(p['spill_memory_bytes'])} | "
-                     f"{mb(p['spill_disk_bytes'])} |")
-    lines += ["", f"Slowest {ns.top} stages:", "",
-              "| stage | phase | what | tasks | s | input MB | shuffle w MB | shuffle r MB | spill disk MB | task p50 / max ms | skew | cores busy |",
-              "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|"]
-    for r in sorted(rows, key=lambda r: -(r["seconds"] or 0))[:ns.top]:
-        sk = f"{r['skew_max_over_median']:.1f}" if r["skew_max_over_median"] else "-"
-        busy = f"{r['cores_busy']:.2f}" if r["cores_busy"] else "-"
-        lines.append(f"| {r['stage']} | {r['phase']} | {r['name']} | {r['tasks']} | "
-                     f"{(r['seconds'] or 0):,.0f} | {mb(r['input_bytes'])} | "
-                     f"{mb(r['shuffle_write_bytes'])} | {mb(r['shuffle_read_bytes'])} | "
-                     f"{mb(r['spill_disk_bytes'])} | {r['task_p50_ms']} / {r['task_max_ms']} | {sk} | {busy} |")
+    lines = report_lines(app, app_id, label, total_s, phases, rows, ns.top)
     write_text_atomic(out / f"{label}.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
     return 0
