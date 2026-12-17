@@ -1,0 +1,465 @@
+=== p1-base32m start=10:44:49 oom_before=0
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 10:44:53 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 10:44:56 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 10:44:56 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:44:56 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 10:44:56 INFO ResourceUtils: ==============================================================
+26/12/16 10:44:56 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 10:44:56 INFO ResourceUtils: ==============================================================
+26/12/16 10:44:56 INFO SparkContext: Submitted application: kk-rebuild
+26/12/16 10:44:56 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 10:44:56 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 10:44:56 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 10:44:56 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 10:44:56 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:44:56 INFO Utils: Successfully started service 'sparkDriver' on port 39289.
+26/12/16 10:44:56 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 10:44:56 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 10:44:56 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 10:44:56 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 10:44:56 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 10:44:56 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-94cb72c1-218d-4d0c-85d3-afbd292cf184
+26/12/16 10:44:56 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 10:44:57 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 10:44:57 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 10:44:57 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:39289/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797417896093
+26/12/16 10:44:57 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 10:44:57 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 10:44:57 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 10:44:57 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 10:44:57 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 10:44:57 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 10:44:57 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 10:44:57 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:44:57 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/16 10:44:57 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:44:57 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 10:44:57 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 10:44:57 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@27d97b78 for default.
+26/12/16 10:44:57 INFO Executor: Fetching spark://9e525cb7c904:39289/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797417896093
+26/12/16 10:44:57 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:39289 after 33 ms (0 ms spent in bootstraps)
+26/12/16 10:44:57 INFO Utils: Fetching spark://9e525cb7c904:39289/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-ed30ec4c-e9dc-440e-a2a9-f7246d24d42c/userFiles-871a626a-1213-4185-8f1c-1dce2882ce59/fetchFileTemp13743377446299463065.tmp
+26/12/16 10:44:57 INFO Executor: Adding file:/tmp/spark-ed30ec4c-e9dc-440e-a2a9-f7246d24d42c/userFiles-871a626a-1213-4185-8f1c-1dce2882ce59/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 10:44:57 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 37515.
+26/12/16 10:44:57 INFO NettyBlockTransferService: Server created on 9e525cb7c904:37515
+26/12/16 10:44:57 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 10:44:57 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 37515, None)
+26/12/16 10:44:57 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:37515 with 2.8 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 37515, None)
+26/12/16 10:44:57 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 37515, None)
+26/12/16 10:44:57 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 37515, None)
+26/12/16 10:44:58 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797417897322/events_1_local-1797417897322.zstd
+26/12/16 10:45:04 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[rebuild-20261216T104509Z-d778e5] started (rebuild, profile=tuned, data=/home/jovyan/data/scale_0.25, env=bench)
+[rebuild-20261216T104509Z-d778e5] -> schema_migrations
+[rebuild-20261216T104509Z-d778e5] <- schema_migrations 0.8s
+[rebuild-20261216T104509Z-d778e5] -> discover_and_validate_sources
+[rebuild-20261216T104509Z-d778e5] <- discover_and_validate_sources 9.6s
+[rebuild-20261216T104509Z-d778e5] -> open_staging_branches
+[rebuild-20261216T104509Z-d778e5] <- open_staging_branches 0.1s
+[rebuild-20261216T104509Z-d778e5] -> reference
+[rebuild-20261216T104509Z-d778e5] <- reference 2.8s
+[rebuild-20261216T104509Z-d778e5] -> events
+[rebuild-20261216T104509Z-d778e5] <- events 222.9s
+[rebuild-20261216T104509Z-d778e5] -> order_lines
+[rebuild-20261216T104509Z-d778e5] <- order_lines 42.0s
+[rebuild-20261216T104509Z-d778e5] -> finance_corrections
+[rebuild-20261216T104509Z-d778e5] <- finance_corrections 14.8s
+[rebuild-20261216T104509Z-d778e5] -> reconcile_and_quality_gate
+   [ok  ] arrival_lateness_within_window: observed=4 threshold=10 a one-month reprocess only reads this many days of later arrivals
+   [ok  ] views_share_of_events: observed=0.7486963042788188 threshold=0.5 would collapse if event names changed again
+   [ok  ] event_price_within_list_price_band: observed=0.9994999294191094 threshold=0.99 shown price between 50% and 100% of list price
+   [ok  ] quarantine_rate_clickstream: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] quarantine_rate_orders: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] order_unit_price_matches_catalogue: observed=1.0 threshold=0.995 a unit or currency change in the export would break this
+   [ok  ] no_negative_net_revenue: observed=0 threshold=0 
+   [ok  ] pending_status_share: observed=0.10539323754873739 threshold=0.25 pending lines are counted as booked revenue
+   [ok  ] orders_have_purchase_events: observed=0.0 threshold=0.01 
+   [ok  ] order_ts_within_2_min_of_purchase_event: observed=0.0 threshold=0.001 catches a new clock fault or a wrong correction window
+   [ok  ] applied_corrections_landed: observed=0 threshold=0 
+   [warn] corrections_needing_finance_follow_up: observed=5 threshold=0 orphan or conflicting rows; listed in curated.finance_corrections
+   [ok  ] no_unexplained_days_without_events: observed=0 threshold=0 
+[rebuild-20261216T104509Z-d778e5] <- reconcile_and_quality_gate 29.5s
+[rebuild-20261216T104509Z-d778e5] -> marts
+[rebuild-20261216T104509Z-d778e5] <- marts 45.1s
+[rebuild-20261216T104509Z-d778e5] -> reconcile_marts
+   [ok  ] marts_reconcile_with_curated: curated 26,830,839 events = mart 26,830,702 + 137 outside the mart's hours; booked net GHS 2,846,164,193.20 in curated, hourly ALL row, categories and daily
+[rebuild-20261216T104509Z-d778e5] <- reconcile_marts 2.0s
+[rebuild-20261216T104509Z-d778e5] -> publish
+[rebuild-20261216T104509Z-d778e5] published 10 tables
+[rebuild-20261216T104509Z-d778e5] <- publish 1.9s
+[rebuild-20261216T104509Z-d778e5] succeeded in 374.9s
+=== p1-base32m exit=0 end=10:51:26 oom_after=0
+=== p2-hash start=10:51:27 oom_before=0
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 10:51:30 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 10:51:32 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 10:51:32 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:51:32 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 10:51:32 INFO ResourceUtils: ==============================================================
+26/12/16 10:51:32 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 10:51:32 INFO ResourceUtils: ==============================================================
+26/12/16 10:51:32 INFO SparkContext: Submitted application: kk-rebuild
+26/12/16 10:51:32 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 10:51:32 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 10:51:32 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 10:51:32 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 10:51:32 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:51:32 INFO Utils: Successfully started service 'sparkDriver' on port 46399.
+26/12/16 10:51:32 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 10:51:32 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 10:51:32 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 10:51:32 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 10:51:32 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 10:51:32 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-bfd8d330-c30c-4bb7-8875-8c6a23002e12
+26/12/16 10:51:32 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 10:51:32 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 10:51:32 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 10:51:32 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:46399/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797418292089
+26/12/16 10:51:32 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 10:51:32 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 10:51:33 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 10:51:33 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 10:51:33 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 10:51:33 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 10:51:33 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 10:51:33 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:51:33 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/16 10:51:33 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:51:33 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 10:51:33 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 10:51:33 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@27d97b78 for default.
+26/12/16 10:51:33 INFO Executor: Fetching spark://9e525cb7c904:46399/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797418292089
+26/12/16 10:51:33 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:46399 after 30 ms (0 ms spent in bootstraps)
+26/12/16 10:51:33 INFO Utils: Fetching spark://9e525cb7c904:46399/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-21a2bbe4-5731-4389-aaf3-bbfe1b3a04fe/userFiles-c253dc26-56ed-4ec7-bc1a-b6ab8075ab8a/fetchFileTemp7544506537444929998.tmp
+26/12/16 10:51:33 INFO Executor: Adding file:/tmp/spark-21a2bbe4-5731-4389-aaf3-bbfe1b3a04fe/userFiles-c253dc26-56ed-4ec7-bc1a-b6ab8075ab8a/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 10:51:33 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41255.
+26/12/16 10:51:33 INFO NettyBlockTransferService: Server created on 9e525cb7c904:41255
+26/12/16 10:51:33 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 10:51:33 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 41255, None)
+26/12/16 10:51:33 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:41255 with 2.8 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 41255, None)
+26/12/16 10:51:33 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 41255, None)
+26/12/16 10:51:33 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 41255, None)
+26/12/16 10:51:33 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797418293048/events_1_local-1797418293048.zstd
+26/12/16 10:51:39 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[rebuild-20261216T105143Z-055830] started (rebuild, profile=tuned, data=/home/jovyan/data/scale_0.25, env=bench)
+[rebuild-20261216T105143Z-055830] -> schema_migrations
+[rebuild-20261216T105143Z-055830] <- schema_migrations 0.8s
+[rebuild-20261216T105143Z-055830] -> discover_and_validate_sources
+[rebuild-20261216T105143Z-055830] <- discover_and_validate_sources 9.2s
+[rebuild-20261216T105143Z-055830] -> open_staging_branches
+[rebuild-20261216T105143Z-055830] <- open_staging_branches 0.1s
+[rebuild-20261216T105143Z-055830] -> reference
+[rebuild-20261216T105143Z-055830] <- reference 2.6s
+[rebuild-20261216T105143Z-055830] -> events
+[rebuild-20261216T105143Z-055830] <- events 230.6s
+[rebuild-20261216T105143Z-055830] -> order_lines
+[rebuild-20261216T105143Z-055830] <- order_lines 36.2s
+[rebuild-20261216T105143Z-055830] -> finance_corrections
+[rebuild-20261216T105143Z-055830] <- finance_corrections 13.2s
+[rebuild-20261216T105143Z-055830] -> reconcile_and_quality_gate
+   [ok  ] arrival_lateness_within_window: observed=4 threshold=10 a one-month reprocess only reads this many days of later arrivals
+   [ok  ] views_share_of_events: observed=0.7486963042788188 threshold=0.5 would collapse if event names changed again
+   [ok  ] event_price_within_list_price_band: observed=0.9994999294191094 threshold=0.99 shown price between 50% and 100% of list price
+   [ok  ] quarantine_rate_clickstream: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] quarantine_rate_orders: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] order_unit_price_matches_catalogue: observed=1.0 threshold=0.995 a unit or currency change in the export would break this
+   [ok  ] no_negative_net_revenue: observed=0 threshold=0 
+   [ok  ] pending_status_share: observed=0.10539323754873739 threshold=0.25 pending lines are counted as booked revenue
+   [ok  ] orders_have_purchase_events: observed=0.0 threshold=0.01 
+   [ok  ] order_ts_within_2_min_of_purchase_event: observed=0.0 threshold=0.001 catches a new clock fault or a wrong correction window
+   [ok  ] applied_corrections_landed: observed=0 threshold=0 
+   [warn] corrections_needing_finance_follow_up: observed=5 threshold=0 orphan or conflicting rows; listed in curated.finance_corrections
+   [ok  ] no_unexplained_days_without_events: observed=0 threshold=0 
+[rebuild-20261216T105143Z-055830] <- reconcile_and_quality_gate 28.7s
+[rebuild-20261216T105143Z-055830] -> marts
+[rebuild-20261216T105143Z-055830] <- marts 43.2s
+[rebuild-20261216T105143Z-055830] -> reconcile_marts
+   [ok  ] marts_reconcile_with_curated: curated 26,830,839 events = mart 26,830,702 + 137 outside the mart's hours; booked net GHS 2,846,164,193.20 in curated, hourly ALL row, categories and daily
+[rebuild-20261216T105143Z-055830] <- reconcile_marts 2.5s
+[rebuild-20261216T105143Z-055830] -> publish
+[rebuild-20261216T105143Z-055830] published 10 tables
+[rebuild-20261216T105143Z-055830] <- publish 1.8s
+[rebuild-20261216T105143Z-055830] succeeded in 372.0s
+=== p2-hash exit=0 end=10:57:59 oom_after=0
+=== p3-shuffle128 start=10:58:00 oom_before=0
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 10:58:03 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 10:58:05 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 10:58:05 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:58:05 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 10:58:05 INFO ResourceUtils: ==============================================================
+26/12/16 10:58:05 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 10:58:05 INFO ResourceUtils: ==============================================================
+26/12/16 10:58:05 INFO SparkContext: Submitted application: kk-rebuild
+26/12/16 10:58:05 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 10:58:05 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 10:58:05 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 10:58:05 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 10:58:05 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:58:06 INFO Utils: Successfully started service 'sparkDriver' on port 40715.
+26/12/16 10:58:06 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 10:58:06 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 10:58:06 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 10:58:06 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 10:58:06 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 10:58:06 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-3acd3279-38d4-4677-9488-aa0f4bc72625
+26/12/16 10:58:06 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 10:58:06 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 10:58:06 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 10:58:06 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:40715/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797418685604
+26/12/16 10:58:06 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 10:58:06 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 10:58:06 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 10:58:06 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 10:58:06 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 10:58:06 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 10:58:06 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 10:58:06 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:58:07 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/16 10:58:07 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:58:07 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 10:58:07 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 10:58:07 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@5e2fe76 for default.
+26/12/16 10:58:07 INFO Executor: Fetching spark://9e525cb7c904:40715/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797418685604
+26/12/16 10:58:07 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:40715 after 35 ms (0 ms spent in bootstraps)
+26/12/16 10:58:07 INFO Utils: Fetching spark://9e525cb7c904:40715/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-2ea3f13b-cb62-4872-89fa-32da30fafeb0/userFiles-71761f12-5c34-4388-9ba9-ed6858d1a1d4/fetchFileTemp11263883301236066657.tmp
+26/12/16 10:58:07 INFO Executor: Adding file:/tmp/spark-2ea3f13b-cb62-4872-89fa-32da30fafeb0/userFiles-71761f12-5c34-4388-9ba9-ed6858d1a1d4/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 10:58:07 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35755.
+26/12/16 10:58:07 INFO NettyBlockTransferService: Server created on 9e525cb7c904:35755
+26/12/16 10:58:07 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 10:58:07 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 35755, None)
+26/12/16 10:58:07 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:35755 with 2.8 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 35755, None)
+26/12/16 10:58:07 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 35755, None)
+26/12/16 10:58:07 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 35755, None)
+26/12/16 10:58:07 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797418686863/events_1_local-1797418686863.zstd
+26/12/16 10:58:12 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[rebuild-20261216T105817Z-374832] started (rebuild, profile=tuned, data=/home/jovyan/data/scale_0.25, env=bench)
+[rebuild-20261216T105817Z-374832] -> schema_migrations
+[rebuild-20261216T105817Z-374832] <- schema_migrations 1.1s
+[rebuild-20261216T105817Z-374832] -> discover_and_validate_sources
+[rebuild-20261216T105817Z-374832] <- discover_and_validate_sources 10.8s
+[rebuild-20261216T105817Z-374832] -> open_staging_branches
+[rebuild-20261216T105817Z-374832] <- open_staging_branches 0.1s
+[rebuild-20261216T105817Z-374832] -> reference
+[rebuild-20261216T105817Z-374832] <- reference 2.8s
+[rebuild-20261216T105817Z-374832] -> events
+[rebuild-20261216T105817Z-374832] <- events 236.1s
+[rebuild-20261216T105817Z-374832] -> order_lines
+[rebuild-20261216T105817Z-374832] <- order_lines 37.2s
+[rebuild-20261216T105817Z-374832] -> finance_corrections
+[rebuild-20261216T105817Z-374832] <- finance_corrections 16.8s
+[rebuild-20261216T105817Z-374832] -> reconcile_and_quality_gate
+   [ok  ] arrival_lateness_within_window: observed=4 threshold=10 a one-month reprocess only reads this many days of later arrivals
+   [ok  ] views_share_of_events: observed=0.7486963042788188 threshold=0.5 would collapse if event names changed again
+   [ok  ] event_price_within_list_price_band: observed=0.9994999294191094 threshold=0.99 shown price between 50% and 100% of list price
+   [ok  ] quarantine_rate_clickstream: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] quarantine_rate_orders: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] order_unit_price_matches_catalogue: observed=1.0 threshold=0.995 a unit or currency change in the export would break this
+   [ok  ] no_negative_net_revenue: observed=0 threshold=0 
+   [ok  ] pending_status_share: observed=0.10539323754873739 threshold=0.25 pending lines are counted as booked revenue
+   [ok  ] orders_have_purchase_events: observed=0.0 threshold=0.01 
+   [ok  ] order_ts_within_2_min_of_purchase_event: observed=0.0 threshold=0.001 catches a new clock fault or a wrong correction window
+   [ok  ] applied_corrections_landed: observed=0 threshold=0 
+   [warn] corrections_needing_finance_follow_up: observed=5 threshold=0 orphan or conflicting rows; listed in curated.finance_corrections
+   [ok  ] no_unexplained_days_without_events: observed=0 threshold=0 
+[rebuild-20261216T105817Z-374832] <- reconcile_and_quality_gate 28.7s
+[rebuild-20261216T105817Z-374832] -> marts
+[rebuild-20261216T105817Z-374832] <- marts 43.8s
+[rebuild-20261216T105817Z-374832] -> reconcile_marts
+   [ok  ] marts_reconcile_with_curated: curated 26,830,839 events = mart 26,830,702 + 137 outside the mart's hours; booked net GHS 2,846,164,193.20 in curated, hourly ALL row, categories and daily
+[rebuild-20261216T105817Z-374832] <- reconcile_marts 2.4s
+[rebuild-20261216T105817Z-374832] -> publish
+[rebuild-20261216T105817Z-374832] published 10 tables
+[rebuild-20261216T105817Z-374832] <- publish 2.6s
+[rebuild-20261216T105817Z-374832] succeeded in 385.9s
+=== p3-shuffle128 exit=0 end=11:04:44 oom_after=0
+=== p4-hash-shuffle128 start=11:04:46 oom_before=0
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 11:04:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 11:04:51 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 11:04:51 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 11:04:51 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 11:04:51 INFO ResourceUtils: ==============================================================
+26/12/16 11:04:51 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 11:04:51 INFO ResourceUtils: ==============================================================
+26/12/16 11:04:51 INFO SparkContext: Submitted application: kk-rebuild
+26/12/16 11:04:51 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 11:04:51 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 11:04:51 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 11:04:51 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 11:04:51 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 11:04:51 INFO Utils: Successfully started service 'sparkDriver' on port 36411.
+26/12/16 11:04:51 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 11:04:51 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 11:04:51 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 11:04:51 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 11:04:51 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 11:04:51 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-ff33890b-6761-4e18-8b87-dd141ff8f9f7
+26/12/16 11:04:51 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 11:04:52 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 11:04:52 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 11:04:52 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:36411/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797419091265
+26/12/16 11:04:52 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 11:04:52 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 11:04:52 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 11:04:52 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 11:04:52 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 11:04:52 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 11:04:52 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 11:04:52 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 11:04:52 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/16 11:04:52 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 11:04:52 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 11:04:52 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 11:04:52 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@27d97b78 for default.
+26/12/16 11:04:52 INFO Executor: Fetching spark://9e525cb7c904:36411/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797419091265
+26/12/16 11:04:52 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:36411 after 36 ms (0 ms spent in bootstraps)
+26/12/16 11:04:52 INFO Utils: Fetching spark://9e525cb7c904:36411/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-a8908325-3b93-421d-acf2-05400c67f015/userFiles-4dc4eaf6-1424-49e2-b727-92e7e4cad5db/fetchFileTemp396923414051816828.tmp
+26/12/16 11:04:52 INFO Executor: Adding file:/tmp/spark-a8908325-3b93-421d-acf2-05400c67f015/userFiles-4dc4eaf6-1424-49e2-b727-92e7e4cad5db/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 11:04:52 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35787.
+26/12/16 11:04:52 INFO NettyBlockTransferService: Server created on 9e525cb7c904:35787
+26/12/16 11:04:52 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 11:04:52 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 35787, None)
+26/12/16 11:04:52 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:35787 with 2.8 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 35787, None)
+26/12/16 11:04:52 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 35787, None)
+26/12/16 11:04:52 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 35787, None)
+26/12/16 11:04:53 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797419092277/events_1_local-1797419092277.zstd
+26/12/16 11:04:58 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[rebuild-20261216T110502Z-37f7ff] started (rebuild, profile=tuned, data=/home/jovyan/data/scale_0.25, env=bench)
+[rebuild-20261216T110502Z-37f7ff] -> schema_migrations
+[rebuild-20261216T110502Z-37f7ff] <- schema_migrations 0.6s
+[rebuild-20261216T110502Z-37f7ff] -> discover_and_validate_sources
+[rebuild-20261216T110502Z-37f7ff] <- discover_and_validate_sources 9.2s
+[rebuild-20261216T110502Z-37f7ff] -> open_staging_branches
+[rebuild-20261216T110502Z-37f7ff] <- open_staging_branches 0.1s
+[rebuild-20261216T110502Z-37f7ff] -> reference
+[rebuild-20261216T110502Z-37f7ff] <- reference 2.8s
+[rebuild-20261216T110502Z-37f7ff] -> events
+[rebuild-20261216T110502Z-37f7ff] <- events 250.5s
+[rebuild-20261216T110502Z-37f7ff] -> order_lines
+[rebuild-20261216T110502Z-37f7ff] <- order_lines 39.5s
+[rebuild-20261216T110502Z-37f7ff] -> finance_corrections
+[rebuild-20261216T110502Z-37f7ff] <- finance_corrections 18.2s
+[rebuild-20261216T110502Z-37f7ff] -> reconcile_and_quality_gate
+   [ok  ] arrival_lateness_within_window: observed=4 threshold=10 a one-month reprocess only reads this many days of later arrivals
+   [ok  ] views_share_of_events: observed=0.7486963042788188 threshold=0.5 would collapse if event names changed again
+   [ok  ] event_price_within_list_price_band: observed=0.9994999294191094 threshold=0.99 shown price between 50% and 100% of list price
+   [ok  ] quarantine_rate_clickstream: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] quarantine_rate_orders: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] order_unit_price_matches_catalogue: observed=1.0 threshold=0.995 a unit or currency change in the export would break this
+   [ok  ] no_negative_net_revenue: observed=0 threshold=0 
+   [ok  ] pending_status_share: observed=0.10539323754873739 threshold=0.25 pending lines are counted as booked revenue
+   [ok  ] orders_have_purchase_events: observed=0.0 threshold=0.01 
+   [ok  ] order_ts_within_2_min_of_purchase_event: observed=0.0 threshold=0.001 catches a new clock fault or a wrong correction window
+   [ok  ] applied_corrections_landed: observed=0 threshold=0 
+   [warn] corrections_needing_finance_follow_up: observed=5 threshold=0 orphan or conflicting rows; listed in curated.finance_corrections
+   [ok  ] no_unexplained_days_without_events: observed=0 threshold=0 
+[rebuild-20261216T110502Z-37f7ff] <- reconcile_and_quality_gate 29.3s
+[rebuild-20261216T110502Z-37f7ff] -> marts
+[rebuild-20261216T110502Z-37f7ff] <- marts 44.3s
+[rebuild-20261216T110502Z-37f7ff] -> reconcile_marts
+   [ok  ] marts_reconcile_with_curated: curated 26,830,839 events = mart 26,830,702 + 137 outside the mart's hours; booked net GHS 2,846,164,193.20 in curated, hourly ALL row, categories and daily
+[rebuild-20261216T110502Z-37f7ff] <- reconcile_marts 2.0s
+[rebuild-20261216T110502Z-37f7ff] -> publish
+[rebuild-20261216T110502Z-37f7ff] published 10 tables
+[rebuild-20261216T110502Z-37f7ff] <- publish 1.8s
+[rebuild-20261216T110502Z-37f7ff] succeeded in 401.2s
+=== p4-hash-shuffle128 exit=0 end=11:11:45 oom_after=0
+=== p5-base32m-again start=11:11:46 oom_before=0
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 11:11:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 11:11:51 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 11:11:51 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 11:11:51 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 11:11:51 INFO ResourceUtils: ==============================================================
+26/12/16 11:11:51 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 11:11:51 INFO ResourceUtils: ==============================================================
+26/12/16 11:11:51 INFO SparkContext: Submitted application: kk-rebuild
+26/12/16 11:11:51 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 11:11:51 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 11:11:51 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 11:11:51 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 11:11:51 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 11:11:52 INFO Utils: Successfully started service 'sparkDriver' on port 43045.
+26/12/16 11:11:52 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 11:11:52 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 11:11:52 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 11:11:52 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 11:11:52 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 11:11:52 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-4f30d541-ca67-4e49-8605-d9a42a576f34
+26/12/16 11:11:52 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 11:11:52 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 11:11:52 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 11:11:52 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:43045/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797419511624
+26/12/16 11:11:52 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 11:11:52 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 11:11:52 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 11:11:52 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 11:11:52 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 11:11:52 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 11:11:52 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 11:11:52 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 11:11:52 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/16 11:11:52 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 11:11:52 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 11:11:52 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 11:11:52 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@4e65c85e for default.
+26/12/16 11:11:52 INFO Executor: Fetching spark://9e525cb7c904:43045/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797419511624
+26/12/16 11:11:53 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:43045 after 40 ms (0 ms spent in bootstraps)
+26/12/16 11:11:53 INFO Utils: Fetching spark://9e525cb7c904:43045/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-b7df9d6e-7ac6-4692-9272-d9118e1f53ef/userFiles-d593ef7d-5e9f-4603-8280-7117058b2591/fetchFileTemp3954854534816036126.tmp
+26/12/16 11:11:53 INFO Executor: Adding file:/tmp/spark-b7df9d6e-7ac6-4692-9272-d9118e1f53ef/userFiles-d593ef7d-5e9f-4603-8280-7117058b2591/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 11:11:53 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 37907.
+26/12/16 11:11:53 INFO NettyBlockTransferService: Server created on 9e525cb7c904:37907
+26/12/16 11:11:53 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 11:11:53 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 37907, None)
+26/12/16 11:11:53 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:37907 with 2.8 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 37907, None)
+26/12/16 11:11:53 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 37907, None)
+26/12/16 11:11:53 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 37907, None)
+26/12/16 11:11:53 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797419512796/events_1_local-1797419512796.zstd
+26/12/16 11:11:58 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[rebuild-20261216T111202Z-56b26f] started (rebuild, profile=tuned, data=/home/jovyan/data/scale_0.25, env=bench)
+[rebuild-20261216T111202Z-56b26f] -> schema_migrations
+[rebuild-20261216T111202Z-56b26f] <- schema_migrations 0.8s
+[rebuild-20261216T111202Z-56b26f] -> discover_and_validate_sources
+[rebuild-20261216T111202Z-56b26f] <- discover_and_validate_sources 8.2s
+[rebuild-20261216T111202Z-56b26f] -> open_staging_branches
+[rebuild-20261216T111202Z-56b26f] <- open_staging_branches 0.1s
+[rebuild-20261216T111202Z-56b26f] -> reference
+[rebuild-20261216T111202Z-56b26f] <- reference 2.8s
+[rebuild-20261216T111202Z-56b26f] -> events
+[rebuild-20261216T111202Z-56b26f] <- events 236.9s
+[rebuild-20261216T111202Z-56b26f] -> order_lines
+[rebuild-20261216T111202Z-56b26f] <- order_lines 38.3s
+[rebuild-20261216T111202Z-56b26f] -> finance_corrections
+[rebuild-20261216T111202Z-56b26f] <- finance_corrections 13.5s
+[rebuild-20261216T111202Z-56b26f] -> reconcile_and_quality_gate
+   [ok  ] arrival_lateness_within_window: observed=4 threshold=10 a one-month reprocess only reads this many days of later arrivals
+   [ok  ] views_share_of_events: observed=0.7486963042788188 threshold=0.5 would collapse if event names changed again
+   [ok  ] event_price_within_list_price_band: observed=0.9994999294191094 threshold=0.99 shown price between 50% and 100% of list price
+   [ok  ] quarantine_rate_clickstream: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] quarantine_rate_orders: observed=0.0 threshold=0.001 0 rows quarantined
+   [ok  ] order_unit_price_matches_catalogue: observed=1.0 threshold=0.995 a unit or currency change in the export would break this
+   [ok  ] no_negative_net_revenue: observed=0 threshold=0 
+   [ok  ] pending_status_share: observed=0.10539323754873739 threshold=0.25 pending lines are counted as booked revenue
+   [ok  ] orders_have_purchase_events: observed=0.0 threshold=0.01 
+   [ok  ] order_ts_within_2_min_of_purchase_event: observed=0.0 threshold=0.001 catches a new clock fault or a wrong correction window
+   [ok  ] applied_corrections_landed: observed=0 threshold=0 
+   [warn] corrections_needing_finance_follow_up: observed=5 threshold=0 orphan or conflicting rows; listed in curated.finance_corrections
+   [ok  ] no_unexplained_days_without_events: observed=0 threshold=0 
+[rebuild-20261216T111202Z-56b26f] <- reconcile_and_quality_gate 27.1s
+[rebuild-20261216T111202Z-56b26f] -> marts
+[rebuild-20261216T111202Z-56b26f] <- marts 41.2s
+[rebuild-20261216T111202Z-56b26f] -> reconcile_marts
+   [ok  ] marts_reconcile_with_curated: curated 26,830,839 events = mart 26,830,702 + 137 outside the mart's hours; booked net GHS 2,846,164,193.20 in curated, hourly ALL row, categories and daily
+[rebuild-20261216T111202Z-56b26f] <- reconcile_marts 1.9s
+[rebuild-20261216T111202Z-56b26f] -> publish
+[rebuild-20261216T111202Z-56b26f] published 10 tables
+[rebuild-20261216T111202Z-56b26f] <- publish 1.7s
+[rebuild-20261216T111202Z-56b26f] succeeded in 375.4s
+=== p5-base32m-again exit=0 end=11:18:20 oom_after=0

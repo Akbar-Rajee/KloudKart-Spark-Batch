@@ -1,0 +1,219 @@
+{
+  "run_id": "reprocess_month-20261217T084723Z-1ee10d",
+  "job": "reprocess_month",
+  "status": "succeeded",
+  "message": null,
+  "args": {
+    "command": "month",
+    "profile": "tuned",
+    "conf": null,
+    "month": "2026-03"
+  },
+  "profile": "tuned",
+  "data_root": "/home/jovyan/data/history",
+  "env": "prod",
+  "started_at": "2026-12-17T08:47:23.120256+00:00",
+  "seconds": 200.57,
+  "phases": [
+    {
+      "phase": "schema_migrations",
+      "seconds": 0.89
+    },
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 9.9
+    },
+    {
+      "phase": "open_staging_branches",
+      "seconds": 0.15
+    },
+    {
+      "phase": "reference",
+      "seconds": 2.75
+    },
+    {
+      "phase": "events",
+      "seconds": 74.13
+    },
+    {
+      "phase": "order_lines",
+      "seconds": 22.44
+    },
+    {
+      "phase": "finance_corrections",
+      "seconds": 29.99
+    },
+    {
+      "phase": "reconcile_and_quality_gate",
+      "seconds": 22.67
+    },
+    {
+      "phase": "marts",
+      "seconds": 30.91
+    },
+    {
+      "phase": "reconcile_marts",
+      "seconds": 1.52
+    },
+    {
+      "phase": "publish",
+      "seconds": 2.12
+    }
+  ],
+  "facts": {
+    "memory_guards": {
+      "MaxDirectMemorySize": "268435456",
+      "MaxMetaspaceSize": "268435456",
+      "ReservedCodeCacheSize": "134217728",
+      "ThreadStackSize": "512",
+      "UseG1GC": "true",
+      "MaxHeapSize": "4294967296",
+      "env:MALLOC_ARENA_MAX": "2",
+      "python_env:MALLOC_ARENA_MAX": "2",
+      "guards": "on"
+    },
+    "migrations_applied": [],
+    "min_free_disk_gb": 965.02,
+    "raw_files": {
+      "clickstream": 9233,
+      "orders": 25
+    },
+    "event_files_read": 42,
+    "dedupe_strategy": "keyed",
+    "dedupe_key": "id",
+    "duplicated_event_ids": 0,
+    "files_holding_copies": 0,
+    "files_holding_copies_sample": [],
+    "events_max_days_late_read": 4,
+    "events_raw_rows_read": 6758961,
+    "reconciliation_raw": {
+      "clickstream": {
+        "2026-03": {
+          "raw_rows": 4944371
+        }
+      },
+      "orders": {
+        "2026-03": {
+          "raw_rows": 233317
+        }
+      }
+    },
+    "rows_read_for_other_months": {
+      "clickstream": 1814590,
+      "orders": 439858
+    },
+    "order_files_read": 3,
+    "order_raw_rows_read": 673175,
+    "correction_outcomes": {
+      "applied": 1852,
+      "no_matching_order_line": 5,
+      "duplicate_in_file": 2
+    },
+    "corrections_applied_in_scope": 1852,
+    "corrections_snapshots": {
+      "before": 5681047318738728679,
+      "after": 790813416632886885
+    },
+    "reconciliation_totals": {
+      "clickstream": {
+        "raw_rows": 4944371,
+        "curated_rows": 4944371,
+        "duplicates_removed": 0,
+        "duplicate_copies_in_quarantine": 0,
+        "unexplained": 0
+      },
+      "orders": {
+        "raw_rows": 233317,
+        "curated_rows": 233317,
+        "duplicates_removed": 0,
+        "duplicate_copies_in_quarantine": 0,
+        "unexplained": 0
+      }
+    },
+    "dq_failed": [],
+    "bulk_status_changed": 0,
+    "bulk_buyers": [
+      100001
+    ],
+    "mart_reconciliation": {
+      "curated_events": 4944371,
+      "mart_events": 4944371,
+      "events_outside_mart_hours": 0,
+      "booked_net_ghs": "435850247.52",
+      "problems": []
+    },
+    "tags_created": [
+      "finance-2026-09-18-2026-03-before",
+      "finance-2026-09-18-2026-03-after",
+      "corrections-before",
+      "corrections-after"
+    ]
+  },
+  "published": {
+    "lake.curated.events": 2593857981981252676,
+    "lake.curated.order_lines": 790813416632886885,
+    "lake.curated.products": 7955335401358891298,
+    "lake.curated.promotions": 6598156788262466127,
+    "lake.curated.finance_corrections": 4790755395446608328,
+    "lake.curated.quarantine": 501007229485850023,
+    "lake.marts.hourly_activity": 8723466837250559609,
+    "lake.marts.promo_performance": 4970483208376439887,
+    "lake.marts.promo_baseline_days": 7578574141019989250,
+    "lake.marts.daily_category_activity": 6549024501955051022
+  },
+  "spark_app_id": "local-1797497232598",
+  "spark_conf": {
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "32m",
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  },
+  "code": {
+    "commit": "7bc5d02aac51",
+    "uncommitted_changes": [
+      "kk.py",
+      "spark-defaults.conf",
+      "src/bench/duckdb_pipeline.py",
+      "src/bench/layout.py",
+      "src/bench/skew.py",
+      "src/bench/stage_report.py",
+      "src/kloudkart/events.py",
+      "src/kloudkart/jobs/build.py",
+      "src/kloudkart/jobs/iceberg_evidence.py",
+      "src/kloudkart/jobs/impact.py",
+      "src/kloudkart/jobs/maintenance.py",
+      "src/kloudkart/jobs/profile.py",
+      "src/kloudkart/jobs/status.py",
+      "src/kloudkart/marts.py",
+      "src/kloudkart/migrations.py",
+      "src/kloudkart/orders.py",
+      "src/kloudkart/pipeline.py",
+      "src/kloudkart/quality.py",
+      "src/kloudkart/runs.py",
+      "src/kloudkart/session.py",
+      "src/kloudkart/sources.py",
+      "src/main.py"
+    ]
+  }
+}

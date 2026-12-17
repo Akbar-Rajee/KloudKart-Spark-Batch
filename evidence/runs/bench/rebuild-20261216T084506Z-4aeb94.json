@@ -1,0 +1,338 @@
+{
+  "run_id": "rebuild-20261216T084506Z-4aeb94",
+  "job": "rebuild",
+  "status": "succeeded",
+  "message": null,
+  "args": {
+    "command": "rebuild",
+    "profile": "tuned",
+    "conf": null
+  },
+  "profile": "tuned",
+  "data_root": "/home/jovyan/data/scale_0.25",
+  "env": "bench",
+  "started_at": "2026-12-16T08:45:06.736214+00:00",
+  "seconds": 542.29,
+  "phases": [
+    {
+      "phase": "schema_migrations",
+      "seconds": 1.06
+    },
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 10.88
+    },
+    {
+      "phase": "open_staging_branches",
+      "seconds": 0.15
+    },
+    {
+      "phase": "reference",
+      "seconds": 3.6
+    },
+    {
+      "phase": "events",
+      "seconds": 377.61
+    },
+    {
+      "phase": "order_lines",
+      "seconds": 45.34
+    },
+    {
+      "phase": "finance_corrections",
+      "seconds": 17.03
+    },
+    {
+      "phase": "reconcile_and_quality_gate",
+      "seconds": 32.72
+    },
+    {
+      "phase": "marts",
+      "seconds": 45.19
+    },
+    {
+      "phase": "reconcile_marts",
+      "seconds": 2.5
+    },
+    {
+      "phase": "publish",
+      "seconds": 1.81
+    }
+  ],
+  "facts": {
+    "min_free_disk_gb": 997.83,
+    "migrations_applied": [],
+    "raw_files": {
+      "clickstream": 9201,
+      "orders": 25
+    },
+    "event_files_read": 9201,
+    "dedupe_strategy": "keyed",
+    "dedupe_key": "id",
+    "duplicated_event_ids": 131988,
+    "files_holding_dropped_copies": [
+      "clickstream/ingest_date=2026-02-16/part-00001-resend.parquet"
+    ],
+    "events_raw_rows_read": 26962827,
+    "reconciliation_raw": {
+      "clickstream": {
+        "2024-09": {
+          "raw_rows": 17
+        },
+        "2024-10": {
+          "raw_rows": 800962
+        },
+        "2024-11": {
+          "raw_rows": 854868
+        },
+        "2025-01": {
+          "raw_rows": 830735
+        },
+        "2025-02": {
+          "raw_rows": 833473
+        },
+        "2025-03": {
+          "raw_rows": 944572
+        },
+        "2025-05": {
+          "raw_rows": 995180
+        },
+        "2025-07": {
+          "raw_rows": 976849
+        },
+        "2025-11": {
+          "raw_rows": 1171734
+        },
+        "2025-12": {
+          "raw_rows": 1707264
+        },
+        "2026-02": {
+          "raw_rows": 1233609
+        },
+        "2026-03": {
+          "raw_rows": 1230089
+        },
+        "2026-04": {
+          "raw_rows": 1221903
+        },
+        "2026-08": {
+          "raw_rows": 1374055
+        },
+        "2026-09": {
+          "raw_rows": 1352037
+        },
+        "2026-10": {
+          "raw_rows": 137
+        },
+        "2025-04": {
+          "raw_rows": 930085
+        },
+        "2026-06": {
+          "raw_rows": 1281005
+        },
+        "2026-07": {
+          "raw_rows": 1348651
+        },
+        "2024-12": {
+          "raw_rows": 1245848
+        },
+        "2025-06": {
+          "raw_rows": 972012
+        },
+        "2025-08": {
+          "raw_rows": 1064427
+        },
+        "2025-09": {
+          "raw_rows": 1050825
+        },
+        "2025-10": {
+          "raw_rows": 1123575
+        },
+        "2026-01": {
+          "raw_rows": 1121146
+        },
+        "2026-05": {
+          "raw_rows": 1297769
+        }
+      },
+      "orders": {
+        "2025-05": {
+          "raw_rows": 47112
+        },
+        "2024-12": {
+          "raw_rows": 59572
+        },
+        "2025-03": {
+          "raw_rows": 44870
+        },
+        "2025-06": {
+          "raw_rows": 46435
+        },
+        "2025-04": {
+          "raw_rows": 44148
+        },
+        "2024-11": {
+          "raw_rows": 40099
+        },
+        "2025-01": {
+          "raw_rows": 39415
+        },
+        "2025-02": {
+          "raw_rows": 39711
+        },
+        "2024-10": {
+          "raw_rows": 37619
+        },
+        "2026-09": {
+          "raw_rows": 63787
+        },
+        "2026-08": {
+          "raw_rows": 65413
+        },
+        "2026-07": {
+          "raw_rows": 63902
+        },
+        "2025-12": {
+          "raw_rows": 81153
+        },
+        "2026-04": {
+          "raw_rows": 57494
+        },
+        "2026-03": {
+          "raw_rows": 57904
+        },
+        "2026-06": {
+          "raw_rows": 61261
+        },
+        "2026-05": {
+          "raw_rows": 61226
+        },
+        "2025-10": {
+          "raw_rows": 52682
+        },
+        "2026-01": {
+          "raw_rows": 52898
+        },
+        "2025-11": {
+          "raw_rows": 109894
+        },
+        "2026-02": {
+          "raw_rows": 51982
+        },
+        "2025-09": {
+          "raw_rows": 50276
+        },
+        "2025-08": {
+          "raw_rows": 50111
+        },
+        "2025-07": {
+          "raw_rows": 46055
+        }
+      }
+    },
+    "rows_read_for_other_months": {
+      "clickstream": 0,
+      "orders": 0
+    },
+    "order_raw_rows_read": 1325019,
+    "correction_outcomes": {
+      "applied": 472,
+      "no_matching_order_line": 5,
+      "duplicate_in_file": 2
+    },
+    "corrections_applied_in_scope": 472,
+    "corrections_snapshots": {
+      "before": 280272387553092002,
+      "after": 2140306685645028152
+    },
+    "reconciliation_totals": {
+      "clickstream": {
+        "raw_rows": 26962827,
+        "curated_rows": 26830839,
+        "duplicates_removed": 131988,
+        "duplicate_copies_in_quarantine": 131988,
+        "unexplained": 0
+      },
+      "orders": {
+        "raw_rows": 1325019,
+        "curated_rows": 1270072,
+        "duplicates_removed": 54947,
+        "duplicate_copies_in_quarantine": 54947,
+        "unexplained": 0
+      }
+    },
+    "dq_failed": [],
+    "bulk_buyers": [
+      71000,
+      100001
+    ],
+    "mart_reconciliation": {
+      "curated_events": 26830839,
+      "mart_events": 26830702,
+      "events_outside_mart_hours": 137,
+      "booked_net_ghs": "2846164193.20",
+      "problems": []
+    },
+    "tags_created": [
+      "finance-2026-09-18-before",
+      "finance-2026-09-18-after",
+      "corrections-before",
+      "corrections-after"
+    ]
+  },
+  "published": {
+    "lake.bench_curated.events": 8430378446401603049,
+    "lake.bench_curated.order_lines": 2140306685645028152,
+    "lake.bench_curated.products": 1760823059626299884,
+    "lake.bench_curated.promotions": 2748784459298995731,
+    "lake.bench_curated.finance_corrections": 3349922205896206845,
+    "lake.bench_curated.quarantine": 1965100292700429391,
+    "lake.bench_marts.hourly_activity": 7787820465198898534,
+    "lake.bench_marts.promo_performance": 8130106621508774215,
+    "lake.bench_marts.promo_baseline_days": 4857365469190782754,
+    "lake.bench_marts.daily_category_activity": 4949430043080335054
+  },
+  "spark_app_id": "local-1797410691608",
+  "spark_conf": {
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  },
+  "code": {
+    "commit": "7bc5d02aac51",
+    "uncommitted_changes": [
+      "spark-defaults.conf",
+      "src/kloudkart/events.py",
+      "src/kloudkart/jobs/build.py",
+      "src/kloudkart/jobs/status.py",
+      "src/kloudkart/orders.py",
+      "src/kloudkart/pipeline.py",
+      "src/kloudkart/quality.py",
+      "src/kloudkart/runs.py",
+      "src/kloudkart/sources.py",
+      "src/main.py"
+    ]
+  }
+}

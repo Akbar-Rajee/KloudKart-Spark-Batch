@@ -1,0 +1,6 @@
+1 decode all columns + file join: 48.7s
+1b decode again (warm cache): 33.3s
+2 + content hash: 29.0s
+3 narrow key cols only: 10.8s
+4 + validation (reject reasons): 48.1s
+5 key scan aggregate: 72.5s

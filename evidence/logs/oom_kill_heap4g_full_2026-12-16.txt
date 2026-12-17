@@ -1,0 +1,18 @@
+# Container memory kill evidence, full rebuild with the lab's 4g heap (16 December 2026)
+# run: rebuild-20261216T092454Z-9c043b, --conf spark.sql.adaptive.advisoryPartitionSizeInBytes=32m
+=== full-adv32m start=09:24:36 oom_kills_before=0
+=== full-adv32m exit=137 end=09:44:40 oom_kills_after=1
+-- /sys/fs/cgroup/memory.events after the run
+low 0
+high 0
+max 246497
+oom 2
+oom_kill 1
+oom_group_kill 0
+-- memory.max 6442450944
+-- memory.peak (since container start) 6442532864
+-- docker inspect: OOMKilled=true restarts=0
+-- highest sampled anon memory (MB), from memory_full_rebuild_adv32m_2026-12-16.tsv
+09:41:33	6126	5725	318	5254	425	0
+09:41:08	6143	5746	311	5252	454	0
+09:44:40	6068	5936	1	0	636	1

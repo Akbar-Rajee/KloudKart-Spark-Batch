@@ -1,0 +1,6 @@
+clickstream/legacy read event_id only: 0.8s (3.9, 0.8)
+clickstream/legacy + _metadata.file_path: 1.4s (2.3, 1.4)
+clickstream/legacy + broadcast join on path: 1.9s (3.7, 1.9)
+clickstream/platform read event_id only: 7.2s (12.8, 7.2)
+clickstream/platform + _metadata.file_path: 5.6s (5.8, 5.6)
+clickstream/platform + broadcast join on path: 6.7s (6.7, 6.9)

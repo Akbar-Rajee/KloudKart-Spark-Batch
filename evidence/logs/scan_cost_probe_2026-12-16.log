@@ -1,0 +1,11 @@
+a narrow cols, no checks: 12.4s (runs 29.2, 12.4)
+b + reject_reason: 29.4s (runs 30.9, 29.4)
+c + period_month (date_format): 27.1s (runs 32.9, 27.1)
+d upper bound only: 11.1s (runs 14.9, 11.1)
+e period_month only, date_format: 11.1s (runs 13.3, 11.1)
+f period_month only, substring of string cast: 14.4s (runs 14.4, 14.7)
+g period_month only, year*100+month int: 9.7s (runs 11.0, 9.7)
+h product broadcast join only: 9.2s (runs 10.1, 9.2)
+i full key scan aggregate: 84.9s (runs 84.9)
+
+[exited with code 0]

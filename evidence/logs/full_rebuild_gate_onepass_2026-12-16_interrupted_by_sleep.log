@@ -1,0 +1,147 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 16:52:34 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 16:52:37 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 16:52:37 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 16:52:37 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 16:52:37 INFO ResourceUtils: ==============================================================
+26/12/16 16:52:37 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 16:52:37 INFO ResourceUtils: ==============================================================
+26/12/16 16:52:37 INFO SparkContext: Submitted application: kk-rebuild
+26/12/16 16:52:37 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 16:52:37 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 16:52:37 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 16:52:37 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 16:52:37 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 16:52:38 INFO Utils: Successfully started service 'sparkDriver' on port 46501.
+26/12/16 16:52:38 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 16:52:38 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 16:52:38 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 16:52:38 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 16:52:38 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 16:52:38 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-4b8888fd-10fc-4275-b502-f0abef2031a8
+26/12/16 16:52:38 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 16:52:38 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 16:52:38 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 16:52:38 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:46501/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797439957703
+26/12/16 16:52:38 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 16:52:38 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 16:52:38 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 16:52:38 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 16:52:38 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 16:52:38 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 16:52:38 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 16:52:38 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 16:52:38 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/16 16:52:38 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 16:52:38 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 16:52:38 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 16:52:38 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@27d97b78 for default.
+26/12/16 16:52:38 INFO Executor: Fetching spark://9e525cb7c904:46501/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797439957703
+26/12/16 16:52:38 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:46501 after 35 ms (0 ms spent in bootstraps)
+26/12/16 16:52:38 INFO Utils: Fetching spark://9e525cb7c904:46501/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-410067c9-a67f-415d-aa34-6a514c3c9925/userFiles-a8c81842-bf62-4d2d-bd84-398233c7df0f/fetchFileTemp18097968042644740675.tmp
+26/12/16 16:52:39 INFO Executor: Adding file:/tmp/spark-410067c9-a67f-415d-aa34-6a514c3c9925/userFiles-a8c81842-bf62-4d2d-bd84-398233c7df0f/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 16:52:39 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 40355.
+26/12/16 16:52:39 INFO NettyBlockTransferService: Server created on 9e525cb7c904:40355
+26/12/16 16:52:39 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 16:52:39 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 40355, None)
+26/12/16 16:52:39 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:40355 with 2.8 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 40355, None)
+26/12/16 16:52:39 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 40355, None)
+26/12/16 16:52:39 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 40355, None)
+26/12/16 16:52:39 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797439958675/events_1_local-1797439958675.zstd
+26/12/16 16:52:47 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[rebuild-20261216T165251Z-1f5cd9] started (rebuild, profile=tuned, data=/home/jovyan/data/history, env=prod)
+[rebuild-20261216T165251Z-1f5cd9] -> schema_migrations
+[rebuild-20261216T165251Z-1f5cd9] <- schema_migrations 1.5s
+[rebuild-20261216T165251Z-1f5cd9] -> discover_and_validate_sources
+[rebuild-20261216T165251Z-1f5cd9] <- discover_and_validate_sources 11.4s
+[rebuild-20261216T165251Z-1f5cd9] -> open_staging_branches
+[rebuild-20261216T165251Z-1f5cd9] <- open_staging_branches 0.1s
+[rebuild-20261216T165251Z-1f5cd9] -> reference
+[rebuild-20261216T165251Z-1f5cd9] <- reference 3.9s
+[rebuild-20261216T165251Z-1f5cd9] -> events
+26/12/16 17:45:35 ERROR OverwriteByExpressionExec: Data source write support IcebergBatchWrite(table=lake.curated.events, format=PARQUET) is aborting.
+26/12/16 17:45:35 WARN SparkWrite: Skipping cleanup of written files
+26/12/16 17:45:35 ERROR OverwriteByExpressionExec: Data source write support IcebergBatchWrite(table=lake.curated.events, format=PARQUET) aborted.
+26/12/16 17:45:36 ERROR ShuffleBlockFetcherIterator: Failed to create input stream from local block
+java.io.IOException: Error in reading FileSegmentManagedBuffer[file=/tmp/blockmgr-4b8888fd-10fc-4275-b502-f0abef2031a8/1f/shuffle_16_408_0.data,offset=2488590,length=2395506]
+	at org.apache.spark.network.buffer.FileSegmentManagedBuffer.createInputStream(FileSegmentManagedBuffer.java:110)
+	at org.apache.spark.storage.ShuffleBlockFetcherIterator.next(ShuffleBlockFetcherIterator.scala:878)
+	at org.apache.spark.storage.ShuffleBlockFetcherIterator.next(ShuffleBlockFetcherIterator.scala:86)
+	at org.apache.spark.util.CompletionIterator.next(CompletionIterator.scala:29)
+	at scala.collection.Iterator$$anon$10.nextCur(Iterator.scala:604)
+	at scala.collection.Iterator$$anon$10.hasNext(Iterator.scala:618)
+	at scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)
+	at org.apache.spark.util.CompletionIterator.hasNext(CompletionIterator.scala:31)
+	at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)
+	at scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)
+	at org.apache.spark.sql.execution.datasources.v2.WritingSparkTask$IteratorWithMetrics.hasNext(WriteToDataSourceV2Exec.scala:592)
+	at org.apache.spark.sql.connector.write.DataWriter.writeAll(DataWriter.java:107)
+	at org.apache.spark.sql.execution.datasources.v2.DataWritingSparkTask$.write(WriteToDataSourceV2Exec.scala:634)
+	at org.apache.spark.sql.execution.datasources.v2.WritingSparkTask.$anonfun$run$5(WriteToDataSourceV2Exec.scala:530)
+	at org.apache.spark.util.Utils$.tryWithSafeFinallyAndFailureCallbacks(Utils.scala:1337)
+	at org.apache.spark.sql.execution.datasources.v2.WritingSparkTask.run(WriteToDataSourceV2Exec.scala:582)
+	at org.apache.spark.sql.execution.datasources.v2.WritingSparkTask.run$(WriteToDataSourceV2Exec.scala:513)
+	at org.apache.spark.sql.execution.datasources.v2.DataWritingSparkTask$.run(WriteToDataSourceV2Exec.scala:631)
+	at org.apache.spark.sql.execution.datasources.v2.V2TableWriteExec.$anonfun$writeWithV2$2(WriteToDataSourceV2Exec.scala:454)
+	at org.apache.spark.scheduler.ResultTask.runTask(ResultTask.scala:93)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.FileNotFoundException: /tmp/blockmgr-4b8888fd-10fc-4275-b502-f0abef2031a8/1f/shuffle_16_408_0.data (No such file or directory)
+	at java.base/java.io.FileInputStream.open0(Native Method)
+	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
+	at org.apache.spark.network.buffer.FileSegmentManagedBuffer.createInputStream(FileSegmentManagedBuffer.java:99)
+	... 29 more
+26/12/16 17:45:36 ERROR Utils: Aborting task
+org.apache.spark.shuffle.FetchFailedException: Error in reading FileSegmentManagedBuffer[file=/tmp/blockmgr-4b8888fd-10fc-4275-b502-f0abef2031a8/1f/shuffle_16_408_0.data,offset=2488590,length=2395506]
+	at org.apache.spark.errors.SparkCoreErrors$.fetchFailedError(SparkCoreErrors.scala:426)
+	at org.apache.spark.storage.ShuffleBlockFetcherIterator.throwFetchFailedException(ShuffleBlockFetcherIterator.scala:1258)
+	at org.apache.spark.storage.ShuffleBlockFetcherIterator.next(ShuffleBlockFetcherIterator.scala:905)
+	at org.apache.spark.storage.ShuffleBlockFetcherIterator.next(ShuffleBlockFetcherIterator.scala:86)
+	at org.apache.spark.util.CompletionIterator.next(CompletionIterator.scala:29)
+	at scala.collection.Iterator$$anon$10.nextCur(Iterator.scala:604)
+	at scala.collection.Iterator$$anon$10.hasNext(Iterator.scala:618)
+	at scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)
+	at org.apache.spark.util.CompletionIterator.hasNext(CompletionIterator.scala:31)
+	at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)
+	at scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)
+	at org.apache.spark.sql.execution.datasources.v2.WritingSparkTask$IteratorWithMetrics.hasNext(WriteToDataSourceV2Exec.scala:592)
+	at org.apache.spark.sql.connector.write.DataWriter.writeAll(DataWriter.java:107)
+	at org.apache.spark.sql.execution.datasources.v2.DataWritingSparkTask$.write(WriteToDataSourceV2Exec.scala:634)
+	at org.apache.spark.sql.execution.datasources.v2.WritingSparkTask.$anonfun$run$5(WriteToDataSourceV2Exec.scala:530)
+	at org.apache.spark.util.Utils$.tryWithSafeFinallyAndFailureCallbacks(Utils.scala:1337)
+	at org.apache.spark.sql.execution.datasources.v2.WritingSparkTask.run(WriteToDataSourceV2Exec.scala:582)
+	at org.apache.spark.sql.execution.datasources.v2.WritingSparkTask.run$(WriteToDataSourceV2Exec.scala:513)
+	at org.apache.spark.sql.execution.datasources.v2.DataWritingSparkTask$.run(WriteToDataSourceV2Exec.scala:631)
+	at org.apache.spark.sql.execution.datasources.v2.V2TableWriteExec.$anonfun$writeWithV2$2(WriteToDataSourceV2Exec.scala:454)
+	at org.apache.spark.scheduler.ResultTask.runTask(ResultTask.scala:93)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.IOException: Error in reading FileSegmentManagedBuffer[file=/tmp/blockmgr-4b8888fd-10fc-4275-b502-f0abef2031a8/1f/shuffle_16_408_0.data,offset=2488590,length=2395506]
+	at org.apache.spark.network.buffer.FileSegmentManagedBuffer.createInputStream(FileSegmentManagedBuffer.java:110)
+	at org.apache.spark.storage.ShuffleBlockFetcherIterator.next(ShuffleBlockFetcherIterator.scala:878)
+	... 28 more
+Caused by: java.io.FileNotFoundException: /tmp/blockmgr-4b8888fd-10fc-4275-b502-f0abef2031a8/1f/shuffle_16_408_0.data (No such file or directory)
+	at java.base/java.io.FileInputStream.open0(Native Method)
+	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
+	at org.apache.spark.network.buffer.FileSegmentManagedBuffer.createInputStream(FileSegmentManagedBuffer.java:99)
+	... 29 more
+26/12/16 17:45:36 ERROR DataWritingSparkTask: Aborting commit for partition 9 (task 437, attempt 0, stage 64.0)

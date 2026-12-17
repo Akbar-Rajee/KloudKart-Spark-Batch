@@ -1,0 +1,128 @@
+10:09:29 app=local-1797415448038 done=29 failedStages=0 failedTasks=0 gc=10s oom=0 anon=5501MB java=5021MB | st40 57/89 shufW 1.56G spill 1.15G
+10:10:40 app=local-1797415448038 done=39 failedStages=0 failedTasks=0 gc=11s oom=0 anon=5637MB java=5075MB | st53 0/89 shufW 0.00G spill 0.00G
+10:11:51 app=local-1797415448038 done=39 failedStages=0 failedTasks=0 gc=13s oom=0 anon=3189MB java=2718MB | st53 5/89 shufW 0.90G spill 0.00G
+10:13:02 app=local-1797415448038 done=39 failedStages=0 failedTasks=0 gc=15s oom=0 anon=3206MB java=2736MB | st53 11/89 shufW 2.44G spill 0.00G
+10:14:13 app=local-1797415448038 done=39 failedStages=0 failedTasks=0 gc=16s oom=0 anon=3209MB java=2739MB | st53 50/89 shufW 4.24G spill 0.00G
+10:15:24 app=local-1797415448038 done=40 failedStages=0 failedTasks=0 gc=19s oom=0 anon=3455MB java=2985MB | st55 3/24 shufW 0.00G spill 0.00G
+10:16:35 app=local-1797415448038 done=40 failedStages=0 failedTasks=0 gc=21s oom=0 anon=3467MB java=2997MB | st55 8/24 shufW 0.00G spill 0.00G
+10:17:46 app=local-1797415448038 done=40 failedStages=0 failedTasks=0 gc=23s oom=0 anon=3547MB java=3076MB | st55 17/24 shufW 0.00G spill 0.00G
+10:18:58 app=local-1797415448038 done=45 failedStages=0 failedTasks=0 gc=25s oom=0 anon=3687MB java=3124MB | st60 1/4 shufW 0.00G spill 0.00G
+10:20:08 app=local-1797415448038 done=55 failedStages=0 failedTasks=0 gc=27s oom=0 anon=5739MB java=5171MB | st74 0/6 shufW 0.00G spill 0.00G
+10:21:19 app=local-1797415448038 done=79 failedStages=0 failedTasks=0 gc=29s oom=0 anon=5831MB java=5271MB | st124 0/1 shufW 0.00G spill 0.00G
+10:22:30 app=local-1797415448038 done=99 failedStages=0 failedTasks=0 gc=30s oom=0 anon=5416MB java=4856MB | 
+10:23:41 app=local-1797415448038 done=117 failedStages=0 failedTasks=0 gc=31s oom=0 anon=5531MB java=4971MB | st189 0/1 shufW 0.00G spill 0.00G | st187 4/8 shufW 0.05G spill 0.00G
+10:24:52 app=local-1797416674355 done=27 failedStages=0 failedTasks=0 gc=0s oom=0 anon=1099MB java=712MB | 
+10:26:06 app=local-1797416674355 done=29 failedStages=0 failedTasks=0 gc=3s oom=0 anon=5404MB java=4843MB | st40 3/89 shufW 0.24G spill 0.20G
+10:27:17 app=local-1797416674355 done=29 failedStages=0 failedTasks=0 gc=5s oom=0 anon=5367MB java=4898MB | st40 7/89 shufW 0.52G spill 0.44G
+10:28:28 app=local-1797416674355 done=29 failedStages=0 failedTasks=0 gc=7s oom=0 anon=5353MB java=4885MB | st40 13/89 shufW 1.06G spill 0.93G
+10:29:39 app=local-1797416674355 done=30 failedStages=0 failedTasks=0 gc=9s oom=0 anon=5380MB java=4912MB | st40 84/89 shufW 1.63G spill 1.15G
+10:30:50 app=local-1797416674355 done=39 failedStages=0 failedTasks=0 gc=10s oom=0 anon=4116MB java=3555MB | st53 0/89 shufW 0.00G spill 0.00G
+10:32:01 app=local-1797416674355 done=39 failedStages=0 failedTasks=0 gc=13s oom=0 anon=2899MB java=2430MB | st53 5/89 shufW 0.90G spill 0.00G
+10:33:12 app=local-1797416674355 done=39 failedStages=0 failedTasks=0 gc=15s oom=0 anon=2913MB java=2449MB | st53 13/89 shufW 2.93G spill 0.00G
+10:34:23 app=local-1797416674355 done=39 failedStages=0 failedTasks=0 gc=16s oom=0 anon=2914MB java=2446MB | st53 79/89 shufW 4.44G spill 0.00G
+10:35:34 app=local-1797416674355 done=40 failedStages=0 failedTasks=0 gc=19s oom=0 anon=3508MB java=3039MB | st55 4/24 shufW 0.00G spill 0.00G
+10:36:45 app=local-1797416674355 done=40 failedStages=0 failedTasks=0 gc=21s oom=0 anon=3508MB java=3039MB | st55 11/24 shufW 0.00G spill 0.00G
+10:37:56 app=local-1797416674355 done=40 failedStages=0 failedTasks=0 gc=23s oom=0 anon=3512MB java=3043MB | st55 19/24 shufW 0.00G spill 0.00G
+10:39:08 app=local-1797416674355 done=49 failedStages=0 failedTasks=0 gc=25s oom=0 anon=3735MB java=3173MB | 
+10:40:20 app=local-1797416674355 done=56 failedStages=0 failedTasks=0 gc=27s oom=0 anon=5697MB java=5228MB | st77 0/5 shufW 0.00G spill 0.00G
+10:41:31 app=local-1797416674355 done=79 failedStages=0 failedTasks=0 gc=28s oom=0 anon=5873MB java=5320MB | st124 0/1 shufW 0.00G spill 0.00G
+10:42:42 app=local-1797416674355 done=99 failedStages=0 failedTasks=0 gc=29s oom=0 anon=4828MB java=4268MB | st160 20/58 shufW 0.01G spill 0.00G | st159 4/8 shufW 0.01G spill 0.00G
+10:43:53 app=local-1797416674355 done=117 failedStages=0 failedTasks=0 gc=31s oom=0 anon=5050MB java=4491MB | st189 0/1 shufW 0.00G spill 0.00G | st187 4/8 shufW 0.05G spill 0.00G
+10:45:05 app=local-1797417897322 done=22 failedStages=0 failedTasks=0 gc=0s oom=0 anon=91MB java=0MB | 
+10:46:19 app=local-1797417897322 done=29 failedStages=0 failedTasks=0 gc=2s oom=0 anon=91MB java=0MB | st40 11/80 shufW 0.27G spill 0.00G
+10:47:30 app=local-1797417897322 done=39 failedStages=0 failedTasks=0 gc=3s oom=0 anon=91MB java=0MB | st53 5/80 shufW 0.32G spill 0.00G
+10:48:41 app=local-1797417897322 done=40 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st55 0/5 shufW 0.00G spill 0.00G
+10:49:52 app=local-1797417897322 done=70 failedStages=0 failedTasks=0 gc=6s oom=0 anon=91MB java=0MB | st94 28/64 shufW 0.00G spill 0.00G
+10:51:03 app=local-1797417897322 done=124 failedStages=0 failedTasks=0 gc=9s oom=0 anon=91MB java=0MB | 
+10:52:14 app=local-1797418293048 done=29 failedStages=0 failedTasks=0 gc=1s oom=0 anon=91MB java=0MB | st40 0/80 shufW 0.00G spill 0.00G
+10:53:32 app=local-1797418293048 done=39 failedStages=0 failedTasks=0 gc=3s oom=0 anon=91MB java=0MB | st53 0/80 shufW 0.00G spill 0.00G
+10:54:43 app=local-1797418293048 done=40 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st55 0/5 shufW 0.00G spill 0.00G
+10:55:54 app=local-1797418293048 done=51 failedStages=0 failedTasks=0 gc=8s oom=0 anon=91MB java=0MB | st68 4/9 shufW 0.00G spill 0.00G
+10:57:05 app=local-1797418293048 done=110 failedStages=0 failedTasks=0 gc=10s oom=0 anon=91MB java=0MB | st174 0/6 shufW 0.00G spill 0.00G
+10:58:16 app=local-1797418686863 done=22 failedStages=0 failedTasks=0 gc=0s oom=0 anon=91MB java=0MB | 
+10:59:30 app=local-1797418686863 done=29 failedStages=0 failedTasks=0 gc=2s oom=0 anon=91MB java=0MB | st40 15/80 shufW 0.34G spill 0.00G
+11:00:41 app=local-1797418686863 done=39 failedStages=0 failedTasks=0 gc=4s oom=0 anon=91MB java=0MB | st53 4/80 shufW 0.28G spill 0.00G
+11:01:52 app=local-1797418686863 done=40 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st55 0/5 shufW 0.00G spill 0.00G
+11:03:03 app=local-1797418686863 done=60 failedStages=0 failedTasks=0 gc=6s oom=0 anon=91MB java=0MB | 
+11:04:14 app=local-1797418686863 done=120 failedStages=0 failedTasks=0 gc=8s oom=0 anon=91MB java=0MB | st191 0/1 shufW 0.00G spill 0.00G
+11:05:25 app=local-1797419092277 done=29 failedStages=0 failedTasks=0 gc=1s oom=0 anon=91MB java=0MB | st40 0/80 shufW 0.00G spill 0.00G
+11:06:40 app=local-1797419092277 done=30 failedStages=0 failedTasks=0 gc=3s oom=0 anon=91MB java=0MB | st42 0/16 shufW 0.00G spill 0.00G
+11:07:51 app=local-1797419092277 done=39 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st53 21/80 shufW 0.86G spill 0.00G
+11:09:02 app=local-1797419092277 done=40 failedStages=0 failedTasks=0 gc=7s oom=0 anon=91MB java=0MB | st55 4/5 shufW 0.00G spill 0.00G
+11:10:13 app=local-1797419092277 done=78 failedStages=0 failedTasks=0 gc=9s oom=0 anon=91MB java=0MB | st116 0/1 shufW 0.00G spill 0.00G | st114 0/1 shufW 0.00G spill 0.00G | st112 0/6 shufW 0.00G spill 0.00G
+11:11:24 app=local-1797419092277 done=133 failedStages=0 failedTasks=0 gc=11s oom=0 anon=91MB java=0MB | 
+11:12:35 app=local-1797419512796 done=29 failedStages=0 failedTasks=0 gc=2s oom=0 anon=91MB java=0MB | st40 2/80 shufW 0.05G spill 0.00G
+11:13:55 app=local-1797419512796 done=39 failedStages=0 failedTasks=0 gc=3s oom=0 anon=91MB java=0MB | st53 0/80 shufW 0.00G spill 0.00G
+11:15:05 app=local-1797419512796 done=40 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st55 0/5 shufW 0.00G spill 0.00G
+11:16:16 app=local-1797419512796 done=51 failedStages=0 failedTasks=0 gc=7s oom=0 anon=91MB java=0MB | st68 0/9 shufW 0.00G spill 0.00G
+11:17:27 app=local-1797419512796 done=109 failedStages=0 failedTasks=0 gc=8s oom=0 anon=91MB java=0MB | st173 0/4 shufW 0.00G spill 0.00G
+11:18:39 no live UI (RemoteDisconnected) oom=0
+11:19:41 no live UI (RemoteDisconnected) oom=0
+11:20:44 no live UI (RemoteDisconnected) oom=0
+11:21:46 no live UI (RemoteDisconnected) oom=0
+11:22:49 no live UI (RemoteDisconnected) oom=0
+11:23:51 app=local-1797420231511 done=12 failedStages=0 failedTasks=0 gc=0s oom=0 anon=91MB java=0MB | 
+11:25:04 app=local-1797420231511 done=33 failedStages=0 failedTasks=0 gc=2s oom=0 anon=91MB java=0MB | st45 0/80 shufW 0.00G spill 0.00G
+11:26:15 app=local-1797420231511 done=34 failedStages=0 failedTasks=0 gc=4s oom=0 anon=91MB java=0MB | st47 0/64 shufW 0.00G spill 0.00G
+11:27:26 app=local-1797420231511 done=34 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st47 56/64 shufW 1.00G spill 0.00G
+11:28:37 app=local-1797420231511 done=35 failedStages=0 failedTasks=0 gc=7s oom=0 anon=91MB java=0MB | st50 5/6 shufW 0.00G spill 0.00G
+11:29:48 app=local-1797420231511 done=76 failedStages=0 failedTasks=0 gc=8s oom=0 anon=91MB java=0MB | st118 3/6 shufW 0.01G spill 0.00G
+11:30:59 app=local-1797420231511 done=137 failedStages=0 failedTasks=0 gc=10s oom=0 anon=91MB java=0MB | st216 0/5 shufW 0.00G spill 0.00G | st214 0/7 shufW 0.00G spill 0.00G | st213 4/7 shufW 0.00G spill 0.00G
+11:32:10 no live UI (RemoteDisconnected) oom=0
+11:33:13 app=local-1797420766516 done=1 failedStages=0 failedTasks=0 gc=2s oom=0 anon=91MB java=0MB | st1 4/80 shufW 0.00G spill 0.00G
+11:34:30 app=local-1797420766516 done=5 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st5 3/80 shufW 0.00G spill 0.00G
+11:35:41 app=local-1797420766516 done=10 failedStages=0 failedTasks=0 gc=8s oom=0 anon=91MB java=0MB | st10 27/80 shufW 0.00G spill 0.00G
+11:36:52 app=local-1797420766516 done=14 failedStages=0 failedTasks=0 gc=10s oom=0 anon=91MB java=0MB | st13 74/80 shufW 0.42G spill 0.00G
+11:38:03 no live UI (RemoteDisconnected) oom=0
+11:39:05 no live UI (RemoteDisconnected) oom=0
+11:40:08 no live UI (RemoteDisconnected) oom=0
+11:41:10 no live UI (RemoteDisconnected) oom=0
+11:42:18 app=local-1797421298380 done=29 failedStages=0 failedTasks=0 gc=1s oom=0 anon=91MB java=0MB | st40 1/80 shufW 0.01G spill 0.00G
+11:43:36 app=local-1797421298380 done=39 failedStages=0 failedTasks=0 gc=3s oom=0 anon=91MB java=0MB | st53 0/5 shufW 0.00G spill 0.00G
+11:44:47 app=local-1797421298380 done=45 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st62 65/80 shufW 0.94G spill 0.00G
+11:45:58 app=local-1797421298380 done=53 failedStages=0 failedTasks=0 gc=7s oom=0 anon=91MB java=0MB | st69 3/5 shufW 0.00G spill 0.00G
+11:47:08 app=local-1797421298380 done=100 failedStages=0 failedTasks=0 gc=8s oom=0 anon=91MB java=0MB | st161 7/25 shufW 0.00G spill 0.00G
+11:48:20 no live UI (RemoteDisconnected) oom=0
+11:49:24 app=local-1797421766396 done=0 failedStages=0 failedTasks=0 gc=0s oom=0 anon=91MB java=0MB | 
+11:50:39 no live UI (RemoteDisconnected) oom=0
+11:51:42 app=local-1797421852541 done=29 failedStages=0 failedTasks=0 gc=2s oom=0 anon=91MB java=0MB | st40 5/80 shufW 0.04G spill 0.00G
+11:53:00 app=local-1797421852541 done=45 failedStages=0 failedTasks=0 gc=3s oom=0 anon=91MB java=0MB | st62 2/80 shufW 0.12G spill 0.00G
+11:54:11 app=local-1797421852541 done=46 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st64 0/5 shufW 0.00G spill 0.00G
+11:55:21 app=local-1797421852541 done=61 failedStages=0 failedTasks=0 gc=6s oom=0 anon=91MB java=0MB | st83 0/2 shufW 0.00G spill 0.00G
+11:56:32 app=local-1797421852541 done=121 failedStages=0 failedTasks=0 gc=9s oom=0 anon=91MB java=0MB | st195 0/4 shufW 0.00G spill 0.00G | st194 0/64 shufW 0.00G spill 0.00G | st192 10/25 shufW 0.00G spill 0.00G
+11:57:44 no live UI (RemoteDisconnected) oom=0
+11:58:51 no live UI (RemoteDisconnected) oom=0
+11:59:54 app=local-1797422341653 done=29 failedStages=0 failedTasks=0 gc=2s oom=0 anon=91MB java=0MB | st40 0/89 shufW 0.00G spill 0.00G
+12:01:10 app=local-1797422341653 done=29 failedStages=0 failedTasks=0 gc=3s oom=0 anon=91MB java=0MB | st40 7/89 shufW 0.15G spill 0.05G
+12:02:21 app=local-1797422341653 done=29 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st40 13/89 shufW 0.31G spill 0.13G
+12:03:32 app=local-1797422341653 done=30 failedStages=0 failedTasks=0 gc=7s oom=0 anon=91MB java=0MB | st42 4/32 shufW 0.00G spill 0.00G
+12:04:43 app=local-1797422341653 done=45 failedStages=0 failedTasks=0 gc=8s oom=0 anon=91MB java=0MB | st62 0/89 shufW 0.00G spill 0.00G
+12:05:54 app=local-1797422341653 done=45 failedStages=0 failedTasks=0 gc=11s oom=0 anon=91MB java=0MB | st62 6/89 shufW 1.15G spill 0.00G
+12:07:05 app=local-1797422341653 done=45 failedStages=0 failedTasks=0 gc=13s oom=0 anon=91MB java=0MB | st62 13/89 shufW 2.93G spill 0.00G
+12:08:16 app=local-1797422341653 done=46 failedStages=0 failedTasks=0 gc=14s oom=0 anon=91MB java=0MB | st64 0/24 shufW 0.00G spill 0.00G
+12:09:27 app=local-1797422341653 done=46 failedStages=0 failedTasks=0 gc=17s oom=0 anon=91MB java=0MB | st64 4/24 shufW 0.00G spill 0.00G
+12:10:38 app=local-1797422341653 done=46 failedStages=0 failedTasks=0 gc=19s oom=0 anon=91MB java=0MB | st64 11/24 shufW 0.00G spill 0.00G
+12:11:49 app=local-1797422341653 done=46 failedStages=0 failedTasks=0 gc=21s oom=0 anon=91MB java=0MB | st64 19/24 shufW 0.00G spill 0.00G
+12:13:00 app=local-1797422341653 done=57 failedStages=0 failedTasks=0 gc=23s oom=0 anon=91MB java=0MB | st77 0/10 shufW 0.00G spill 0.00G
+12:14:11 app=local-1797422341653 done=62 failedStages=0 failedTasks=0 gc=25s oom=0 anon=91MB java=0MB | st86 0/5 shufW 0.00G spill 0.00G
+12:15:22 app=local-1797422341653 done=94 failedStages=0 failedTasks=0 gc=26s oom=0 anon=91MB java=0MB | st153 40/58 shufW 0.00G spill 0.00G
+12:16:33 app=local-1797422341653 done=116 failedStages=0 failedTasks=0 gc=27s oom=0 anon=91MB java=0MB | st183 2/8 shufW 0.00G spill 0.00G
+12:17:44 app=local-1797422341653 done=126 failedStages=0 failedTasks=0 gc=30s oom=0 anon=91MB java=0MB | st200 0/4 shufW 0.00G spill 0.00G
+12:18:55 app=local-1797423500831 done=29 failedStages=0 failedTasks=0 gc=1s oom=0 anon=91MB java=0MB | st40 0/89 shufW 0.00G spill 0.00G
+12:20:11 app=local-1797423500831 done=29 failedStages=0 failedTasks=0 gc=4s oom=0 anon=91MB java=0MB | st40 5/89 shufW 0.10G spill 0.03G
+12:21:22 app=local-1797423500831 done=29 failedStages=0 failedTasks=0 gc=5s oom=0 anon=91MB java=0MB | st40 12/89 shufW 0.29G spill 0.12G
+12:22:33 app=local-1797423500831 done=30 failedStages=0 failedTasks=0 gc=7s oom=0 anon=91MB java=0MB | st42 0/32 shufW 0.00G spill 0.00G
+12:23:44 app=local-1797423500831 done=45 failedStages=0 failedTasks=0 gc=8s oom=0 anon=91MB java=0MB | st62 0/89 shufW 0.00G spill 0.00G
+12:24:55 app=local-1797423500831 done=45 failedStages=0 failedTasks=0 gc=10s oom=0 anon=91MB java=0MB | st62 5/89 shufW 0.90G spill 0.00G
+12:26:06 app=local-1797423500831 done=45 failedStages=0 failedTasks=0 gc=11s oom=0 anon=91MB java=0MB | st62 11/89 shufW 2.44G spill 0.00G
+12:27:17 app=local-1797423500831 done=45 failedStages=0 failedTasks=0 gc=12s oom=0 anon=91MB java=0MB | st62 65/89 shufW 4.35G spill 0.00G
+12:28:28 app=local-1797423500831 done=46 failedStages=0 failedTasks=0 gc=14s oom=0 anon=91MB java=0MB | st64 4/24 shufW 0.00G spill 0.00G
+12:29:39 app=local-1797423500831 done=46 failedStages=0 failedTasks=0 gc=16s oom=0 anon=91MB java=0MB | st64 7/24 shufW 0.00G spill 0.00G
+12:30:50 app=local-1797423500831 done=46 failedStages=0 failedTasks=0 gc=19s oom=0 anon=91MB java=0MB | st64 15/24 shufW 0.00G spill 0.00G
+12:32:01 app=local-1797423500831 done=46 failedStages=0 failedTasks=0 gc=21s oom=0 anon=91MB java=0MB | st64 20/24 shufW 0.00G spill 0.00G
+12:33:13 app=local-1797423500831 done=57 failedStages=0 failedTasks=0 gc=22s oom=0 anon=91MB java=0MB | st77 2/10 shufW 0.00G spill 0.00G
+12:34:24 app=local-1797423500831 done=62 failedStages=0 failedTasks=0 gc=24s oom=0 anon=91MB java=0MB | st86 0/5 shufW 0.00G spill 0.00G
+12:35:35 app=local-1797423500831 done=94 failedStages=0 failedTasks=0 gc=25s oom=0 anon=91MB java=0MB | st153 21/58 shufW 0.00G spill 0.00G
+12:36:46 app=local-1797423500831 done=114 failedStages=0 failedTasks=0 gc=26s oom=0 anon=91MB java=0MB | st183 0/8 shufW 0.00G spill 0.00G
+12:37:58 app=local-1797423500831 done=123 failedStages=0 failedTasks=0 gc=29s oom=0 anon=91MB java=0MB | st198 0/1 shufW 0.00G spill 0.00G | st196 4/9 shufW 0.04G spill 0.00G
+12:39:10 no live UI (RemoteDisconnected) oom=1

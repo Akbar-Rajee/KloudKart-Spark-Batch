@@ -1,0 +1,6 @@
+s0_no_dedupe: 92.4s rows=26,962,827 distinct_ids=26,830,839
+s1_drop_duplicates: 116.5s rows=26,830,839 distinct_ids=26,830,839
+s2_min_by: 178.2s rows=26,830,839 distinct_ids=26,830,839
+s3_current_keyed: 70.0s rows=26,830,839 distinct_ids=26,830,839
+s4_min_struct: 221.6s rows=26,830,839 distinct_ids=26,830,839
+s5_min_seq_join: 182.8s rows=26,830,839 distinct_ids=26,830,839
