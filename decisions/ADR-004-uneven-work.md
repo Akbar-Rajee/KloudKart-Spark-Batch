@@ -98,6 +98,11 @@ the write is stage 52 of v2: 25 tasks, 217 s, no spill, and the sampling
 stages are gone. Events phase: 1,434 s of stage time down to 832 s. Whole
 rebuild: 29.4 min (under host swap) down to 18.7 min.
 
+One month is one partition, and Iceberg's hash distribution sends a partition
+to one task: a month run's events write used 1 of 4 cores (23.8 s). Month runs
+now pass a 64 MB advisory partition size, so the write splits over the cores
+(2026-03: 197.5 s -> 159.8-170.1 s, output identical; runtime report §5).
+
 ## Consequences
 
 * Any new join on events or order lines must state its strategy: broadcast if

@@ -15,7 +15,7 @@ with 4 CPUs and 6 GB, and a "laptop" container with 2 CPUs and 2 GB.
 | What did the promotions do? | All 73 comparable promotions sold more than ordinary days; a typical flash sale took about 13 times an ordinary day's revenue for those hours (range 2.4 to 96). Deeper discounts did not buy bigger jumps | [memo](docs/memo.md) |
 | Can the data be trusted? | Every raw row is accounted for: curated, or quarantined with a reason. Unexplained rows: 0 | [data findings](docs/data_findings.md) |
 | Does a single machine do? | Pandas on the 2 GB laptop fails at 3 % of the history; DuckDB does not finish at any scale tried | [runtime report](docs/runtime_report.md) §1, §6 |
-| Does Spark meet the targets? | One month: met for an ordinary month (2025-11: median 164 s over 13 runs, 155.6–157.1 s on 17 Dec; against 180 s); the month holding Finance's corrections (2026-03): 159.8–170.1 s over three runs, after its write was spread over the four cores. Full rebuild: met, 18 min 29 s (1,109 s) against 20 min on this history, on a quiet host; over 20 min when other work shares the laptop | runtime report §5 |
+| Does Spark meet the targets? | One month: met for an ordinary month (2025-11: median 164 s over 13 runs, 155.6–157.1 s on 17 Dec; against 180 s); the month holding Finance's corrections (2026-03): 159.8–170.1 s over three runs, after its write was spread over the four cores. Full rebuild: met, median 1,138.6 s (18 min 59 s) over three quiet runs, 1,108.9-1,172.4 s, against 20 min; over 20 min when other work shares the laptop | runtime report §5 |
 | Is a cluster needed? | Not today; one larger machine first. The answer changes beyond about 4 times today's volume | [ADR-001](decisions/ADR-001-distributed-processing.md) |
 
 ## Documents
@@ -200,7 +200,7 @@ evidence/              what every run wrote: the numbers in the reports (index i
   experiment: each promotion carries a trust grade, and 13 of the 74 carry
   a caveat (ADR-005).
 * The full rebuild meets its 20-minute target on this machine with little to
-  spare (18 min 29 s, about 8 %), and only on a quiet host: a video call or a
+  spare (median 18 min 59 s over three runs, 28-91 s to spare), and only on a quiet host: a video call or a
   virus scan on the same laptop pushed it to 22-23 min. Identical runs on this
   host differ by up to 9 %, so a single run is not a verdict.
 * DuckDB was tried on the raw files only. DuckDB on compacted files was not

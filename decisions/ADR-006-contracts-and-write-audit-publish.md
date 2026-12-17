@@ -64,6 +64,11 @@ Hardened on 16 December 2026, after an independent review of the code:
 same command again". One writer at a time is enforced with an OS file lock.
 The kernel releases it if the job is killed, so there is never a stale lock.
 
+Lateness contract (17 December 2026): a month run reads arrival folders up to
+`ARRIVAL_LATENESS_DAYS` (10) after the month. Every run measures the lateness of
+every row it reads and stops before writing if any exceeds the window, so a
+later re-send can never be silently cut off.
+
 ## Consequences
 
 * Drill 2 (changed column) ends in a loud stop naming the file and column,

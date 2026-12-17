@@ -58,7 +58,7 @@ facts, Spark settings, what was published) and, in the lake, in `audit.runs`,
 |---|---|---|---|
 | any run, before `publish` | the previous good run, unchanged (prove it with step 1) | nothing has to be re-run for readers; re-run only to get the new data in | 0 min |
 | a one-month run (`kk.py month`) | unchanged | `python kk.py month YYYY-MM` | ~3 min (median 164 s) |
-| a full rebuild (`kk.py rebuild`) | unchanged | `python kk.py rebuild` | ~18.5 min (1,109 s) |
+| a full rebuild (`kk.py rebuild`) | unchanged | `python kk.py rebuild` | ~19 min (median 1,138.6 s) |
 | any run, during `publish` | some tables new, some old (step 2) | re-run the same command, or roll back ([section 4](#4-roll-a-table-back-to-a-known-good-version)) | as above |
 
 The full rebuild meets its 20-minute target only when the laptop is otherwise
@@ -66,6 +66,16 @@ idle: with a video call or a virus scan running, the same rebuild took 23 to
 27 minutes (runtime report §5). Before a timed re-run, close calls and heavy
 apps and keep the laptop awake; `python kk.py status` shows the phase times
 afterwards.
+
+**Why a killed rebuild starts again rather than resuming.** A resume would
+have to trust whatever the killed process left on the staging branches,
+possibly a half-written table, and proving it complete costs a scan of the
+same data the restart reads. Readers never see a killed run's output (the
+first row above), and the restart is within the 20-minute target, so a
+restart is the safer recovery for the same wait. When the history grows past
+that target, the fix is the permanent "raw landed" table in ADR-001
+(Consequences), which makes the expensive scan incremental. Resuming a
+killed run would not be needed then.
 
 1. Find out what readers can see. In the normal case the second table of
    `python kk.py status` shows every table's `main` still on the previous good

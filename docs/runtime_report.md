@@ -9,10 +9,20 @@ log fields of the requirements register: data volume, engine, CPU limit,
 memory limit, duration, peak memory, result. The consolidated log is in
 §0. Each section adds the command that reproduces it and the evidence file.
 
+**Headline.** On the lab laptop, inside the pinned limits:
+
+* **Full rebuild: median 1,138.6 s (18 min 59 s)** over three quiet runs
+  (1,108.9 / 1,138.6 / 1,172.4 s): under the 20-minute target every time,
+  by 28-91 s. A busy laptop (video call, virus scan) adds 4-8 minutes (§5).
+* **One month: 155.6-170.1 s** for both months measured, under 3 minutes,
+  and row-for-row identical to the full rebuild.
+* **Limits:** Pandas fails on the 2 GB laptop at 3 % of the history; at 3x
+  the volume this box misses both targets (§7).
+
 | § | Measurement | Verdict |
 |---|---|---|
 | 1 | Pandas script on the 2 GB laptop | fails at 3 % of the history; survives 2 % at 1.57 GiB |
-| 2 | The full rebuild in Spark, with stage evidence | 1,109 s (18 min 29 s, job) on this history with the lab's 4 GB heap and Java's memory outside the heap bounded, all rows reconciled; before the bounds, full rebuilds at 4 GB were killed for memory on 15 and 16 December (§5) |
+| 2 | The full rebuild in Spark, with stage evidence | median 1,138.6 s (18 min 59 s, three quiet runs, 1,108.9-1,172.4 s) on this history with the lab's 4 GB heap and Java's memory outside the heap bounded, all rows reconciled; before the bounds, full rebuilds at 4 GB were killed for memory on 15 and 16 December (§5) |
 | 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | 330 -> 220 s on a 10 % sample; 29.4 -> 18.5 min full (earlier generation) |
 | 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
 | 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full met: 1,109 s (18 min 29 s) on a quiet host, ~90 s to spare; over 20 min when the host is busy (§5); 18 min 28 s on the earlier generation |
@@ -324,7 +334,7 @@ On this history (15-16 December 2026):
 
 | target | measured | runs | verdict |
 |---|---|---|---|
-| full rebuild < 20 min | **1,108.9 s (18 min 29 s)** with the final settings on a quiet host (4 GB heap, memory outside the heap bounded, startup guard on, one-pass quality gate; 17 Dec); 1,147.2 s before the gate change; 1,139.5 s for the same code without the memory bounds; over 20 min whenever the host is busy (a video call, a virus scan: 1,322-1,401 s) | `rebuild-20261216T151149Z-3fa96e`, `evidence/logs/clean_rebuilds_arena_2026-12-16.log`, `evidence/logs/host_load_clean_rebuilds_2026-12-16.tsv` | **met on a quiet host, ~50 s (4 %) to spare** |
+| full rebuild < 20 min | **median 1,138.6 s (18 min 59 s)** over three quiet runs (1,108.9 / 1,138.6 / 1,172.4 s; the last two re-ran the refactored code and published data identical to the first, `evidence/logs/full_rebuild_median_run{1,2}_2026-12-17.log`, `evidence/logs/fingerprint_refactor_check_2026-12-17.tsv`); first run 1,108.9 s with the final settings on a quiet host (4 GB heap, memory outside the heap bounded, startup guard on, one-pass quality gate; 17 Dec); 1,147.2 s before the gate change; 1,139.5 s for the same code without the memory bounds; over 20 min whenever the host is busy (a video call, a virus scan: 1,322-1,401 s) | `rebuild-20261216T151149Z-3fa96e`, `evidence/logs/clean_rebuilds_arena_2026-12-16.log`, `evidence/logs/host_load_clean_rebuilds_2026-12-16.tsv` | **met on a quiet host, ~50 s (4 %) to spare** |
 | one month < 3 min, other months untouched | 2025-11: median 164 s over 13 successful runs (144–206 s), 9 under 180 s, 4 over; on 17 Dec with the one-pass gate 157.1, 155.6, 157.1 s (job), identical to the full rebuild. 2026-03, the month holding all 1,852 Finance corrections: 197.5 s on 17 Dec, then **159.8, 170.1, 163.9 s** after the month write was split over the cores (below), identical to the full rebuild | `evidence/runs/prod/reprocess_month-*`, `evidence/logs/month_runs_gate_onepass_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_repeats_2026-12-17.log`, `evidence/stages/month-2026-03-2026-12-17.md`, `evidence/verify/prod/2026-03.json` | **met for both months measured, 10-25 s to spare** |
 | month = full rebuild for that month | identical row-for-row for 2025-11 on every table; the 30 event files and 23 order-line files of the other months are the very same files | `python kk.py verify-month 2025-11`, `evidence/verify/prod/2025-11.json` | met |
 
@@ -366,7 +376,7 @@ The killed run is also the incident-drill scenario: it left `main` untouched
 and the next run recovered (see the [runbook](../runbooks/recovery.md)).
 
 So the 20-minute target is met on this machine, with little to spare: 8 %
-on the earlier generation, 8 % on this history (1,109 s on 17 December) after
+on the earlier generation, 3-8 % on this history (1,108.9-1,172.4 s on 17 December) after
 the changes below. The host is a 15 W laptop CPU (Intel i7-10510U, 4 cores,
 held at 1.8 GHz under load): the 4-CPU limit caps how many cores Spark uses,
 not how fast they are, and anything else running (a video call, a virus scan)

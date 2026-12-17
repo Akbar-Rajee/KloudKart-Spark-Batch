@@ -53,7 +53,9 @@ corrections, and Finance later asked that every corrected line say why.
    / `-after`) point at the snapshots on either side of the merge. They are
    created only after the run has published (16 December 2026: before that,
    they were set during the run, so a run that then failed its checks would
-   have left them on unpublished data). They are retained for 10 years, so
+   have left them on unpublished data). A one-month run adds its own
+   `finance-<raised_on>-<month>-before` / `-after` instead of moving the
+   full rebuild's dated tags (17 December 2026). They are retained for 10 years, so
    snapshot expiry never removes them. The original
    value also stays on every line (`discount_ghs_exported`), and since M002 so
    do the reason, list date and run (`correction_reason`,
