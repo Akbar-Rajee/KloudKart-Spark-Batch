@@ -1,0 +1,23 @@
+# Published tables before (made by commit d3e33f1) and after two rebuilds with the refactored code.
+# order_lines differs only in corrected_in_run (run id); without it: 5081952 rows, fingerprint 44417112783892536726702 both sides, 1852 corrected lines both sides.
+side	table	rows	content_fingerprint
+before	lake.curated.events	107405412	-2333197459862593989858
+before	lake.curated.finance_corrections	1859	-33425498732099974242
+before	lake.curated.order_lines	5081952	44812513848554821678314
+before	lake.curated.products	1200	84240869751675094674
+before	lake.curated.promotions	74	43555406640858431659
+before	lake.curated.quarantine	748779	1413189736735812643968
+before	lake.marts.daily_category_activity	3655	-643351962517563170671
+before	lake.marts.hourly_activity	87720	981532519667416648687
+before	lake.marts.promo_baseline_days	556	204777220834017791319
+before	lake.marts.promo_performance	74	63874043278504760470
+after	lake.curated.events	107405412	-2333197459862593989858
+after	lake.curated.finance_corrections	1859	-33425498732099974242
+after	lake.curated.order_lines	5081952	43875047114574559051459
+after	lake.curated.products	1200	84240869751675094674
+after	lake.curated.promotions	74	43555406640858431659
+after	lake.curated.quarantine	748779	1413189736735812643968
+after	lake.marts.daily_category_activity	3655	-643351962517563170671
+after	lake.marts.hourly_activity	87720	981532519667416648687
+after	lake.marts.promo_baseline_days	556	204777220834017791319
+after	lake.marts.promo_performance	74	63874043278504760470
