@@ -33,11 +33,11 @@ SPARK_PY = Path(os.environ.get("SPARK_HOME", "/usr/local/spark")) / "python"
 sys.path[:0] = [str(WORK / "src"), str(WORK / ".pylibs"), str(SPARK_PY),
                 *glob.glob(str(SPARK_PY / "lib" / "py4j-*.zip"))]
 
-import duckdb  # noqa: E402
+import duckdb  # noqa: E402  (needs the path above)
 
-from kloudkart import config as C  # noqa: E402
-from kloudkart import sources  # noqa: E402
-from kloudkart.files import write_json_atomic  # noqa: E402
+from kloudkart import config as C  # noqa: E402  (needs the path above)
+from kloudkart import sources  # noqa: E402  (needs the path above)
+from kloudkart.files import write_json_atomic  # noqa: E402  (needs the path above)
 
 T0 = time.time()
 TIMINGS: list[dict] = []

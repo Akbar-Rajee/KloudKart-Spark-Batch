@@ -1,0 +1,14 @@
+# Lint settings: `uvx ruff check src tests kk.py`
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "W", "B", "UP", "SIM"]
+
+[lint.per-file-ignores]
+# Long lines here are SQL column comments inside CREATE TABLE text; breaking
+# them would put line breaks into the comments Adwoa reads in the catalogue.
+"src/kloudkart/tables.py" = ["E501"]
+# Markdown table header rows written as one string, so each stays one row.
+"src/bench/stage_report.py" = ["E501"]
+"src/bench/layout.py" = ["E501"]

@@ -28,10 +28,10 @@ import time
 from pyspark.sql import functions as F
 
 from kloudkart import config as C
+from kloudkart.files import write_json_atomic, write_text_atomic
 from kloudkart.session import build_session
 
 from .spark_ui import group_stages, rest
-from kloudkart.files import write_json_atomic, write_text_atomic
 
 SAMPLE_MONTHS = 6
 WIDE = ["product_id", "event_id", "event_ts", "event_type", "session_id", "customer_id",

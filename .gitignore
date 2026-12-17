@@ -28,6 +28,11 @@ service-account*.json
 # Local Claude Code settings can hold personal permissions
 .claude/settings.local.json
 
+# ---------------------------------------------------------- private notes
+# Personal working notes and checklists: kept on this machine, never published.
+notes/
+PROFESSIONAL_HYGIENE.md
+
 # ------------------------------------------------------ data and lake copies
 # Raw exports and the Iceberg lake live in Docker volumes; any local copy is
 # large, and the raw exports must never be modified or re-published.
