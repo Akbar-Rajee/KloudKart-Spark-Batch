@@ -9,7 +9,7 @@ Nothing here is edited; the project's own files are elsewhere.
 | `starter-bundle/generate_history.py` | Generates the two-year export for a cohort (`--scale` for a small copy) | Run unmodified by `python kk.py generate` |
 | `starter-bundle/analyst_promo_report.py` | The analyst's original Pandas script | Run unmodified as the single-machine baseline (`python kk.py baseline`) |
 | `starter-bundle/docker-compose.yml` | The supplied containers and limits | Adapted into `../compose.yml` (same limits: Spark 4 CPU / 6 GB, laptop 2 CPU / 2 GB) |
-| `starter-bundle/spark-defaults.conf` | The supplied Iceberg catalog `lake` | Adapted into `../spark-defaults.conf` (driver heap set to 3.5 GB, see the post-mortem) |
+| `starter-bundle/spark-defaults.conf` | The supplied Iceberg catalog `lake` | Adapted into `../spark-defaults.conf` (driver heap 4 GB, with Java's other memory capped in `spark.driver.extraJavaOptions`; see the post-mortem) |
 | `starter-bundle/.env.example` | Settings template (empty values) | Adapted into `../.env.example`; your own `.env` is never committed |
 | `starter-bundle/README.md` | The supplied start-up instructions | Superseded by `../README.md` |
 
