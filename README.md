@@ -14,7 +14,7 @@ with 4 CPUs and 6 GB, and a "laptop" container with 2 CPUs and 2 GB.
 |---|---|---|
 | What did the promotions do? | All 73 comparable promotions sold more than ordinary days; a typical flash sale took about 13 times an ordinary day's revenue for those hours (range 2.4 to 96). Deeper discounts did not buy bigger jumps | [memo](docs/memo.md) |
 | Can the data be trusted? | Every raw row is accounted for: curated, or quarantined with a reason. Unexplained rows: 0 | [data findings](docs/data_findings.md) |
-| Does a single machine do? | Pandas on the 2 GB laptop fails at 3 % of the history; DuckDB does not finish at any scale tried | [runtime report](docs/runtime_report.md) §1, §6 |
+| Does a single machine do? | Pandas on the 2 GB laptop fails at 3 % of the history. DuckDB fails on the raw files; on merged files it builds the core tables in ~13 min on the 6 GB box but runs out of memory at 3x | [runtime report](docs/runtime_report.md) §1, §6 |
 | Does Spark meet the targets? | One month: met for an ordinary month (2025-11: median 164 s over 13 runs, 155.6–157.1 s on 17 Dec; against 180 s); the month holding Finance's corrections (2026-03): 159.8–170.1 s over three runs, after its write was spread over the four cores. Full rebuild: met, median 1,138.6 s (18 min 59 s) over three quiet runs, 1,108.9-1,172.4 s, against 20 min; over 20 min when other work shares the laptop | runtime report §5 |
 | Is a cluster needed? | Not today; one larger machine first. The answer changes beyond about 4 times today's volume | [ADR-001](decisions/ADR-001-distributed-processing.md) |
 
@@ -119,6 +119,7 @@ python kk.py skew                     hot-product skew tests -> evidence/skew
 python kk.py scale --replicas 3 --scope 2025-11   3x volume without storing it
 python kk.py baseline                 the analyst's Pandas script on the 2 GB laptop
 python kk.py duckdb spark 1           DuckDB single-machine alternative
+python kk.py compact history          merge the raw files per arrival folder (for: duckdb ... compacted)
 python kk.py tuning DATASET [write]   tuning before/after ladder -> evidence/tuning
 python kk.py deps                     once, before test or duckdb (installs requirements.txt)
 python kk.py test                     unit tests
@@ -201,9 +202,26 @@ evidence/              what every run wrote: the numbers in the reports (index i
   a caveat (ADR-005).
 * The full rebuild meets its 20-minute target on this machine with little to
   spare (median 18 min 59 s over three runs, 28-91 s to spare), and only on a quiet host: a video call or a
-  virus scan on the same laptop pushed it to 22-23 min. Identical runs on this
+  virus scan on the same laptop pushed it to 22-27 min. Identical runs on this
   host differ by up to 9 %, so a single run is not a verdict.
-* DuckDB was tried on the raw files only. DuckDB on compacted files was not
-  tested; ADR-001 says what that leaves open.
-* The two incident drills were rehearsed on the dev tables; the live drills
+* DuckDB on merged files was tested on the full history and at 3x
+  (runtime report §6), in one configuration at 3x. A month-at-a-time DuckDB
+  build was not tried.
+* The two incident drills were rehearsed on the dev tables
+  ([post-mortem](postmortems/2026-12-15-drill-rehearsal.md)); the live drills
   are run with the instructor.
+* Nothing schedules the build or checks on it. A failed or unfinished run is
+  found only when someone runs `python kk.py status`. For daily use, a
+  scheduler runs the build and alerts on a failed or missing run.
+* After a reboot, `python kk.py up` must be run by hand: the containers have no
+  restart policy.
+* One disk holds everything. The raw exports and the lake are Docker volumes on
+  this laptop, with no backup, and `docker compose down -v` deletes both. For
+  daily use, the raw exports belong in backed-up storage, since every table can
+  be rebuilt from them.
+* Spark's event logs (`lake/spark-events`) are never deleted, and they share
+  the volume the 12 GB free-space check guards. Delete old ones before they
+  stop a run.
+* The one-writer lock covers the `kk.py` jobs only. A write to the lake from a
+  notebook is not locked out, so do not write from notebooks while a job or
+  `maintain` runs.

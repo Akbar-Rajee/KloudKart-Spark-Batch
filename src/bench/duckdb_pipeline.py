@@ -54,7 +54,7 @@ def lst(paths: list[str]) -> str:
     return "[" + ",".join(f"'{p}'" for p in paths) + "]"
 
 
-def main() -> int:
+def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
@@ -64,7 +64,14 @@ def main() -> int:
                     help="cap on DuckDB's spill files: fail rather than fill the host disk")
     ap.add_argument("--replicas", type=int, default=1,
                     help="read the history N times with distinct ids (volume x N)")
-    ns = ap.parse_args()
+    ap.add_argument("--compacted", type=Path, default=None,
+                    help="read the clickstream from compact_raw.py's output (one file per "
+                         "arrival folder, original path in source_file) instead of the raw files")
+    return ap.parse_args()
+
+
+def main() -> int:
+    ns = parse_args()
     if ns.out.exists():
         shutil.rmtree(ns.out)
     ns.out.mkdir(parents=True)
@@ -88,17 +95,30 @@ def main() -> int:
     def paths(files, contract):
         return lst([f.path for f in sources.files_for(files, contract)])
 
-    leg = paths(ev_files, "clickstream/legacy")
-    plat = paths(ev_files, "clickstream/platform")
+    if ns.compacted:
+        # The same rows, merged per arrival folder; each row's original path is
+        # in source_file, so arrival order and lineage are decided as before.
+        def merged(contract):
+            found = sorted(glob.glob(str(ns.compacted / "clickstream" / contract.replace("/", "_")
+                                         / "*.parquet")))
+            if not found:
+                raise SystemExit(f"no compacted files for {contract} under {ns.compacted}")
+            return lst(found)
+        leg, plat = merged("clickstream/legacy"), merged("clickstream/platform")
+        src, read_opt = "source_file", ""
+    else:
+        leg = paths(ev_files, "clickstream/legacy")
+        plat = paths(ev_files, "clickstream/platform")
+        src, read_opt = "filename", ", filename=true"
     oleg = paths(or_files, "orders/legacy")
     oplat = paths(or_files, "orders/platform")
     reps = f"range(0, {ns.replicas}) r(rep)"
     rid = "CASE WHEN rep = 0 THEN '' ELSE '#' || rep END"   # distinct ids per replica
 
-    arrival = """CASE WHEN filename LIKE '%ingest_date=%'
-                      THEN regexp_extract(filename, 'ingest_date=([0-9-]{10})', 1)
-                      ELSE regexp_extract(filename, 'year=([0-9]{4})', 1) || '-' ||
-                           regexp_extract(filename, 'month=([0-9]{2})', 1) END"""
+    arrival = f"""CASE WHEN {src} LIKE '%ingest_date=%'
+                      THEN regexp_extract({src}, 'ingest_date=([0-9-]{{10}})', 1)
+                      ELSE regexp_extract({src}, 'year=([0-9]{{4}})', 1) || '-' ||
+                           regexp_extract({src}, 'month=([0-9]{{2}})', 1) END"""
     step(con, "reference", f"""
         CREATE TABLE products AS SELECT product_id::INT product_id, category,
             list_price_ghs::DECIMAL(12,2) list_price_ghs
@@ -116,23 +136,31 @@ def main() -> int:
                session_id || {rid} session_id, customer_id, product_id,
                round(price_ghs, 2)::DECIMAL(12,2) price_ghs, device, city, referrer,
                order_id || {rid} order_id, NULL::VARCHAR app_version, 'legacy' source_system,
-               event_type source_event_type, {arrival} arrival_partition, filename source_file
-        FROM read_parquet({leg}, filename=true), {reps}
+               event_type source_event_type, {arrival} arrival_partition, {src} source_file
+        FROM read_parquet({leg}{read_opt}), {reps}
         UNION ALL
         SELECT event_id || {rid}, timezone('UTC', event_ts)::TIMESTAMP,
                CASE event_type WHEN 'add_to_cart' THEN 'cart_add' ELSE event_type END,
                session_id || {rid}, NULLIF(customer_id, 0), product_id,
                (price_pesewas::DECIMAL(18,0) / 100)::DECIMAL(12,2), device, city, referrer,
-               order_id || {rid}, app_version, 'platform', event_type, {arrival}, filename
-        FROM read_parquet({plat}, filename=true), {reps};
+               order_id || {rid}, app_version, 'platform', event_type, {arrival}, {src}
+        FROM read_parquet({plat}{read_opt}), {reps};
     """)
     # Same algorithm as Spark (ADR-003): find duplicated ids on narrow keys,
     # then keep the first-arriving copy; no window over full-width rows.
+    # Two passes, as in Spark's key scan: the first keeps only the id and a
+    # count for each of the ~108 M ids; the second builds the first-arrival key
+    # (a ~100-byte string) for the ~0.5 M duplicated ids only. One pass that
+    # kept that string for every id grew past the 6 GB box at full scale.
+    step(con, "event_duplicate_ids", """
+        CREATE TABLE dup_ids AS
+        SELECT event_id FROM events_raw GROUP BY event_id HAVING count(*) > 1;
+    """)
     step(con, "event_duplicate_keys", """
         CREATE TABLE dup AS
-        SELECT event_id, min(arrival_partition || '|' || source_file) keep_key,
+        SELECT e.event_id, min(e.arrival_partition || '|' || e.source_file) keep_key,
                count(*)::INT copies_received
-        FROM events_raw GROUP BY event_id HAVING count(*) > 1;
+        FROM events_raw e SEMI JOIN dup_ids USING (event_id) GROUP BY e.event_id;
     """)
     step(con, "events_curated_parquet", f"""
         COPY (
@@ -196,7 +224,7 @@ def main() -> int:
         LEFT JOIN corr c ON c.order_id = d.order_id AND c.line_no = d.line_no
         WHERE rn = 1;
 
-        COPY (SELECT *, strftime(order_ts, '%Y-%m') month FROM order_lines)
+        COPY (SELECT *, strftime(order_ts, '%Y-%m') AS month FROM order_lines)
           TO '{ns.out}/order_lines' (FORMAT parquet, COMPRESSION zstd, PARTITION_BY (month));
     """)
     step(con, "hourly_activity", f"""
@@ -204,18 +232,18 @@ def main() -> int:
           HAVING quantile_cont(quantity, 0.5) >= 10;
         CREATE TABLE ev_h AS
         SELECT date_trunc('hour', event_ts) hour_start, coalesce(category, 'ALL') category,
-               count(*) FILTER (WHERE event_type = 'view') views,
-               count(*) FILTER (WHERE event_type = 'cart_add') cart_adds,
-               count(*) FILTER (WHERE event_type = 'purchase') purchase_events
+               count(*) FILTER (WHERE event_type = 'view') AS views,
+               count(*) FILTER (WHERE event_type = 'cart_add') AS cart_adds,
+               count(*) FILTER (WHERE event_type = 'purchase') AS purchase_events
         FROM read_parquet('{ns.out}/events/*/*.parquet')
         GROUP BY GROUPING SETS ((1, category), (1))
         HAVING NOT (GROUPING(category) = 0 AND category IS NULL);
         CREATE TABLE ol_h AS
         SELECT date_trunc('hour', order_ts) hour_start, coalesce(category, 'ALL') category,
-               count(DISTINCT order_id) FILTER (WHERE status != 'cancelled') orders,
-               sum(net_ghs) FILTER (WHERE status IN ('delivered','pending')) net_ghs,
+               count(DISTINCT order_id) FILTER (WHERE status != 'cancelled') AS orders,
+               sum(net_ghs) FILTER (WHERE status IN ('delivered','pending')) AS net_ghs,
                sum(net_ghs) FILTER (WHERE status IN ('delivered','pending')
-                                    AND customer_id IN (SELECT customer_id FROM bulk)) bulk_net_ghs
+                                    AND customer_id IN (SELECT customer_id FROM bulk)) AS bulk_net_ghs
         FROM order_lines GROUP BY GROUPING SETS ((1, category), (1));
     """)
     step(con, "promo_performance", f"""
@@ -227,7 +255,7 @@ def main() -> int:
                                        WHEN month(x) = 1 AND day(x) <= 10 THEN 'lull'
                                        ELSE 'normal' END;
         CREATE TABLE windows AS
-          SELECT promo_code, category, starts_at, ends_at, 0 off FROM promos
+          SELECT promo_code, category, starts_at, ends_at, 0 shift_days FROM promos
           UNION ALL
           SELECT p.promo_code, p.category, p.starts_at + to_days(k * 7), p.ends_at + to_days(k * 7), k * 7
           FROM promos p, (SELECT unnest([-5,-4,-3,-2,-1,1,2,3,4,5]) k)
@@ -235,26 +263,26 @@ def main() -> int:
             AND season((p.starts_at + to_days(k * 7))::DATE) = season(p.starts_at::DATE)
             AND (p.starts_at + to_days(k * 7))::DATE NOT IN (SELECT d FROM excluded);
         CREATE TABLE w_sum AS
-          SELECT w.promo_code, w.off,
-                 coalesce(sum(e.views), 0) views, coalesce(sum(e.cart_adds), 0) cart_adds,
-                 coalesce(sum(e.purchase_events), 0) purchase_events
+          SELECT w.promo_code, w.shift_days,
+                 coalesce(sum(e.views), 0) AS views, coalesce(sum(e.cart_adds), 0) AS cart_adds,
+                 coalesce(sum(e.purchase_events), 0) AS purchase_events
           FROM windows w LEFT JOIN ev_h e ON e.category = w.category
                AND e.hour_start >= w.starts_at AND e.hour_start < w.ends_at
           GROUP BY ALL;
         CREATE TABLE w_ord AS
-          SELECT w.promo_code, w.off, coalesce(sum(o.orders), 0) orders,
-                 coalesce(sum(o.net_ghs), 0) net_ghs, coalesce(sum(o.bulk_net_ghs), 0) bulk_net_ghs
+          SELECT w.promo_code, w.shift_days, coalesce(sum(o.orders), 0) AS orders,
+                 coalesce(sum(o.net_ghs), 0) AS net_ghs, coalesce(sum(o.bulk_net_ghs), 0) AS bulk_net_ghs
           FROM windows w LEFT JOIN ol_h o ON o.category = w.category
                AND o.hour_start >= w.starts_at AND o.hour_start < w.ends_at
           GROUP BY ALL;
         CREATE TABLE promo_perf AS
-          WITH x AS (SELECT * FROM w_sum JOIN w_ord USING (promo_code, off))
+          WITH x AS (SELECT * FROM w_sum JOIN w_ord USING (promo_code, shift_days))
           SELECT i.promo_code, i.views, i.cart_adds, i.purchase_events, i.orders, i.net_ghs,
-                 i.net_ghs - i.bulk_net_ghs retail_net_ghs,
-                 count(b.off) baseline_days, avg(b.views) base_views, avg(b.orders) base_orders,
-                 avg(b.net_ghs) base_net_ghs, avg(b.net_ghs - b.bulk_net_ghs) base_retail_net_ghs
-          FROM x i LEFT JOIN x b ON b.promo_code = i.promo_code AND b.off != 0
-          WHERE i.off = 0 GROUP BY ALL ORDER BY 1;
+                 i.net_ghs - i.bulk_net_ghs AS retail_net_ghs,
+                 count(b.shift_days) AS baseline_days, avg(b.views) AS base_views, avg(b.orders) AS base_orders,
+                 avg(b.net_ghs) AS base_net_ghs, avg(b.net_ghs - b.bulk_net_ghs) AS base_retail_net_ghs
+          FROM x i LEFT JOIN x b ON b.promo_code = i.promo_code AND b.shift_days != 0
+          WHERE i.shift_days = 0 GROUP BY ALL ORDER BY 1;
         COPY promo_perf TO '{ns.out}/promo_performance.csv' (HEADER);
     """)
     counts = {
@@ -263,7 +291,8 @@ def main() -> int:
         "order_lines_curated": con.execute("SELECT count(*) FROM order_lines").fetchone()[0],
     }
     total = round(time.time() - T0, 1)
-    doc = {"data": str(ns.data), "replicas": ns.replicas, "memory_limit": ns.memory_limit,
+    doc = {"data": str(ns.data), "compacted": str(ns.compacted) if ns.compacted else None,
+           "replicas": ns.replicas, "memory_limit": ns.memory_limit,
            "threads": ns.threads, "seconds": total, "steps": TIMINGS, "counts": counts,
            "duckdb": duckdb.__version__}
     write_json_atomic(ns.out / "run.json", doc)

@@ -1,0 +1,51 @@
+{
+  "data": "/home/jovyan/data/history",
+  "compacted": "/home/jovyan/data/history_compacted",
+  "replicas": 1,
+  "memory_limit": "4GB",
+  "threads": 4,
+  "seconds": 773.9,
+  "steps": [
+    {
+      "step": "contracts",
+      "seconds": 10.64
+    },
+    {
+      "step": "reference",
+      "seconds": 0.14
+    },
+    {
+      "step": "events_raw_view",
+      "seconds": 0.03
+    },
+    {
+      "step": "event_duplicate_ids",
+      "seconds": 33.4
+    },
+    {
+      "step": "event_duplicate_keys",
+      "seconds": 107.95
+    },
+    {
+      "step": "events_curated_parquet",
+      "seconds": 585.85
+    },
+    {
+      "step": "order_lines_curated_parquet",
+      "seconds": 17.96
+    },
+    {
+      "step": "hourly_activity",
+      "seconds": 16.27
+    },
+    {
+      "step": "promo_performance",
+      "seconds": 0.34
+    }
+  ],
+  "counts": {
+    "events_curated": 107405412,
+    "order_lines_curated": 5081952
+  },
+  "duckdb": "1.4.1"
+}

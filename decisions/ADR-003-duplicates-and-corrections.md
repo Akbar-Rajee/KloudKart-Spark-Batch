@@ -69,7 +69,7 @@ corrections, and Finance later asked that every corrected line say why.
 
 ## Evidence
 
-Measured on the full two-year Cohort_1 history (107,933,783 events, 5,302,360 order lines):
+Measured on the full two-year Cohort-1 history (107,933,783 events, 5,302,360 order lines):
 
 * Every removed copy is kept, and the reconciliation balances: 528,371 event
   copies and 220,408 superseded order lines are in `curated.quarantine`, and

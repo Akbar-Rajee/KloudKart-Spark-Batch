@@ -59,6 +59,66 @@ carries the child's arguments), so the probe died before writing. Stop such runs
 by PID. The figures for run 5 above were read directly from
 `/sys/fs/cgroup/memory.stat` and `memory.pressure` at 10:04–10:07 UTC.
 
-Not tried, and why: a 3x run of DuckDB (it does not finish 1x); hashing
-`event_id` to 64 bits to shrink the key (changes the semantics: collisions would
-silently drop real events, which ADR-003 rules out).
+Not tried on 15 December, and why: a 3x run of DuckDB (it did not finish 1x);
+hashing `event_id` to 64 bits to shrink the key (changes the semantics:
+collisions would silently drop real events, which ADR-003 rules out).
+
+## 18 December: DuckDB over the raw files merged per arrival folder
+
+The test ADR-001 left open. `src/bench/compact_raw.py` (`python kk.py compact
+DATASET`) merges the clickstream's files into one file per arrival folder and
+contract, keeping each row's original path in `source_file`, so "the first copy
+to arrive wins" decides exactly as before. Rows written are checked against
+the footers, folder by folder. Order exports (25 files) are not merged. The
+pipeline reads the merged files with `--compacted` (`python kk.py duckdb BOX 1
+DATASET compacted`). Machine-readable rows: the last rows of
+`single_machine.jsonl`; log `evidence/logs/duckdb_compacted_2026-12-18.log`;
+merge records `compaction_history.json`, `compaction_dev.json`.
+
+Host: the lab laptop (i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop),
+quiet, no other container running. DuckDB 1.4.1.
+
+**The merge:**
+
+| data | files in -> out | rows in = out | size in -> out | time | peak (process / cgroup) |
+|---|---|---|---|---|---|
+| 2 % (dev) | 9,198 -> 457 | 2,156,838 | 81 MB -> 35 MB | 18.0 s | 1.44 / 1.70 GiB |
+| 100 % (history) | 9,233 -> 459 | 107,933,783 | 2.05 GB -> 1.73 GB | 129.4 s | 1.98 / 5.73 GiB (the cgroup figure includes the file cache) |
+
+**The build on merged files** (rows 10 onwards):
+
+| # | box (limits) | data | memory_limit / threads | result | time | process peak |
+|---|---|---|---|---|---|---|
+| 10 | laptop (2 CPU / 2 GB) | 2 % merged | 1.5 GB / 2 | **finished**: 2,147,381 curated events, as Spark | 18.3 s | 0.97 GiB |
+| 11 | laptop (2 CPU / 2 GB) | 2 % **raw** (control, same code) | 1.5 GB / 2 | killed for memory in the duplicate-key step, as on 15 December | < 1 min | (probe died with it) |
+| 12 | Spark box (4 CPU / 6 GB) | 100 % merged, one-pass duplicate step | 5 GB / 4 | killed for memory in the duplicate-key step | 19.8 s | 5.90 GiB |
+| 13 | Spark box (4 CPU / 6 GB) | same | 3 GB / 4 | killed the same way; afterwards the container had stopped and was restarted | < 1 min | (probe died with it) |
+| 14 | Spark box (4 CPU / 6 GB) | 100 % merged, **two-pass** duplicate step, 8 GB spill cap | 4 GB / 4 | duplicate steps finished (27 s + 105 s); the events write then filled the 8 GB spill cap | 251.9 s | 4.44 GiB |
+| 15 | Spark box (4 CPU / 6 GB) | same, 40 GB spill cap | 4 GB / 4 | **finished**: 107,405,412 events, 5,081,952 order lines | **746.1 s** | 4.95 GiB |
+| 16 | Spark box (4 CPU / 6 GB) | same (repeat) | 4 GB / 4 | **finished**, same counts | **773.9 s** | 4.87 GiB |
+| 17 | Spark box (4 CPU / 6 GB) | **3x** merged (each file read three times, ids made distinct per copy), 120 GB spill cap | 4 GB / 4 | duplicate steps finished (150 s + 345 s); the events write then failed: DuckDB could not hold a block in its 4 GB ("failed to pin block") | 1,113.1 s | 4.89 GiB |
+
+**What changed between row 12 and row 14.** The duplicate step kept, for every
+one of the 108 M ids, the smallest "arrival folder | file path" string (about
+100 bytes), although only 528,371 ids have copies. It now runs in two passes, as
+Spark's key scan does: ids and counts first, then the first-arrival key for the
+duplicated ids only. Same rule, same result.
+
+**Same answer as Spark.** Both runs give Spark's published counts exactly, and
+all 74 promotions match Spark's `marts.promo_performance` on views, orders, net
+and retail revenue, baseline days and the three baseline averages
+(`src/bench/compare_promo.py`: `"identical": true`).
+
+**What it means.** The 15 December failures were the file layout and one
+wasteful step, not volume. On merged files, one DuckDB process builds the
+curated tables and the promotion figures for the whole history in 746-774 s,
+plus 129 s for the merge if it is done from scratch (in production each folder
+is merged once, when it is complete). Spark's whole rebuild takes a median of
+1,138.6 s.
+
+It is not yet a like-for-like replacement. The DuckDB build has no Iceberg
+tables, so no write-audit-publish, tags or time travel; no quality gate, quarantine
+table or Finance outcome table; and no one-month re-run, which is the daily
+operation. It also needed more than 8 GB of spill on disk, and at 3x volume it
+did not finish on the same box (row 17), where Spark's measured 3x phases did
+(runtime report §7). Still open: the 2 GB laptop on the full history.

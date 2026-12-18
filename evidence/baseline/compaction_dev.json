@@ -1,0 +1,15 @@
+{
+  "data": "/home/jovyan/data/dev",
+  "out": "/home/jovyan/data/dev_compacted",
+  "seconds": 18.0,
+  "contracts_seconds": 7.79,
+  "files_in": 9198,
+  "files_out": 457,
+  "rows_in": 2156838,
+  "rows_out": 2156838,
+  "bytes_in": 80964256,
+  "bytes_out": 35328757,
+  "threads": 4,
+  "memory_limit": "3GB",
+  "duckdb": "1.4.1"
+}

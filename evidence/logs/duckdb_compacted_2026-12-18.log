@@ -1,0 +1,22 @@
+=== replicas=1 (run2) 2026-12-18T14:49:25Z
+  reference                             0.1s
+  events_raw_view                       0.0s
+  event_duplicate_ids                  33.4s
+  event_duplicate_keys                107.9s
+  events_curated_parquet              585.8s
+  order_lines_curated_parquet          18.0s
+  hourly_activity                      16.3s
+  promo_performance                     0.3s
+  "seconds": 773.9,
+    "events_curated": 107405412,
+    "order_lines_curated": 5081952
+[mem_probe] duckdb:spark:history:compacted:1x:4GB: exit=0 783.3s cgroup peak=6.00 GiB (sampled in run 6.00 GiB) rss peak=4.87 GiB oom_killed=False
+exit code: 0
+=== replicas=3 (run1) 2026-12-18T15:02:30Z
+  reference                             0.1s
+  events_raw_view                       0.0s
+  event_duplicate_ids                 150.2s
+  event_duplicate_keys                344.7s
+_duckdb.OutOfMemoryException: Out of Memory Error: failed to pin block of size 256.0 KiB (3.7 GiB/3.7 GiB used)
+[mem_probe] duckdb:spark:history:compacted:3x:4GB: exit=1 1113.1s cgroup peak=6.00 GiB (sampled in run 6.00 GiB) rss peak=4.89 GiB oom_killed=False
+exit code: 1

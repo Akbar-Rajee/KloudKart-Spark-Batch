@@ -63,7 +63,8 @@ OTHER = {
     "clean-scratch": "remove Spark scratch folders a killed job left in /tmp (refuses while Spark runs)",
     "test": "run the unit tests",
     "baseline": "Pandas script on the 2 GB laptop: baseline [datasets...]",
-    "duckdb": "DuckDB alternative: duckdb [laptop | spark] [replicas] [dataset]",
+    "duckdb": "DuckDB alternative: duckdb [laptop | spark] [replicas] [dataset] [compacted]",
+    "compact": "merge the clickstream's raw files, one per arrival folder: compact [dataset]",
     "tuning": "tuning ladder on the scale_0.1 copy in the bench environment",
     "stage-report": "stage timings from the history server: stage-report APP_ID|latest [--label L]",
 }
@@ -193,18 +194,35 @@ def cmd_duckdb(rest: list[str]) -> None:
     box = rest[0] if rest else "laptop"
     replicas = rest[1] if len(rest) > 1 else "1"
     dataset = rest[2] if len(rest) > 2 else "history"  # noqa: PLR2004 - third argument: the dataset, e.g. dev, scale_0.25
-    if box not in ("laptop", "spark"):
-        raise Failed("usage: duckdb [laptop | spark] [replicas] [dataset]")
+    compacted = rest[3:4] == ["compacted"]   # read `compact`'s output instead of the raw files
+    if box not in ("laptop", "spark") or rest[3:] not in ([], ["compacted"]):
+        raise Failed("usage: duckdb [laptop | spark] [replicas] [dataset] [compacted]")
     mem = os.environ.get("KK_DUCKDB_MEM", "1500MB" if box == "laptop" else "5GB")
     threads = 2 if box == "laptop" else 4
+    # Cap on DuckDB's spill files: fail rather than fill the disk. The full history
+    # needs more than 8 GB (KK_DUCKDB_SPILL=40GB was used on 18 December).
+    spill = os.environ.get("KK_DUCKDB_SPILL", "8GB")
     line = (f"PYTHONPATH={CONTAINER_PYTHONPATH} python {WORK}/src/bench/mem_probe.py "
-            f"--label duckdb:{box}:{dataset}:{replicas}x:{mem} "
+            f"--label duckdb:{box}:{dataset}{':compacted' if compacted else ''}:{replicas}x:{mem} "
             f"--out {WORK}/evidence/baseline/single_machine.jsonl -- "
             f"python {WORK}/src/bench/duckdb_pipeline.py --data {DATA}/{dataset} "
-            f"--out {WORK}/scratch/duckdb_{box}_{dataset}_{replicas}x --memory-limit {mem} "
-            f"--threads {threads} --replicas {replicas} --max-spill 8GB")
+            f"--out {WORK}/scratch/duckdb_{box}_{dataset}_{replicas}x{'_compacted' if compacted else ''} "
+            f"--memory-limit {mem} --threads {threads} --replicas {replicas} --max-spill {spill}"
+            + (f" --compacted {DATA}/{dataset}_compacted" if compacted else ""))
     code = (in_laptop if box == "laptop" else in_spark)(line, check=False)
     print(f"exit code: {code}")
+
+
+def cmd_compact(rest: list[str]) -> None:
+    """Merge the clickstream's raw files (one per arrival folder) into
+    DATASET_compacted, on the Spark box, under the memory probe. Never run it
+    while a Spark job is running."""
+    dataset = rest[0] if rest else "history"
+    line = (f"PYTHONPATH={CONTAINER_PYTHONPATH} python {WORK}/src/bench/mem_probe.py "
+            f"--label compact:{dataset} --out {WORK}/evidence/baseline/single_machine.jsonl -- "
+            f"python {WORK}/src/bench/compact_raw.py --data {DATA}/{dataset} "
+            f"--out {DATA}/{dataset}_compacted --threads 4 --memory-limit 3GB")
+    print(f"exit code: {in_spark(line, check=False)}")
 
 
 def latest_bench_app() -> str | None:
@@ -305,6 +323,7 @@ COMMANDS = {
     "test": cmd_test,
     "baseline": cmd_baseline,
     "duckdb": cmd_duckdb,
+    "compact": cmd_compact,
     "tuning": cmd_tuning,
     "stage-report": cmd_stage_report,
 }

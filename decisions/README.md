@@ -9,7 +9,7 @@ rules live in the document they belong to (data rules in
 
 | Record | Question | Decision | Status |
 |---|---|---|---|
-| [ADR-001](ADR-001-distributed-processing.md) | Is distributed processing justified, today and at three times the volume? | Yes, a distributed engine today: Spark on one machine. | Accepted, 2026-12-12 (revised 2026-12-15 after re-running the pipeline on the regenerated history) |
+| [ADR-001](ADR-001-distributed-processing.md) | Is distributed processing justified, today and at three times the volume? | Yes, a distributed engine today: Spark on one machine. | Accepted, 2026-12-12 (revised 2026-12-15 after re-running the pipeline on the regenerated history; revised 2026-12-18 after testing DuckDB on merged files) |
 | [ADR-002](ADR-002-table-layout.md) | Layout of the curated tables (partitioning, file size, compression, order) | Curated tables are partitioned by month, written as 128 MB zstd files with a hash distribution. | Accepted (revised once by measurement, see "History"), 2026-12-12 |
 | [ADR-003](ADR-003-duplicates-and-corrections.md) | How duplicates and Finance's corrections are applied | Events keep the first copy of each `event_id`; order lines keep the latest export. | Accepted, 2026-12-12 (revised 2026-12-15: removed copies are kept in the quarantine) |
 | [ADR-004](ADR-004-uneven-work.md) | Uneven work across tasks (skew) | Never shuffle on a hot key: broadcast the small side and pre-aggregate. | Accepted, 2026-12-12 |

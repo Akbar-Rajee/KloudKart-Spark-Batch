@@ -13,7 +13,7 @@ memory limit, duration, peak memory, result. The consolidated log is in
 
 * **Full rebuild: median 1,138.6 s (18 min 59 s)** over three quiet runs
   (1,108.9 / 1,138.6 / 1,172.4 s): under the 20-minute target every time,
-  by 28-91 s. A busy laptop (video call, virus scan) adds 4-8 minutes (§5).
+  by 28-91 s. A busy laptop (video call, virus scan) adds 3-8 minutes: 22-27 min in all (§5).
 * **One month: 155.6-170.1 s** for both months measured, under 3 minutes,
   and row-for-row identical to the full rebuild.
 * **Limits:** Pandas fails on the 2 GB laptop at 3 % of the history; at 3x
@@ -25,8 +25,8 @@ memory limit, duration, peak memory, result. The consolidated log is in
 | 2 | The full rebuild in Spark, with stage evidence | median 1,138.6 s (18 min 59 s, three quiet runs, 1,108.9-1,172.4 s) on this history with the lab's 4 GB heap and Java's memory outside the heap bounded, all rows reconciled; before the bounds, full rebuilds at 4 GB were killed for memory on 15 and 16 December (§5) |
 | 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | 330 -> 220 s on a 10 % sample; 29.4 -> 18.5 min full (earlier generation) |
 | 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
-| 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full met: 1,109 s (18 min 29 s) on a quiet host, ~90 s to spare; over 20 min when the host is busy (§5); 18 min 28 s on the earlier generation |
-| 6 | Single-machine alternative (DuckDB) | does not finish on either box at any scale tried (2 %–100 %); fails on file count, not volume |
+| 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full met: median 1,138.6 s (18 min 59 s) on a quiet host, 28-91 s to spare; over 20 min when the host is busy (§5); 18 min 28 s on the earlier generation |
+| 6 | Single-machine alternative (DuckDB) | on the raw files: does not finish at any scale (file count, not volume). On the files merged per arrival folder: **finishes the whole history in 746-774 s** on the Spark box (+129 s for the merge), with Spark's exact counts and promotion figures, but without Iceberg, the quality gate or a month re-run |
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
 | 8 | Table maintenance: compaction, expiry, orphans | all tables 17.57 -> 2.28 GB on disk before submission; 64 -> 1 files for corrections |
 
@@ -45,8 +45,12 @@ One row per measured configuration, in the register's measurement-log fields.
 | 25 %, 50 % | DuckDB | 4 | 6 GB | 23–36 s | 6.00 GiB | OOM-killed |
 | 1x | DuckDB | 2 | 2 GB | 8–9 s | 2.00 GiB | OOM-killed |
 | 1x | DuckDB | 4 | 6 GB | 854 s | 6.00 GiB | no progress (paging); stopped |
+| 2 %, raw files merged per arrival folder (18 Dec) | DuckDB, two-pass duplicate step | 2 | 2 GB | 18.3 s | 0.97 GiB | completed (§6) |
+| 1x, merge of the raw files (18 Dec) | DuckDB | 4 | 6 GB | 129.4 s | 1.98 GiB | completed; 9,233 -> 459 files, rows equal |
+| 1x, merged files (18 Dec) | DuckDB, two-pass duplicate step, 4 GB limit, 40 GB spill cap | 4 | 6 GB | 746.1 s, 773.9 s | 4.95 GiB | completed; Spark's exact counts and promotion figures; core build only (§6) |
+| 3x, merged files (18 Dec) | DuckDB, as above, 120 GB spill cap | 4 | 6 GB | 1,113.1 s | 4.89 GiB | failed in the events write (out of DuckDB memory) after both duplicate steps |
 | 1x full rebuild | Spark 4.1.2 `local[4]`, 4 GB heap, nothing capped | 4 | 6 GB | 1,314–1,777 s | 6.00 GiB | 3 succeeded, 2 OOM-killed (memory outside the heap) |
-| 1x full rebuild (17 Dec, final) | Spark, 4 GB heap, memory outside the heap bounded, narrow key scan, one-pass quality gate, 32 MB post-shuffle partitions | 4 | 6 GB | **1,109 s** (quiet host) | 5.48 GiB on 16 Dec (528 MB headroom) | succeeded, 0 kills, guard on (§5) |
+| 1x full rebuild (17 Dec, final) | Spark, 4 GB heap, memory outside the heap bounded, narrow key scan, one-pass quality gate, 32 MB post-shuffle partitions | 4 | 6 GB | **1,108.9-1,172.4 s, median 1,138.6 s** (3 runs, quiet host) | 5.48 GiB on 16 Dec (528 MB headroom) | succeeded, 0 kills, guard on (§5) |
 | 1x one month (2025-11) | Spark | 4 | 6 GB | 144–206 s, median 164 s (13 runs) | – | all succeeded; identical to the full rebuild; slow runs = throttled CPU (§5) |
 | 3x, one month (events phase) | Spark | 4 | 6 GB | 159.1 s (1x: 71.5 s) | – | succeeded (§7; earlier generation) |
 | 3x, full key scan | Spark | 4 | 6 GB | 958.1 s (1x: 418.0 s) | – | succeeded (§7; earlier generation) |
@@ -330,11 +334,11 @@ slower to query than any curated layout.
 
 ## 5. Did the targets hold?
 
-On this history (15-16 December 2026):
+On this history (15-17 December 2026):
 
 | target | measured | runs | verdict |
 |---|---|---|---|
-| full rebuild < 20 min | **median 1,138.6 s (18 min 59 s)** over three quiet runs (1,108.9 / 1,138.6 / 1,172.4 s; the last two re-ran the refactored code and published data identical to the first, `evidence/logs/full_rebuild_median_run{1,2}_2026-12-17.log`, `evidence/logs/fingerprint_refactor_check_2026-12-17.tsv`); first run 1,108.9 s with the final settings on a quiet host (4 GB heap, memory outside the heap bounded, startup guard on, one-pass quality gate; 17 Dec); 1,147.2 s before the gate change; 1,139.5 s for the same code without the memory bounds; over 20 min whenever the host is busy (a video call, a virus scan: 1,322-1,401 s) | `rebuild-20261216T151149Z-3fa96e`, `evidence/logs/clean_rebuilds_arena_2026-12-16.log`, `evidence/logs/host_load_clean_rebuilds_2026-12-16.tsv` | **met on a quiet host, ~50 s (4 %) to spare** |
+| full rebuild < 20 min | **median 1,138.6 s (18 min 59 s)** over three quiet runs (1,108.9 / 1,138.6 / 1,172.4 s; the last two re-ran the refactored code and published data identical to the first, `evidence/logs/full_rebuild_median_run{1,2}_2026-12-17.log`, `evidence/logs/fingerprint_refactor_check_2026-12-17.tsv`); first run 1,108.9 s with the final settings on a quiet host (4 GB heap, memory outside the heap bounded, startup guard on, one-pass quality gate; 17 Dec); 1,147.2 s before the gate change; 1,139.5 s for the same code without the memory bounds; over 20 min whenever the host is busy (a video call, a virus scan: 1,322-1,401 s) | `rebuild-20261216T151149Z-3fa96e`, `evidence/logs/clean_rebuilds_arena_2026-12-16.log`, `evidence/logs/host_load_clean_rebuilds_2026-12-16.tsv` | **met on a quiet host, 61 s (5 %) to spare at the median, 28-91 s per run** |
 | one month < 3 min, other months untouched | 2025-11: median 164 s over 13 successful runs (144–206 s), 9 under 180 s, 4 over; on 17 Dec with the one-pass gate 157.1, 155.6, 157.1 s (job), identical to the full rebuild. 2026-03, the month holding all 1,852 Finance corrections: 197.5 s on 17 Dec, then **159.8, 170.1, 163.9 s** after the month write was split over the cores (below), identical to the full rebuild | `evidence/runs/prod/reprocess_month-*`, `evidence/logs/month_runs_gate_onepass_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_repeats_2026-12-17.log`, `evidence/stages/month-2026-03-2026-12-17.md`, `evidence/verify/prod/2026-03.json` | **met for both months measured, 10-25 s to spare** |
 | month = full rebuild for that month | identical row-for-row for 2025-11 on every table; the 30 event files and 23 order-line files of the other months are the very same files | `python kk.py verify-month 2025-11`, `evidence/verify/prod/2025-11.json` | met |
 
@@ -526,11 +530,33 @@ volume. Every copy has the same ~9,230 files, and memory hits the limit within
 does not count against `memory_limit`, not the 108 M keys this section first
 blamed (at 2 % there are ~2 M).
 
-Conclusion ([ADR-001](../decisions/ADR-001-distributed-processing.md)): on this file
-layout one DuckDB query over every file does not fit either box. Spark's
-per-task memory bound is what lets the same box finish. The test not yet run,
-DuckDB over compacted raw files, is the one that could make a no-Spark design
-viable, and ADR-001 says so.
+Conclusion on the raw layout: one DuckDB query over every file does not fit
+either box. Spark's per-task memory bound is what lets the same box finish.
+
+**DuckDB over merged raw files, 18 December.** The test left open above. The
+clickstream's 9,233 files were merged into 459, one per arrival folder, each row
+keeping its original file path (`python kk.py compact history`, 129.4 s,
+107,933,783 rows in and out). One change to the DuckDB build: the duplicate step
+now runs in two passes, as Spark's key scan does. In one pass it kept a
+~100-byte string for each of the 108 M ids and was killed. Full table:
+`evidence/baseline/single_machine.md`, rows 10-16.
+
+| box | data | result | time | process peak |
+|---|---|---|---|---|
+| laptop 2 CPU / 2 GB | 2 % merged | finished (the raw 2 % copy, same code, was killed) | 18.3 s | 0.97 GiB |
+| Spark box 4 CPU / 6 GB | 100 % merged | **finished, two runs** | **746.1 s, 773.9 s** | 4.95 GiB; more than 8 GB of spill on disk |
+| Spark box 4 CPU / 6 GB | 3x merged | failed in the events write, out of DuckDB memory | 1,113.1 s | 4.89 GiB |
+
+Same answer as Spark: 107,405,412 curated events and 5,081,952 order lines, and
+all 74 promotions identical on every figure compared
+(`src/bench/compare_promo.py`).
+
+What it does not yet show. The DuckDB build is the core computation only: no
+Iceberg tables (so no write-audit-publish, tags or time travel), no quality
+gate, quarantine or Finance outcome tables, and no one-month re-run, the
+3-minute target. Those are what a replacement would have to add, and measure,
+before it could replace the Spark pipeline
+([ADR-001](../decisions/ADR-001-distributed-processing.md), decision 4).
 
 ## 7. Three times the volume
 

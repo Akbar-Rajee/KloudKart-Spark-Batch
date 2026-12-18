@@ -5,7 +5,7 @@
 | **Status** | Accepted, 2026-12-12 |
 | **Decision** | **A promotion's lift is its window's revenue against the same clock window on comparable ordinary days.** Same weekday, within ±5 weeks, same season, no promotion; the bulk buyer is left out of the headline, and |z| < 2 is reported as no detectable effect. |
 | **Evidence** | `evidence/findings/prod/impact_by_promo.csv`; [data findings](../docs/data_findings.md) |
-| **Measured on** | Not a performance decision. Figures from the full two-year Cohort_1 history (107,933,783 events, 5,302,360 order lines) |
+| **Measured on** | Not a performance decision. Figures from the full two-year Cohort-1 history (107,933,783 events, 5,302,360 order lines) |
 | **Related** | `src/kloudkart/marts.py`, `marts.promo_performance`, `marts.promo_baseline_days`, [memo.md](../docs/memo.md) |
 
 ## Context
@@ -61,7 +61,7 @@ a definition, and each definition moves the answer:
 
 ## Evidence
 
-From the full two-year Cohort_1 history (107,933,783 events, 5,302,360 order lines) ([data findings](../docs/data_findings.md)):
+From the full two-year Cohort-1 history (107,933,783 events, 5,302,360 order lines) ([data findings](../docs/data_findings.md)):
 
 * 73 of the 74 promotions have comparable ordinary days, so every lift is
   measured against real days, which are stored in `marts.promo_baseline_days`.

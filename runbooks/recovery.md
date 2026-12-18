@@ -62,7 +62,7 @@ facts, Spark settings, what was published) and, in the lake, in `audit.runs`,
 | any run, during `publish` | some tables new, some old (step 2) | re-run the same command, or roll back ([section 4](#4-roll-a-table-back-to-a-known-good-version)) | as above |
 
 The full rebuild meets its 20-minute target only when the laptop is otherwise
-idle: with a video call or a virus scan running, the same rebuild took 23 to
+idle: with a video call or a virus scan running, the same rebuild took 22 to
 27 minutes (runtime report §5). Before a timed re-run, close calls and heavy
 apps and keep the laptop awake; `python kk.py status` shows the phase times
 afterwards.
