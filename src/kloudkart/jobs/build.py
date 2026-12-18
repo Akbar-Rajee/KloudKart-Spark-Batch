@@ -109,6 +109,9 @@ def verify_month(args) -> int:
             published = pipeline.run(spark, ctx, scope=args.month, publish=False)
             new = {k: ctx.staged_snapshot(t) for k, t in tables.items()}
             report["new_snapshots"] = new
+            # Steps so far: the reprocess itself, before the comparison and the
+            # publish step (~2-3 s), and without Spark start-up. Not the same
+            # clock as the run record's total "seconds".
             report["reprocess_seconds"] = round(sum(p["seconds"] for p in ctx.phases), 1)
             with ctx.phase("compare_with_published"):
                 for k, col in VERIFY_TABLES.items():
@@ -153,7 +156,7 @@ def _write_verify_report(s, month: str, report: dict, ok: bool) -> None:
     verdict = ("IDENTICAL to the full rebuild, published" if ok and complete
                else "DIFFERENT, nothing published" if complete
                else "not compared (the reprocess failed), nothing published")
-    print(f"\nmonth {month}: {verdict} (reprocess took "
+    print(f"\nmonth {month}: {verdict} (reprocess before publish took "
           f"{report.get('reprocess_seconds', '-')}s) -> {out / (month + '.json')}")
 
 

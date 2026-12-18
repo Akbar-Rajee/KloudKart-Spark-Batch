@@ -102,7 +102,7 @@ rebuild: 29.4 min (under host swap) down to 18.7 min.
 One month is one partition, and Iceberg's hash distribution sends a partition
 to one task: a month run's events write used 1 of 4 cores (23.8 s). Month runs
 now pass a 64 MB advisory partition size, so the write splits over the cores
-(2026-03: 197.5 s -> 159.8-170.1 s, output identical; runtime report §5).
+(2026-03: 197.5 s -> 162.8-170.1 s job time, output identical; runtime report §5).
 
 ## Alternatives considered
 

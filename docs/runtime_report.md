@@ -14,7 +14,7 @@ memory limit, duration, peak memory, result. The consolidated log is in
 * **Full rebuild: median 1,138.6 s (18 min 59 s)** over three quiet runs
   (1,108.9 / 1,138.6 / 1,172.4 s): under the 20-minute target every time,
   by 28-91 s. A busy laptop (video call, virus scan) adds 3-8 minutes: 22-27 min in all (§5).
-* **One month: 155.6-170.1 s** for both months measured, under 3 minutes,
+* **One month: 155.7-170.1 s** (job time, §5) for both months measured, under 3 minutes,
   and row-for-row identical to the full rebuild.
 * **Limits:** Pandas fails on the 2 GB laptop at 3 % of the history; at 3x
   the volume this box misses both targets (§7).
@@ -339,8 +339,10 @@ On this history (15-17 December 2026):
 | target | measured | runs | verdict |
 |---|---|---|---|
 | full rebuild < 20 min | **median 1,138.6 s (18 min 59 s)** over three quiet runs (1,108.9 / 1,138.6 / 1,172.4 s; the last two re-ran the refactored code and published data identical to the first, `evidence/logs/full_rebuild_median_run{1,2}_2026-12-17.log`, `evidence/logs/fingerprint_refactor_check_2026-12-17.tsv`); first run 1,108.9 s with the final settings on a quiet host (4 GB heap, memory outside the heap bounded, startup guard on, one-pass quality gate; 17 Dec); 1,147.2 s before the gate change; 1,139.5 s for the same code without the memory bounds; over 20 min whenever the host is busy (a video call, a virus scan: 1,322-1,401 s) | `rebuild-20261216T151149Z-3fa96e`, `evidence/logs/clean_rebuilds_arena_2026-12-16.log`, `evidence/logs/host_load_clean_rebuilds_2026-12-16.tsv` | **met on a quiet host, 61 s (5 %) to spare at the median, 28-91 s per run** |
-| one month < 3 min, other months untouched | 2025-11: median 164 s over 13 successful runs (144–206 s), 9 under 180 s, 4 over; on 17 Dec with the one-pass gate 157.1, 155.6, 157.1 s (job), identical to the full rebuild. 2026-03, the month holding all 1,852 Finance corrections: 197.5 s on 17 Dec, then **159.8, 170.1, 163.9 s** after the month write was split over the cores (below), identical to the full rebuild | `evidence/runs/prod/reprocess_month-*`, `evidence/logs/month_runs_gate_onepass_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_repeats_2026-12-17.log`, `evidence/stages/month-2026-03-2026-12-17.md`, `evidence/verify/prod/2026-03.json` | **met for both months measured, 10-25 s to spare** |
+| one month < 3 min, other months untouched | 2025-11: median 164 s over 13 successful runs (144–206 s), 9 under 180 s, 4 over; on 17 Dec with the one-pass gate 158.9, 155.7, 157.2 s (job), identical to the full rebuild. 2026-03, the month holding all 1,852 Finance corrections: 197.5 s on 17 Dec, then **162.8, 170.1, 163.9 s** (job) after the month write was split over the cores (below), identical to the full rebuild | `evidence/runs/prod/reprocess_month-*`, `evidence/logs/month_runs_gate_onepass_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_repeats_2026-12-17.log`, `evidence/stages/month-2026-03-2026-12-17.md`, `evidence/verify/prod/2026-03.json` | **met for both months measured, 10-25 s to spare** |
 | month = full rebuild for that month | identical row-for-row for 2025-11 on every table; the 30 event files and 23 order-line files of the other months are the very same files | `python kk.py verify-month 2025-11`, `evidence/verify/prod/2025-11.json` | met |
+
+Month times on 17 December are job times: the sum of the run's own steps, publish included. Run records add 3-4 s of Spark start-up and shutdown, and a `verify-month` run also its comparison with the published tables (89-98 s).
 
 Why the month time moves between 144 and 206 s. The slow runs do the same
 work: the stage reports of a 169 s run and a 197 s run
@@ -397,7 +399,7 @@ rebuild's 25 months over the cores sends one partition to one task. Month runs
 now pass Iceberg an advisory partition size of 64 MB
 (`spark.kk.month_write_partition_bytes`; full rebuilds are unchanged), so
 Spark splits the month over several tasks. Events phase 74.1 s -> 55.5-60.5 s,
-month 197.5 s -> 159.8-170.1 s over three runs; `verify-month 2026-03`
+month 197.5 s -> 162.8-170.1 s over three runs (job time); `verify-month 2026-03`
 IDENTICAL to the full rebuild on all seven tables. Cost: the month's events
 are 4 files of ~20 MB instead of one of ~78 MB, which the maintenance job
 compacts.
