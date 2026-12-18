@@ -46,8 +46,8 @@ the events or order lines. The test is
 
 ## What it shows on the real history
 
-Migration M005 ran on the production tables on 2026-12-15, as the first step
-of the first full rebuild (it is recorded in `lake.audit.schema_migrations`),
+Migration M005 ran on the production tables on 2026-12-12 (run
+`migrate-20261212T105030Z-1952cb`, recorded in `lake.audit.schema_migrations`),
 and every build since recomputes the grades. The figures below are from the
 published rebuild `rebuild-20261215T150636Z-70eb9d`.
 

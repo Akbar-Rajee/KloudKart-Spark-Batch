@@ -18,10 +18,10 @@ def write_orders(tmp_path, folder, contract, rows):
 
 
 def order(**kw):
-    row = dict(order_id="KK-1", line_no=1, customer_id=7, product_id=10001, quantity=1,
-               unit_price_ghs=Decimal("100.00"), discount_ghs=Decimal("0.00"), promo_code=None,
-               channel="app", city="Accra", status="delivered",
-               exported_at=dt.datetime(2026, 6, 2, 2, 15))
+    row = {"order_id": "KK-1", "line_no": 1, "customer_id": 7, "product_id": 10001, "quantity": 1,
+               "unit_price_ghs": Decimal("100.00"), "discount_ghs": Decimal("0.00"), "promo_code": None,
+               "channel": "app", "city": "Accra", "status": "delivered",
+               "exported_at": dt.datetime(2026, 6, 2, 2, 15)}
     row.update(kw)
     return row
 

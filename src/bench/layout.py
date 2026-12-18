@@ -78,7 +78,7 @@ def scan_stats(app_id: str, group: str) -> dict:
               "number of files read": "files_read",
               "size of files read": "bytes_in_files_read",
               "number of output rows": "rows_out_of_scan"}
-    out = {v: 0 for v in wanted.values()}
+    out = dict.fromkeys(wanted.values(), 0)
     for q in sql:
         for node in q.get("nodes", []):
             if "Scan" not in node["nodeName"] or "lake.curated" in node["nodeName"]:

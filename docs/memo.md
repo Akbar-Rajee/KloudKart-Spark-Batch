@@ -63,7 +63,7 @@ option is still untested: the second approach after first merging the
 thousands of small export files into a few large ones. We will test it before
 any spending decision.
 
-At three times today's volume, the same machine would need roughly 50 to 60
+At three times today's volume, the same machine would need roughly 45 to 55
 minutes for a full rebuild and 4 to 8 minutes for a month, missing both
 targets. Even then, the first step is one larger machine with about four times
 the processors, not a cluster: the work runs on it unchanged. We should

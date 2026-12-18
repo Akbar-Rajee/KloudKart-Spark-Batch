@@ -91,8 +91,8 @@ def read_env() -> dict[str, str]:
         raise Failed(".env not found. Copy .env.example to .env and fill in COHORT "
                      "and JUPYTER_TOKEN.")
     values = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
         if line and not line.startswith("#") and "=" in line:
             key, value = line.split("=", 1)
             values[key.strip()] = value.strip().strip("'\"")
@@ -192,7 +192,7 @@ def cmd_duckdb(rest: list[str]) -> None:
     Spark job is running: they would share the host's memory."""
     box = rest[0] if rest else "laptop"
     replicas = rest[1] if len(rest) > 1 else "1"
-    dataset = rest[2] if len(rest) > 2 else "history"   # e.g. dev, scale_0.25
+    dataset = rest[2] if len(rest) > 2 else "history"  # noqa: PLR2004 - third argument: the dataset, e.g. dev, scale_0.25
     if box not in ("laptop", "spark"):
         raise Failed("usage: duckdb [laptop | spark] [replicas] [dataset]")
     mem = os.environ.get("KK_DUCKDB_MEM", "1500MB" if box == "laptop" else "5GB")
@@ -314,7 +314,7 @@ def parse_globals(argv: list[str]) -> tuple[str, str, list[str]]:
     """Strip leading --data/--env options; return data, env and the remaining args."""
     data, env = "history", "prod"
     while argv and argv[0] in ("--data", "--env"):
-        if len(argv) < 2:
+        if len(argv) < 2:  # noqa: PLR2004 - an option and its value
             raise Failed(f"{argv[0]} needs a value")
         if argv[0] == "--data":
             data = argv[1]

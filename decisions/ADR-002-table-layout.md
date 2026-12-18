@@ -1,11 +1,13 @@
 # ADR-002: Layout of the curated tables (partitioning, file size, compression, order)
 
-* Status: accepted (revised once by measurement, see "History")
-* Date: 2026-12-12
-* Deciders: data engineer (author)
-* Related: [data findings](../docs/data_findings.md) F-07, F-15; [ADR-004](ADR-004-uneven-work.md)
-  (uneven work); migrations M001, M003; `evidence/layout/layout_experiments.{md,json}`;
-  [runtime report](../docs/runtime_report.md)
+| | |
+|---|---|
+| **Status** | Accepted (revised once by measurement, see "History"), 2026-12-12 |
+| **Decision** | **Curated tables are partitioned by month, written as 128 MB zstd files with a hash distribution.** `marts.hourly_activity` moved from yearly to monthly partitions in place (M006), so a one-month re-run no longer rewrites eleven unchanged months. |
+| **Evidence** | `evidence/layout/layout_experiments.md`; [runtime report](../docs/runtime_report.md) §4 |
+| **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |
+| **Deciders** | data engineer (author) |
+| **Related** | [data findings](../docs/data_findings.md) F-07, F-15; [ADR-004](ADR-004-uneven-work.md) (uneven work); migrations M001, M003; `evidence/layout/layout_experiments.{md,json}`; [runtime report](../docs/runtime_report.md) |
 
 ## Context
 
@@ -87,7 +89,7 @@ At three times the volume ([ADR-001](ADR-001-distributed-processing.md)) events
 reach ~190 MB per month: still a handful of files at the 128 MB target, so the
 decision holds.
 
-## History
+### History
 
 v1 (the first build) used `WRITE ORDERED BY event_date, category, event_type`.
 Two findings, both from measurement, changed it.
@@ -107,7 +109,7 @@ reason. Iceberg writes every new file with the current spec, so every later
 rebuild would have laid out all two years by day (~730 partitions of 2.5 MB),
 not just the recent quarter.
 
-### Partition evolution on an existing table (M006)
+#### Partition evolution on an existing table (M006)
 
 The hourly mart was first partitioned by year: at ~45 k rows a year, the
 smallest layout. The month reprocess then showed the cost. It replaces one
@@ -139,16 +141,6 @@ evolution is cheap on the day it is applied, but every later write follows the
 new spec, so a spec chosen for the last 90 days would reshape all two years at
 the next rebuild.
 
-## Consequences
-
-* Two years of events come to ~30 files. File count is bounded by months, not
-  by how often data arrives, and maintenance compacts what month reprocesses
-  leave behind.
-* Narrow time-window questions read the hourly mart (90 k rows), not events.
-* If the live pipeline later needs sub-day pruning on fresh data, the place for it is a
-  separate recent-data table or the hourly mart, not daily partitions on two
-  years of history.
-
 ## Alternatives rejected
 
 | Alternative | Why not |
@@ -158,3 +150,13 @@ the next rebuild.
 | Snappy (Spark's default) | 28 % more bytes for no speed gain |
 | Sorted writes for events | +43 % write time, no pruning at this file and row-group size |
 | Merge-on-read deletes | readers (Adwoa's SQL, the live pipeline) would have to merge delete files; corrections touch one file per month anyway |
+
+## Consequences
+
+* Two years of events come to ~30 files. File count is bounded by months, not
+  by how often data arrives, and maintenance compacts what month reprocesses
+  leave behind.
+* Narrow time-window questions read the hourly mart (90 k rows), not events.
+* If the live pipeline later needs sub-day pruning on fresh data, the place for it is a
+  separate recent-data table or the hourly mart, not daily partitions on two
+  years of history.

@@ -18,7 +18,7 @@ def month_bounds(month: str) -> tuple[dt.datetime, dt.datetime]:
     """First moment of the month and first moment of the next month."""
     year, mon = (int(x) for x in month.split("-"))
     start = dt.datetime(year, mon, 1)
-    end = dt.datetime(year + (mon == 12), mon % 12 + 1, 1)
+    end = dt.datetime(year + (mon == 12), mon % 12 + 1, 1)  # noqa: PLR2004 - December rolls into next year
     return start, end
 
 

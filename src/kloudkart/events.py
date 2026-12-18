@@ -276,7 +276,7 @@ def files_holding_copies(files: list[SourceFile], dups: DataFrame) -> list[Sourc
     ordered = files_in_arrival_order(files)
     if not most:
         return []
-    if most > 2:
+    if most > 2:  # noqa: PLR2004 - three or more copies: a middle copy can be anywhere
         return ordered
     return [ordered[i] for i in sorted(set(keep) | set(last))]
 

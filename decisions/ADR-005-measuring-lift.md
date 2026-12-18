@@ -1,8 +1,12 @@
 # ADR-005: How a promotion's effect is measured
 
-* Status: accepted
-* Date: 2026-12-12
-* Related: `src/kloudkart/marts.py`, `marts.promo_performance`, `marts.promo_baseline_days`, [memo.md](../docs/memo.md)
+| | |
+|---|---|
+| **Status** | Accepted, 2026-12-12 |
+| **Decision** | **A promotion's lift is its window's revenue against the same clock window on comparable ordinary days.** Same weekday, within ±5 weeks, same season, no promotion; the bulk buyer is left out of the headline, and |z| < 2 is reported as no detectable effect. |
+| **Evidence** | `evidence/findings/prod/impact_by_promo.csv`; [data findings](../docs/data_findings.md) |
+| **Measured on** | Not a performance decision. Figures from the full two-year Cohort_1 history (107,933,783 events, 5,302,360 order lines) |
+| **Related** | `src/kloudkart/marts.py`, `marts.promo_performance`, `marts.promo_baseline_days`, [memo.md](../docs/memo.md) |
 
 ## Context
 
@@ -55,15 +59,18 @@ a definition, and each definition moves the answer:
    deviations. |z| < 2 is reported as "no detectable effect", not as a small
    lift.
 
-## Consequences
+## Evidence
 
-* Every promotion row can be reproduced by hand from `hourly_activity` and
-  the listed baseline days.
-* The measure is a comparison, not an experiment. Anything else that differs
-  on promotion days (marketing pushes, payday) is attributed to the
-  promotion. The memo states this as a limit.
-* Promotions near the edges of the history have fewer baseline days (the
-  minimum observed is reported in `baseline_days`).
+From the full two-year Cohort_1 history (107,933,783 events, 5,302,360 order lines) ([data findings](../docs/data_findings.md)):
+
+* 73 of the 74 promotions have comparable ordinary days, so every lift is
+  measured against real days, which are stored in `marts.promo_baseline_days`.
+* Every promotion beat its ordinary days: the smallest retail lift is +144 %
+  (FS2507A).
+* Leaving the bulk buyer in would move 71 of 73 promotions' lifts by 5 points
+  or more (mean 352 points), which is why the headline excludes them.
+* Each promotion's lift, z-score and the effect of each data problem on it are
+  in `evidence/findings/prod/impact_by_promo.csv`.
 
 ## Alternatives rejected
 
@@ -74,3 +81,13 @@ a definition, and each definition moves the answer:
 | Whole-day comparison | Dilutes a 2-hour effect into 24 h; hides pull-forward inside the day | Under-states lift and hides cannibalisation |
 | Regression / synthetic control | Better in principle, opaque to Nana and Finance, more assumptions | Harder to audit than it is more accurate at this sample size |
 | Treat pending as cancelled / drop pending | Throws away ~11 % of the latest month's revenue that mostly delivers | Penalises recent promotions |
+
+## Consequences
+
+* Every promotion row can be reproduced by hand from `hourly_activity` and
+  the listed baseline days.
+* The measure is a comparison, not an experiment. Anything else that differs
+  on promotion days (marketing pushes, payday) is attributed to the
+  promotion. The memo states this as a limit.
+* Promotions near the edges of the history have fewer baseline days (the
+  minimum observed is reported in `baseline_days`).

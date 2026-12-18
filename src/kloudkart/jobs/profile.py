@@ -25,6 +25,9 @@ from ..orders import CHANNELS, read_orders
 from ..pipeline import parse_promotions
 from ..session import build_session
 
+SHOW_ROWS = 40                 # rows of a list result printed to the console; the JSON keeps all
+SMALL_FILE_BYTES = 1_000_000   # files under 1 MB count as small files in the profile
+
 RESULTS: dict[str, object] = {}
 
 
@@ -37,10 +40,10 @@ def record(key: str, value, show: bool = True):
     if show:
         print(f"\n### {key}")
         if isinstance(value, list):
-            for r in value[:40]:
+            for r in value[:SHOW_ROWS]:
                 print("  ", r)
-            if len(value) > 40:
-                print(f"   ... {len(value) - 40} more")
+            if len(value) > SHOW_ROWS:
+                print(f"   ... {len(value) - SHOW_ROWS} more")
         else:
             print("  ", value)
 
@@ -55,7 +58,7 @@ def _profile_files(spark, ev_files, or_files) -> None:
             F.count("*").alias("files"), F.sum("num_rows").alias("rows"),
             F.round(F.sum("size_bytes") / 1e6, 1).alias("mb"),
             F.round(F.expr("percentile(size_bytes, 0.5)") / 1e3, 1).alias("median_kb"),
-            F.sum((F.col("size_bytes") < 1_000_000).cast("int")).alias("files_under_1mb"))
+            F.sum((F.col("size_bytes") < SMALL_FILE_BYTES).cast("int")).alias("files_under_1mb"))
         .orderBy("source", "contract", "micro_batch")))
     record("resend_files", rows(files.filter("resend").select("path", "num_rows")))
 

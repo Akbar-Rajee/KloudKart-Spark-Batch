@@ -40,6 +40,8 @@ from ..migrations import partition_fields
 from ..session import build_session
 from ..tables import PUBLISHED_TABLES
 
+M002_COLUMNS = ("correction_reason", "correction_raised_on", "corrected_in_run")  # added by migration M002
+
 
 def _md(headers: list[str], rows: list[list]) -> str:
     out = ["| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
@@ -135,7 +137,7 @@ def _schema_section(spark, s, report: dict, md: list[str], failures: list[str]):
     ol = s.table("order_lines")
     # 3 ---------------------------------------------------- schema evolution
     cols = {f.name: f for f in spark.table(ol).schema.fields}
-    added = [c for c in ("correction_reason", "correction_raised_on", "corrected_in_run")
+    added = [c for c in M002_COLUMNS
              if c in cols]
     schemas = spark.sql(f"SELECT count(DISTINCT latest_schema_id) FROM {ol}.metadata_log_entries") \
                    .first()[0]
@@ -154,7 +156,7 @@ def _schema_section(spark, s, report: dict, md: list[str], failures: list[str]):
                                   "applied_corrections": n_applied,
                                   "lines_with_reason": n_reason,
                                   "lines_where_reason_and_list_disagree": mism}
-    if len(added) != 3:
+    if len(added) != len(M002_COLUMNS):
         failures.append(f"order_lines lacks M002 columns: has {added}")
     if mism:
         failures.append(f"{mism} lines where the correction reason and Finance's list disagree")

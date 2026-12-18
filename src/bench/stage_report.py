@@ -24,6 +24,8 @@ import time
 import urllib.error
 import urllib.request
 from collections import defaultdict
+from datetime import datetime
+from http import HTTPStatus
 from pathlib import Path
 
 API = "http://localhost:18080/api/v1"
@@ -61,7 +63,7 @@ def wait_until_complete(app_id: str, timeout_s: int = 300, unlisted_s: int = 30)
             if app["attempts"][-1].get("completed"):
                 return app
         except urllib.error.HTTPError as exc:
-            if exc.code != 404:
+            if exc.code != HTTPStatus.NOT_FOUND:
                 raise
             if time.time() > start + unlisted_s:
                 raise SystemExit(f"{app_id} is not on the history server (event log "
@@ -89,7 +91,6 @@ def stage_rows(base: str, stages: list, stage_group: dict) -> list[dict]:
         sub, comp = st.get("submissionTime"), st.get("completionTime")
         dur = None
         if sub and comp:
-            from datetime import datetime
             f = "%Y-%m-%dT%H:%M:%S.%fGMT"
             dur = (datetime.strptime(comp, f) - datetime.strptime(sub, f)).total_seconds()
         rows.append({

@@ -1,10 +1,13 @@
 # ADR-003: How duplicates and Finance's corrections are applied
 
-* Status: accepted
-* Date: 2026-12-12 (revised 2026-12-15: removed copies are kept in the quarantine)
-* Deciders: data engineer (author); reviewed against Finance's correction list of 2026-09-18
-* Related: [data findings](../docs/data_findings.md) F-04, F-08, F-09; [ADR-002](ADR-002-table-layout.md) (layout);
-  [ADR-006](ADR-006-contracts-and-write-audit-publish.md) (write-audit-publish); [runbook](../runbooks/recovery.md)
+| | |
+|---|---|
+| **Status** | Accepted, 2026-12-12 (revised 2026-12-15: removed copies are kept in the quarantine) |
+| **Decision** | **Events keep the first copy of each `event_id`; order lines keep the latest export.** Removed copies go to the quarantine with a reason, and Finance's corrections are merged on the staging branch before publishing, with before/after tags. |
+| **Evidence** | [data findings](../docs/data_findings.md) reconciliation table; [runtime report](../docs/runtime_report.md) §3 |
+| **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |
+| **Deciders** | data engineer (author); reviewed against Finance's correction list of 2026-09-18 |
+| **Related** | [data findings](../docs/data_findings.md) F-04, F-08, F-09; [ADR-002](ADR-002-table-layout.md) (layout); [ADR-006](ADR-006-contracts-and-write-audit-publish.md) (write-audit-publish); [runbook](../runbooks/recovery.md) |
 
 ## Context
 
@@ -64,6 +67,31 @@ corrections, and Finance later asked that every corrected line say why.
    affected month. This is idempotent (setting a discount to Finance's value
    twice is the same as once), so no rebuild can silently drop them.
 
+## Evidence
+
+Measured on the full two-year Cohort_1 history (107,933,783 events, 5,302,360 order lines):
+
+* Every removed copy is kept, and the reconciliation balances: 528,371 event
+  copies and 220,408 superseded order lines are in `curated.quarantine`, and
+  `unexplained` is 0 for both sources ([data findings](../docs/data_findings.md),
+  "Nothing is thrown away").
+* Finance's list: 1,852 of 1,859 rows applied; the 2 duplicate rows and the 5
+  rows with no matching order line are reported, not guessed.
+* The rejected window de-duplication shuffled 10.7 GB and spilled 69 GB on the
+  full history ([runtime report](../docs/runtime_report.md) §3).
+
+## Alternatives rejected
+
+| Alternative | Why not | Cost if we had chosen it |
+|---|---|---|
+| `dropDuplicates(["event_id"])` / window over full rows | Picks an arbitrary or sort-heavy copy; on the full history the window shuffled 10.7 GB and spilled 69 GB ([runtime report](../docs/runtime_report.md) §3; `evidence/stages/v1-window-dedupe-full-live-*.json`) | 15+ min per rebuild, non-deterministic lineage |
+| Keep all copies, de-duplicate in queries | Every analyst query must remember; Black Friday 2025 doubled for anyone who forgets | Wrong numbers in exactly the promotion Nana asked about |
+| First export wins for orders | Keeps 31,199 lines as "pending" that are known to be delivered, cancelled or returned | Revenue of Nov 2025 over-stated by the 1,891 pending lines later cancelled |
+| Apply corrections in a separate later job | A window in which `main` shows uncorrected numbers; a rebuild without the second job silently drops them | Two versions of the truth in circulation |
+| Write corrected values only, no tags | "Before" figures would need a replay of old code | Auditor question unanswerable from the table itself |
+| Drop removed copies without keeping them (the first version) | The counts reconcile, but the rows themselves are gone: an auditor cannot see which copy was dropped or what it said without re-reading the raw files | Evidence that exists only as a number |
+| Apply orphans/duplicates "best effort" | Orphans have no line to attach to; a duplicate applied twice is harmless today, but a conflicting pair would be a guess | Silent, unexplainable adjustments |
+
 ## Consequences
 
 * Nothing that is removed is lost. The reconciliation stops the run if the
@@ -78,15 +106,3 @@ corrections, and Finance later asked that every corrected line say why.
   'finance-2026-09-18-before'`), and a third shows which lines changed and why.
 * Finance's list is an input like the exports: a new list file means a new run
   and a new pair of tags, and the old pair stays.
-
-## Alternatives rejected
-
-| Alternative | Why not | Cost if we had chosen it |
-|---|---|---|
-| `dropDuplicates(["event_id"])` / window over full rows | Picks an arbitrary or sort-heavy copy; on the full history the window shuffled 10.7 GB and spilled 69 GB ([runtime report](../docs/runtime_report.md) §3; `evidence/stages/v1-window-dedupe-full-live-*.json`) | 15+ min per rebuild, non-deterministic lineage |
-| Keep all copies, de-duplicate in queries | Every analyst query must remember; Black Friday 2025 doubled for anyone who forgets | Wrong numbers in exactly the promotion Nana asked about |
-| First export wins for orders | Keeps 31,199 lines as "pending" that are known to be delivered, cancelled or returned | Revenue of Nov 2025 over-stated by the 1,891 pending lines later cancelled |
-| Apply corrections in a separate later job | A window in which `main` shows uncorrected numbers; a rebuild without the second job silently drops them | Two versions of the truth in circulation |
-| Write corrected values only, no tags | "Before" figures would need a replay of old code | Auditor question unanswerable from the table itself |
-| Drop removed copies without keeping them (the first version) | The counts reconcile, but the rows themselves are gone: an auditor cannot see which copy was dropped or what it said without re-reading the raw files | Evidence that exists only as a number |
-| Apply orphans/duplicates "best effort" | Orphans have no line to attach to; a duplicate applied twice is harmless today, but a conflicting pair would be a guess | Silent, unexplainable adjustments |

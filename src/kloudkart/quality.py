@@ -27,6 +27,7 @@ from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from . import config as C
+from .marts import CATEGORIES_ALL, mart_window
 from .runs import DataQualityFailure, RunContext, staging
 from .scope import in_scope, month_bounds
 from .sources import SourceFile
@@ -419,7 +420,6 @@ def check_marts(spark: SparkSession, ctx: RunContext, scope: str | None) -> None
     Cheap: the marts are small, order lines are 5 M rows, and the event counts
     come from the reconciliation or from partition-pruned scans.
     """
-    from .marts import CATEGORIES_ALL, mart_window  # marts does not import quality
 
     s = ctx.s
     start, end = mart_window(scope)

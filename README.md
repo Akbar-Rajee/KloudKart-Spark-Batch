@@ -174,7 +174,7 @@ src/
                        stage report, events design probe
 tests/                 unit tests on hand-made rows
 docs/                  memo, data findings, runtime report, improvement, querying
-decisions/             decision records ADR-001 to ADR-006
+decisions/             decision records ADR-001 to ADR-006 (index in its README)
 runbooks/              recovery.md: the on-call runbook
 postmortems/           incident write-ups and their template
 evidence/              what every run wrote: the numbers in the reports (index in its README)

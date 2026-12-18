@@ -47,6 +47,11 @@ BULK_MEDIAN_QTY = 10
 # How far a promotion's figures can be trusted (grade_promotions, ADR-005).
 MIN_FIRM_BASELINE_DAYS = 4      # fewer comparable days: the "normal" is a guess
 MAX_FIRM_PENDING_SHARE = 0.25   # more revenue still pending: the figure will move
+BULK_SHARE_NOTE = 0.05          # bulk buyer above this share of window revenue: say so (not a downgrade)
+MIN_DAYS_FOR_RANGE = 2          # a standard deviation, so a range, needs two comparable days
+# Retail seasons seen in the daily series (docs/data_findings.md, F-14)
+DECEMBER_PEAK_LAST_DAY = 24     # 1-24 December: about 1.47x an ordinary day
+JANUARY_LULL_LAST_DAY = 10      # 1-10 January: about 0.76x
 # Two-sided 95 % Student t for n-1 degrees of freedom (n = baseline days, 2..10).
 T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365,
        8: 2.306, 9: 2.262}
@@ -204,8 +209,8 @@ def daily_category_activity(hourly: DataFrame, promos: DataFrame, scope: str | N
 def season(d: F.Column) -> F.Column:
     """Retail season of a date, as seen in the daily series (docs/data_findings.md, F-14)."""
     m, day = F.month(d), F.dayofmonth(d)
-    return (F.when((m == 12) & (day <= 24), "december_peak")
-            .when((m == 1) & (day <= 10), "january_lull")
+    return (F.when((m == 12) & (day <= DECEMBER_PEAK_LAST_DAY), "december_peak")  # noqa: PLR2004 - month 12 = December
+            .when((m == 1) & (day <= JANUARY_LULL_LAST_DAY), "january_lull")
             .otherwise("normal"))
 
 
@@ -332,8 +337,8 @@ def grade_promotions(perf: DataFrame) -> DataFrame:
     margin = t * F.col("base_retail_net_sd") / F.sqrt(n.cast("double"))
     base = F.col("base_retail_net_ghs")
     retail = F.col("retail_net_ghs").cast("double")
-    low = F.when((n >= 2) & (base + margin > 0), retail / (base + margin) - 1)
-    high = F.when((n >= 2) & (base - margin > 0), retail / (base - margin) - 1)
+    low = F.when((n >= MIN_DAYS_FOR_RANGE) & (base + margin > 0), retail / (base + margin) - 1)
+    high = F.when((n >= MIN_DAYS_FOR_RANGE) & (base - margin > 0), retail / (base - margin) - 1)
 
     pending = F.coalesce(F.col("pending_share"), F.lit(0.0))
     bulk_share = F.when(F.col("net_ghs") > 0,
@@ -348,7 +353,7 @@ def grade_promotions(perf: DataFrame) -> DataFrame:
         F.when((n > 0) & (n < MIN_FIRM_BASELINE_DAYS),
                F.concat(F.lit("only "), n.cast("string"), F.lit(" comparable ordinary day(s)"))),
         F.when(n == 1, F.lit("one comparable day: no range can be given")),
-        F.when((n >= 2) & low.isNotNull() & (low <= 0),
+        F.when((n >= MIN_DAYS_FOR_RANGE) & low.isNotNull() & (low <= 0),
                F.lit("the range includes no effect at all")),
         F.when(pending > MAX_FIRM_PENDING_SHARE,
                F.concat(pct(pending), F.lit(" % of the window's revenue is still pending "
@@ -356,7 +361,7 @@ def grade_promotions(perf: DataFrame) -> DataFrame:
         F.when(F.col("corrections_applied") > 0,
                F.concat(F.col("corrections_applied").cast("string"),
                         F.lit(" line(s) carry Finance's corrected discount"))),
-        F.when(bulk_share > 0.05,
+        F.when(bulk_share > BULK_SHARE_NOTE,
                F.concat(pct(bulk_share), F.lit(" % of the window's revenue came from the bulk "
                                                "buyer (excluded from the retail lift)"))),
     ))

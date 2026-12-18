@@ -3,7 +3,12 @@ line-length = 120
 target-version = "py311"
 
 [lint]
-select = ["E", "F", "W", "B", "UP", "SIM"]
+select = ["E", "F", "W", "B", "UP", "SIM", "PL", "C4", "PIE", "RET"]
+
+[lint.pylint]
+# Spark helpers take the session, the run, the input frames and the scope
+# explicitly rather than through a hidden global; seven is the most any needs.
+max-args = 7
 
 [lint.per-file-ignores]
 # Long lines here are SQL column comments inside CREATE TABLE text; breaking
@@ -12,3 +17,6 @@ select = ["E", "F", "W", "B", "UP", "SIM"]
 # Markdown table header rows written as one string, so each stays one row.
 "src/bench/stage_report.py" = ["E501"]
 "src/bench/layout.py" = ["E501"]
+# Tests: expected values in assertions are the point of the test, and pyspark is
+# imported inside fixtures so that conftest can set the path and Java options first.
+"tests/*" = ["PLR2004", "PLC0415"]

@@ -57,6 +57,8 @@ def _contract(source: str, version: str, description: str,
 
 
 # ------------------------------------------------------------- clickstream
+MAX_ERRORS_SHOWN = 20   # offending files listed in a contract error; the count covers the rest
+
 _EVENT_HEAD = [
     ("event_id", pa.string(), T.StringType()),
     ("session_id", pa.string(), T.StringType()),
@@ -289,8 +291,9 @@ def discover(root: Path, source: str, threads: int = 16) -> list[SourceFile]:
     errors += [f"{p}: unexpected non-Parquet file in a raw export folder"
                for p in files if p.suffix != ".parquet"]
     if errors:
-        shown = "\n  - ".join(errors[:20])
-        more = f"\n  ... and {len(errors) - 20} more" if len(errors) > 20 else ""
+        shown = "\n  - ".join(errors[:MAX_ERRORS_SHOWN])
+        more = (f"\n  ... and {len(errors) - MAX_ERRORS_SHOWN} more"
+                if len(errors) > MAX_ERRORS_SHOWN else "")
         raise SchemaContractViolation(
             f"{len(errors)} {source} file(s) under {root} do not match an accepted "
             f"layout. Nothing was written.\n  - {shown}{more}\n"

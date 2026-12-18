@@ -401,7 +401,7 @@ compacts.
 ### Robustness review, 17 December
 
 An independent read of the code found four gaps; each was confirmed and fixed,
-with a test where one fits (49 tests pass):
+with a test where one fits (49 tests pass: 42 test functions, three of them run with several cases):
 
 | gap | failure it allowed | fix |
 |---|---|---|
@@ -463,11 +463,11 @@ partitions to 32 MB instead of 128 MB (`src/kloudkart/session.py`) removed the
 1.62 GB spill of the duplicate-key checkpoint and halved marts. The container
 limit (4 CPU, 6 GB) is unchanged throughout.
 
-| run (16 Dec) | settings | host | result | peak anon / Java / Python MB |
+| run started (16 Dec) | settings | host | result | peak anon / Java / Python MB |
 |---|---|---|---|---|
 | 10:24, 10:44 | 4 GB, native caps (direct 512 MB) | quiet | 1,204 s, 1,189 s | 6,000 / 5,440 / 707 |
 | 11:59 | + narrow key scan | quiet | 1,140 s | 5,523 / 4,987 / – |
-| 12:18 | same | quiet | **killed in marts** (exit 137) | 6,072 / 5,513 / 701 |
+| 12:18 | same | quiet | **killed in marts at 12:38** (exit 137) | 6,072 / 5,513 / 701 |
 | 13:01 | + 2 arenas, Parallel GC, direct 256 MB, 512 KB stacks | busy (video call) | 1,322 s | 5,584 / 5,016 / – |
 | 13:24 | same with G1 | busy (video call) | 1,401 s | 5,641 / 5,076 / 664 |
 | 15:11 | **final: G1, 2 arenas, caps, guard on** | quiet (CPU 60 %, Defender 6 %) | **1,147 s** | 5,616 / 5,066 / 696 |

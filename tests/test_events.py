@@ -26,9 +26,9 @@ def clickstream(tmp_path):
 
 
 def ev(**kw):
-    row = dict(event_id="E1", session_id="S1", customer_id=None, product_id=10001,
-               event_type="page_view", device="android", city="Accra", referrer="direct",
-               order_id=None)
+    row = {"event_id": "E1", "session_id": "S1", "customer_id": None, "product_id": 10001,
+               "event_type": "page_view", "device": "android", "city": "Accra", "referrer": "direct",
+               "order_id": None}
     row.update(kw)
     return row
 

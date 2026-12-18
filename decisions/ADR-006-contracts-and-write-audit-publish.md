@@ -1,8 +1,12 @@
 # ADR-006: Schema contracts and write-audit-publish
 
-* Status: accepted
-* Date: 2026-12-12
-* Related: `src/kloudkart/sources.py` (schemas and contracts), `src/kloudkart/runs.py` (write-audit-publish), `src/kloudkart/quality.py`; [runbook.md](../runbooks/recovery.md); incident drills
+| | |
+|---|---|
+| **Status** | Accepted, 2026-12-12 |
+| **Decision** | **Every raw file must match a schema contract before anything is written, and every run writes to a `staging` branch, audits it, then fast-forwards `main`.** A failure at any point leaves `main` untouched. |
+| **Evidence** | `evidence/drills/rehearsal-2026-12-15/`; [runbook](../runbooks/recovery.md) §6 and drill log |
+| **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |
+| **Related** | `src/kloudkart/sources.py` (schemas and contracts), `src/kloudkart/runs.py` (write-audit-publish), `src/kloudkart/quality.py`; [runbook.md](../runbooks/recovery.md); incident drills |
 
 ## Context
 
@@ -69,6 +73,31 @@ Lateness contract (17 December 2026): a month run reads arrival folders up to
 every row it reads and stops before writing if any exceeds the window, so a
 later re-send can never be silently cut off.
 
+## Evidence
+
+Both failure modes were rehearsed on the dev tables on 15 December 2026
+(`evidence/drills/rehearsal-2026-12-15/`, summarised in the
+[runbook](../runbooks/recovery.md)):
+
+* Drill 2, column renamed (`discount_ghs` to `discount`): the run stopped in
+  13 s, before reading any data, naming the file and both columns ("Nothing was
+  written"). The re-typed column (decimal to double) stopped the same way.
+  `main` was untouched.
+* Drill 1, rebuild killed 30 s into the events phase: the status command showed
+  `NO END RECORD`, `main` stayed on the previous snapshot of every table, and
+  the re-run succeeded.
+* The contract check reads only file footers: about 5 s for 9,200 files.
+
+## Alternatives rejected
+
+| Alternative | Why not | Cost if wrong |
+|---|---|---|
+| `mergeSchema` / schema inference | Forbidden by the brief; also absorbs drift by design | Silent NULL revenue |
+| Explicit Spark schema only | Missing columns become NULL without error | Same |
+| Accept additive columns automatically | A `currency` or `unit` column changes the meaning of existing ones | Silent unit errors |
+| Write directly to main, roll back on failure | Readers can see the intermediate state; rollback is a manual step at 3 a.m. | Adwoa queries half a rebuild |
+| Separate staging tables + swap | Loses table identity and history (tags, time travel); doubles storage | Audit trail broken on every rebuild |
+
 ## Consequences
 
 * Drill 2 (changed column) ends in a loud stop naming the file and column,
@@ -82,13 +111,3 @@ later re-send can never be silently cut off.
 * Strictness costs a code change for harmless additive columns. Accepted: the
   brief values a loud stop over a silent wrong number, and a reviewer should
   see any new column before Nana's numbers depend on it.
-
-## Alternatives rejected
-
-| Alternative | Why not | Cost if wrong |
-|---|---|---|
-| `mergeSchema` / schema inference | Forbidden by the brief; also absorbs drift by design | Silent NULL revenue |
-| Explicit Spark schema only | Missing columns become NULL without error | Same |
-| Accept additive columns automatically | A `currency` or `unit` column changes the meaning of existing ones | Silent unit errors |
-| Write directly to main, roll back on failure | Readers can see the intermediate state; rollback is a manual step at 3 a.m. | Adwoa queries half a rebuild |
-| Separate staging tables + swap | Loses table identity and history (tags, time travel); doubles storage | Audit trail broken on every rebuild |

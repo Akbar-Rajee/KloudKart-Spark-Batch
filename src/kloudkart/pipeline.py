@@ -34,6 +34,8 @@ from .runs import DataQualityFailure, RunContext, staging
 from .scope import in_scope
 from .tables import PUBLISHED_TABLES
 
+FLASH_SALE_MAX_HOURS = 4   # promotions this short are flash sales; longer ones are day promotions
+
 
 def parse_promotions(raw: DataFrame) -> DataFrame:
     """The promotion calendar. Times are local (= UTC). The end time is not included."""
@@ -46,7 +48,7 @@ def parse_promotions(raw: DataFrame) -> DataFrame:
         F.col("hero_product_id").cast("int").alias("hero_product_id"),
         F.col("discount_pct").cast("int").alias("discount_pct"),
         starts.alias("starts_at"), ends.alias("ends_at"),
-        F.when(hours <= 4, "flash").otherwise("day").alias("kind"),
+        F.when(hours <= FLASH_SALE_MAX_HOURS, "flash").otherwise("day").alias("kind"),
     )
 
 

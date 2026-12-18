@@ -1,12 +1,13 @@
 # ADR-004: Uneven work across tasks (skew)
 
-* Status: accepted
-* Date: 2026-12-12
-* Deciders: data engineer (author)
-* Related: [ADR-002](ADR-002-table-layout.md) (layout), [ADR-003](ADR-003-duplicates-and-corrections.md) (duplicates),
-  [runtime_report.md](../docs/runtime_report.md) §3-4, `evidence/stages/tuned-full-v2.md`,
-  `evidence/stages/tuned-full-under-swap.md`, `evidence/skew/skew_experiments.md`,
-  [data_findings.md](../docs/data_findings.md) D-8
+| | |
+|---|---|
+| **Status** | Accepted, 2026-12-12 |
+| **Decision** | **Never shuffle on a hot key: broadcast the small side and pre-aggregate.** Adaptive skew handling stays on as a safety net; writes use a hash distribution; the uneven input splits are accepted because they cost no wall time today. |
+| **Evidence** | `evidence/skew/skew_experiments.md`; [runtime report](../docs/runtime_report.md) §3-4 |
+| **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |
+| **Deciders** | data engineer (author) |
+| **Related** | [ADR-002](ADR-002-table-layout.md) (layout), [ADR-003](ADR-003-duplicates-and-corrections.md) (duplicates), [runtime_report.md](../docs/runtime_report.md) §3-4, `evidence/stages/tuned-full-v2.md`, `evidence/stages/tuned-full-under-swap.md`, `evidence/skew/skew_experiments.md`, [data_findings.md](../docs/data_findings.md) D-8 |
 
 ## Context
 
@@ -103,17 +104,6 @@ to one task: a month run's events write used 1 of 4 cores (23.8 s). Month runs
 now pass a 64 MB advisory partition size, so the write splits over the cores
 (2026-03: 197.5 s -> 159.8-170.1 s, output identical; runtime report §5).
 
-## Consequences
-
-* Any new join on events or order lines must state its strategy: broadcast if
-  the other side is a lookup (it always has been so far), otherwise rely on
-  adaptive skew-join and check the stage report's skew column.
-  [querying.md](../docs/querying.md) says the same for analysts' ad-hoc queries.
-* The skew-join threshold is Spark's default (256 MB) in the pipeline. At
-  today's volume no shuffle partition reaches it. The experiment lowered it to
-  16 MB for a 6-month sample, and that scaling is recorded in the script.
-* The input split imbalance is accepted and monitored, not fixed.
-
 ## Alternatives considered
 
 * Salting the hot key (adding a random suffix and joining against a
@@ -125,3 +115,14 @@ now pass a 64 MB advisory partition size, so the write splits over the cores
   measured above, costs no wall time.
 * Range distribution for the write, to get sorted files. Rejected in ADR-002
   on query evidence (no pruning gain), and here on cost.
+
+## Consequences
+
+* Any new join on events or order lines must state its strategy: broadcast if
+  the other side is a lookup (it always has been so far), otherwise rely on
+  adaptive skew-join and check the stage report's skew column.
+  [querying.md](../docs/querying.md) says the same for analysts' ad-hoc queries.
+* The skew-join threshold is Spark's default (256 MB) in the pipeline. At
+  today's volume no shuffle partition reaches it. The experiment lowered it to
+  16 MB for a 6-month sample, and that scaling is recorded in the script.
+* The input split imbalance is accepted and monitored, not fixed.
