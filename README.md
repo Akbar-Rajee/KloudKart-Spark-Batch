@@ -194,7 +194,8 @@ evidence/              what every run wrote: the numbers in the reports (index i
 ## Assumptions and limitations
 
 * The history is the generated two-year export (October 2024 to September
-  2026) for one cohort. Its defects are measured, not assumed, in the data
+  2026) for one cohort, `Cohort-1` (written with a hyphen; the Streaming
+  lab's feed was generated as `Cohort_1`). Its defects are measured, not assumed, in the data
   findings.
 * Promotion lift compares each promotion with ordinary days of the same
   weekday, hours and season. That is an estimate, not a controlled
