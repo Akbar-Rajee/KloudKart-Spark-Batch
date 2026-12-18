@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted, 2026-12-12 |
+| **Status** | Accepted, 2026-12-12 (updated 2026-12-15 to 2026-12-17: mart reconciliation, robustness review, month lateness check) |
 | **Decision** | **Every raw file must match a schema contract before anything is written, and every run writes to a `staging` branch, audits it, then fast-forwards `main`.** A failure at any point leaves `main` untouched. |
 | **Evidence** | `evidence/drills/rehearsal-2026-12-15/`; [runbook](../runbooks/recovery.md) §6 and drill log |
 | **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |
@@ -64,7 +64,9 @@ Hardened on 16 December 2026, after an independent review of the code:
   something every month depends on: a product's category, or which customers
   count as bulk buyers.
 * Applied corrections are checked against every month, so a month run cannot
-  mark a correction for another month "applied" without merging it. The next run replaces `staging`, so recovery is "run the
+  mark a correction for another month "applied" without merging it.
+
+The next run replaces `staging`, so recovery is "run the
 same command again". One writer at a time is enforced with an OS file lock.
 The kernel releases it if the job is killed, so there is never a stale lock.
 

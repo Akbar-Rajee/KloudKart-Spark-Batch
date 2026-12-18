@@ -66,7 +66,7 @@ GROUP BY device
 ```
 
 Filter on `event_ts` / `order_ts` (or `event_date` / `order_date`). The tables
-are partitioned on them, so a date filter reads only the days you ask for.
+are partitioned by month on them, so a date filter reads only the months you ask for.
 
 Promotions, best retail lift first:
 
@@ -121,7 +121,7 @@ SELECT outcome, count(*) AS rows FROM lake.curated.finance_corrections GROUP BY 
 ```
 
 Any earlier published state can also be reached by time, with
-`... FOR TIMESTAMP AS OF '2026-12-12 09:00:00'`. Snapshots are kept 7 days and the
+`... FOR TIMESTAMP AS OF '2026-12-18 09:00:00'` (a time inside the kept window; older snapshots have been expired). Snapshots are kept 7 days and the
 Finance tags 10 years.
 
 ## Is what I see complete?

@@ -173,7 +173,8 @@ src/
     jobs/              build, maintenance, rollback, status, profile, impact,
                        iceberg_evidence
   bench/               layout, skew and scale tests, DuckDB, memory sampler,
-                       stage report, events design probe
+                       stage report, events design probe, raw-file compaction,
+                       promotion comparison, partition evolution, Spark UI
 tests/                 unit tests on hand-made rows
 docs/                  memo, data findings, runtime report, improvement, querying
 decisions/             decision records ADR-001 to ADR-006 (index in its README)

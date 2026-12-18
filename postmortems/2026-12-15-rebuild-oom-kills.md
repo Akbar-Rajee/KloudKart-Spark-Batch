@@ -56,7 +56,7 @@ the lab's 4 GB heap kept.
 | 16 Dec 12:38 | the caps alone were not enough: a full rebuild (started 12:18) is killed again in marts (exit 137; Java 5.4 GB resident, Python 0.7 GB); `main` untouched | `evidence/logs/confirm_full_rebuilds_rewrite_2026-12-16.log`, `evidence/logs/memory_confirm_full_rewrite_2026-12-16.tsv` |
 | 16 Dec 12:55-13:24 | second fix: `MALLOC_ARENA_MAX=2` for every job (glibc arenas were what kept growing), smaller caps (direct 256m, stacks 512k), and a startup guard that refuses to run unless the live JVM has them | `kk.py`, `spark-defaults.conf`, `src/kloudkart/memory_guards.py` |
 | 16 Dec 15:11 | final settings on a quiet host: full rebuild succeeds in 1,147 s, 0 kills, peak 5,616 of 6,144 MB, guard on; published | `evidence/logs/clean_rebuilds_arena_2026-12-16.log` |
-| 21:07-21:12 | runbook §1 and §2 followed: state proven from table history, `maintain --skip-compaction --orphan-age-hours 1` | `evidence/incidents/2026-12-15-oom-kills/` |
+| 15 Dec 21:07-21:12 | runbook §1 and §2 followed: state proven from table history, `maintain --skip-compaction --orphan-age-hours 1` | `evidence/incidents/2026-12-15-oom-kills/` |
 
 ## Detection
 
@@ -117,6 +117,6 @@ project did not do before this incident.
 | Keep a container memory sampler for heavy runs | detect | data engineer | done: `src/bench/mem_sampler.sh`; used for the 16:32 run and the 16 December runs |
 | Correct the runbook (§2.4 clean-up, §5 exit 137) and record these lessons | mitigate | data engineer | done: `runbooks/recovery.md` |
 | Record the measurements and the fix | mitigate | data engineer | done: runtime report §2 and §5, ADR-001 |
-| Remove the killed runs' unpublished snapshots now rather than waiting 7 days | mitigate | data engineer | decided not to: they are left to expire with the normal 7-day snapshot expiry (at the first `python kk.py maintain` after 2026-12-22, once they are no longer among each table's 10 most recent snapshots). They are harmless meanwhile (about 4 GB, never readable from `main`, 993 GB free) and stay inspectable until then; their ids are recorded in `evidence/incidents/2026-12-15-oom-kills/table_history.txt` |
+| Remove the killed runs' unpublished snapshots now rather than waiting 7 days | mitigate | data engineer | decided not to. **Overtaken:** maintenance run 3 (16 Dec, `--retain-days 0 --retain-last 3`) expired them (events 15 → 6 snapshots; `evidence/maintenance/prod/maintenance-20261216T002958Z-7f7cf5.json`). The original plan was the normal 7-day expiry (at the first `python kk.py maintain` after 2026-12-22, once they are no longer among each table's 10 most recent snapshots). They are harmless meanwhile (about 4 GB, never readable from `main`, 993 GB free) and stay inspectable until then; their ids are recorded in `evidence/incidents/2026-12-15-oom-kills/table_history.txt` |
 | Alert on a run with no end record (for scheduled runs) | detect | data engineer | open: no scheduler exists yet; it comes with the live pipeline |
 | Keep the host awake during timed runs | prevent (bad evidence) | data engineer | done for this session; one timed run was void because the host slept |

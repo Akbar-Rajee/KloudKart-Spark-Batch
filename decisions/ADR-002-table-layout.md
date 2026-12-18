@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (revised once by measurement, see "History"), 2026-12-12 |
+| **Status** | Accepted (revised once by measurement, see "History"), 2026-12-12 (revised 2026-12-15: M006 monthly partitions) |
 | **Decision** | **Curated tables are partitioned by month, written as 128 MB zstd files with a hash distribution.** `marts.hourly_activity` moved from yearly to monthly partitions in place (M006), so a one-month re-run no longer rewrites eleven unchanged months. |
 | **Evidence** | `evidence/layout/layout_experiments.md`; [runtime report](../docs/runtime_report.md) §4 |
 | **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |

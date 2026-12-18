@@ -20,3 +20,4 @@ numbers; this index says where each claim's proof lives.
 | `incidents/` | Table history and clean-up output of the out-of-memory kills of 15 December | `postmortems/2026-12-15-rebuild-oom-kills.md` |
 | `drills/` | Rehearsal of both incident drills on the dev tables | `runbooks/recovery.md` (lessons) |
 | `logs/` | Raw console output of the runs above | wherever the run is quoted |
+| `logs/validation_2026-12-18.txt` | Read-only validation on the final tables (18 Dec, evening): quality checks, row reconciliation per source and month (0 unexplained; every removed duplicate kept in the quarantine), 49 unit tests passed | this table |

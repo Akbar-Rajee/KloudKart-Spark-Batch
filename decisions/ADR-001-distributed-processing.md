@@ -109,7 +109,8 @@ the exports once and emits every row three times with distinct ids. Duplicates
 stay duplicates inside each copy, and the counts check exactly: 323,917,986 rows
 read, 1,289,787 duplicate ids = 3 x 429,929. A full 3x rebuild could not be run
 end to end: it needs ~25 GB of free disk for shuffle and output, and the lab
-machine has 15–17 GB. This is what we ran:
+machine had 15–17 GB free on 12 December (271 GB after space was freed on
+18 December; the hours a full 3x run takes were not spent). This is what we ran:
 
 | measured on the Spark box | 1x | 3x | ratio |
 |---|---:|---:|---:|
@@ -172,8 +173,8 @@ build might fit, and is the test to run if the Spark box's cost ever matters.
   is a recovery tool ([runbook](../runbooks/recovery.md) §2). Missing the 20-minute target
   at 3x delays recovery, not the business. Missing the 3-minute month target at
   3x is the earlier and more important signal.
-* Disk runs out first on the lab machine, before CPU or memory: the 3x run
-  itself could not be stored. The disk guard (12 GB free to start, cancel below
+* Disk ran out first on the lab machine as set up on 12 December, before CPU
+  or memory: the 3x run itself could not be stored then. The disk guard (12 GB free to start, cancel below
   5 GB) is what makes that safe.
 * When the data grows or moves to object storage, the next step is a
   permanent "raw landed" table: each raw file loaded once on arrival into a

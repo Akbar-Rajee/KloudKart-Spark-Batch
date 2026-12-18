@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted, 2026-12-12 |
+| **Status** | Accepted, 2026-12-12 (updated 2026-12-17: month write split over the cores, final figures) |
 | **Decision** | **Never shuffle on a hot key: broadcast the small side and pre-aggregate.** Adaptive skew handling stays on as a safety net; writes use a hash distribution; the uneven input splits are accepted because they cost no wall time today. |
 | **Evidence** | `evidence/skew/skew_experiments.md`; [runtime report](../docs/runtime_report.md) §3-4 |
 | **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |
@@ -33,7 +33,7 @@ in this data. We measured each one rather than assuming.
    before the shuffle, so the hot key arrives as four rows, not four million.
 2. Keep adaptive execution on with skew-join splitting
    (`src/kloudkart/session.py`, profile `tuned`): `adaptive.enabled`,
-   `skewJoin.enabled`, `coalescePartitions.enabled`, advisory size 128 MB,
+   `skewJoin.enabled`, `coalescePartitions.enabled`, advisory size 32 MB (128 MB until the 16 December tuning, runtime report §5),
    64 shuffle partitions. It is the safety net for a join someone adds later
    on a skewed key. The explicit broadcasts above mean it is not needed today.
 3. Write with a hash distribution, not a range distribution (migration M003).
@@ -97,7 +97,7 @@ then the range-partitioned write ran 21 tasks of 87-107 s each that spilled
 3.3 GB to disk (stage 54: 460 s). With M003 (hash distribution, no sort order)
 the write is stage 52 of v2: 25 tasks, 217 s, no spill, and the sampling
 stages are gone. Events phase: 1,434 s of stage time down to 832 s. Whole
-rebuild: 29.4 min (under host swap) down to 18.7 min.
+rebuild: 29.4 min (under host swap) down to 18.5 min (1,108 s, run `e5ed28`).
 
 One month is one partition, and Iceberg's hash distribution sends a partition
 to one task: a month run's events write used 1 of 4 cores (23.8 s). Month runs

@@ -1,8 +1,8 @@
 # Single-machine alternative: DuckDB 1.4.1, same algorithm as the Spark pipeline
 
-`bench/duckdb_pipeline.py` does what the Spark build does (explicit casts per
+`src/bench/duckdb_pipeline.py` does what the Spark build does (explicit casts per
 source, keyed duplicate removal, first-arriving copy wins, curated Parquet out,
-promotion figures), run by `bench/single_machine.sh` under `bench/mem_probe.py`.
+promotion figures), run by `python kk.py duckdb` under `src/bench/mem_probe.py`.
 Machine-readable rows: `single_machine.jsonl`. Logs: `evidence/logs/duckdb_*.log`.
 
 | # | box (limits) | DuckDB memory_limit / threads | dedupe | result | time | evidence |
@@ -31,10 +31,10 @@ So the memory DuckDB does not account to `memory_limit` grows with the
 number of files opened in one query (`read_parquet` over ~9,230 files with
 `filename=true`), not with the number of rows. That corrects the earlier
 reading below, which blamed the hash table of 108 M ids: at 2 % there are only
-~2 M ids. The fair next test, not run, is DuckDB over the raw exports
-compacted into a few hundred files first, or fed one month of files at a time.
-Until that runs, this evidence says that this single-process design fails on
-this file layout. It does not say that no single-process engine could do the
+~2 M ids. The fair next test was DuckDB over the raw exports compacted into a
+few hundred files first; it was run on 18 December (rows 10-17 below: the whole
+history in 746-774 s, out of memory at 3x). On the raw layout, this evidence
+says that this single-process design fails on the file count. It does not say that no single-process engine could do the
 job.
 
 What runs 4 and 5 showed, read from the container's cgroup while they ran:
@@ -49,7 +49,7 @@ What runs 4 and 5 showed, read from the container's cgroup while they ran:
   spill file stopped growing after the first minute in both runs (1.7 GB and
   2.5 GB): no forward progress, only paging.
 * Spark on the same box, same data, same algorithm finished the whole rebuild
-  in 18 min 41 s (`evidence/runs/prod/`, `evidence/stages/tuned-full-v2.md`)
+  in 18 min 28 s (1,108 s, `evidence/runs/prod/rebuild-20261212T084220Z-e5ed28.json`, `evidence/stages/tuned-full-v2.md`)
   because its memory is bounded per task and every shuffle and sort spills in
   bounded pieces (events phase: 28 GB spilled in memory, 2.7 GB to disk).
 

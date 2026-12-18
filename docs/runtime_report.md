@@ -28,7 +28,7 @@ memory limit, duration, peak memory, result. The consolidated log is in
 | 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full met: median 1,138.6 s (18 min 59 s) on a quiet host, 28-91 s to spare; over 20 min when the host is busy (§5); 18 min 28 s on the earlier generation |
 | 6 | Single-machine alternative (DuckDB) | on the raw files: does not finish at any scale (file count, not volume). On the files merged per arrival folder: **finishes the whole history in 746-774 s** on the Spark box (+129 s for the merge), with Spark's exact counts and promotion figures, but without Iceberg, the quality gate or a month re-run |
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
-| 8 | Table maintenance: compaction, expiry, orphans | measured three times; run 3 (16 Dec): all tables 17.57 -> 2.28 GB on disk, 64 -> 1 files for corrections. 29.3 GB again on 18 Dec after more rebuilds, each kept 7 days for rollback (§8) |
+| 8 | Table maintenance: compaction, expiry, orphans | measured three times; run 3 (16 Dec): all tables 17.57 -> 2.28 GB on disk, 64 -> 1 files for corrections. the events table at 29.3 GB on 18 Dec (all tables ~31.7 GB) after more rebuilds, each kept 7 days for rollback (§8) |
 
 ## 0. Measurement log
 
@@ -60,8 +60,10 @@ One row per measured configuration, in the register's measurement-log fields.
 The history was regenerated for cohort `Cohort-1` and the pipeline re-run on it
 on 15 December 2026. The data diagnosis, the promotion figures, the full
 rebuild with its stage breakdown, the one-month reprocess and the month
-check (sections 2 and 5) were measured on this history. The benchmark
-sections (1, 3, 4, 6, 7, 8) were
+check (sections 2 and 5) were measured on this history, and so were §3c
+(15 December), §3d (16-17 December), the scale ladder and merged-file runs of
+§6 (15 and 18 December) and maintenance run 3 of §8 (16 December). The other
+benchmark sections (1, 3a-3b, 4, 7, and maintenance runs 1-2 of §8) were
 measured on 12 December 2026 on an earlier generation of the history of the
 same size and shape (107,972,662 raw events in 9,226 files, against
 107,933,783 in 9,233 now; 5,301,916 order lines against 5,302,360) and have not
@@ -149,11 +151,11 @@ files are decoded twice, once for the key scan and once for the write. Merging
 both passes would need the whole curated history in memory or on disk once
 more, so we kept two cheap scans.
 
-The smaller heap shows here: marts and order lines spill more than with the
-4 GB heap (marts 2.8 GB in memory against none; order lines 387 MB to disk
-against 210 MB), which costs seconds, not minutes. The same breakdown for the
-4 GB heap is in `evidence/stages/full-2026-12-15-memory.md`; for the earlier
-generation (1,108 s), in `evidence/stages/tuned-full-v2.md`.
+Spill in this run is small outside the events phase: order lines 1,074 MB in
+memory and 1 MB to disk, marts none (`evidence/stages/full-2026-12-16-final.md`).
+The 15 December run before the memory fix spilled more (order lines 3,322 MB in
+memory, 210 MB to disk: `evidence/stages/full-2026-12-15-memory.md`); the
+earlier generation (1,108 s) is in `evidence/stages/tuned-full-v2.md`.
 
 ## 3. Tuning: before and after
 
@@ -217,7 +219,7 @@ nothing).
 
 ### 3c. The events write, one setting at a time (25 % copy, 15 December)
 
-The write is the largest stage left (§2: shuffle 4.5 GB, write 258 s), so two
+The write is the largest stage left (§2: shuffle 4.5 GB, write 248 s), so two
 write settings were tried, each alone, with the production settings at both
 ends to measure the noise between identical runs. Command:
 `python kk.py tuning scale_0.25 write`. Rows: `evidence/tuning/ladder.jsonl`;
@@ -349,8 +351,8 @@ work: the stage reports of a 169 s run and a 197 s run
 (`evidence/stages/month-2025-11-fast-169s.md`, `...-slow-197s.md`) show the same
 input bytes (1,364 MB in order lines), the same shuffle, the same stages and no
 spill in either. The heaviest stage, 10 tasks with every core busy, took
-31.9 s in one and 40.0 s in the other. A one-month run at the old 4 GB heap
-took 202.2 s (`evidence/logs/month_heap4g_2026-12-16.log`), so the memory fix
+31.9 s in one and 40.0 s in the other. A one-month run on 16 December, with the 4 GB heap
+but before the memory bounds were added, took 202.2 s (`evidence/logs/month_heap4g_2026-12-16.log`), so the memory fix
 is not the cause. The CPU is: a 15 W laptop processor (i7-10510U) whose speed
 follows its temperature, measured between 76 % and 132 % of its base clock at
 idle on the Balanced power plan. The 4 runs over 180 s are the last 4, taken
@@ -382,7 +384,7 @@ The killed run is also the incident-drill scenario: it left `main` untouched
 and the next run recovered (see the [runbook](../runbooks/recovery.md)).
 
 So the 20-minute target is met on this machine, with little to spare: 8 %
-on the earlier generation, 3-8 % on this history (1,108.9-1,172.4 s on 17 December) after
+on the earlier generation, 2.3-7.6 % (28-91 s) on this history (1,108.9-1,172.4 s on 17 December) after
 the changes below. The host is a 15 W laptop CPU (Intel i7-10510U, 4 cores,
 held at 1.8 GHz under load): the 4-CPU limit caps how many cores Spark uses,
 not how fast they are, and anything else running (a video call, a virus scan)
@@ -400,7 +402,7 @@ now pass Iceberg an advisory partition size of 64 MB
 (`spark.kk.month_write_partition_bytes`; full rebuilds are unchanged), so
 Spark splits the month over several tasks. Events phase 74.1 s -> 55.5-60.5 s,
 month 197.5 s -> 162.8-170.1 s over three runs (job time); `verify-month 2026-03`
-IDENTICAL to the full rebuild on all seven tables. Cost: the month's events
+IDENTICAL to the full rebuild on all seven tables. Job times are the sums of the run's own steps in `evidence/runs/prod/reprocess_month-20261217T090228Z-819f92.json` (verify run, comparison excluded), `…090713Z-c1136a.json` and `…091025Z-c73971.json`. Cost: the month's events
 are 4 files of ~20 MB instead of one of ~78 MB, which the maintenance job
 compacts.
 
@@ -567,7 +569,10 @@ below apply its ratios to this history's 1x times. Measured with
 `src/bench/scale.py`, run as
 `python kk.py scale --replicas 3 --scope 2025-11`. Rows are replicated in flight
 with distinct ids, so no 3x copy is stored. We could not run a full 3x rebuild:
-it needs ~25 GB of free disk and the lab machine has 15-17 GB. Evidence:
+it needs ~25 GB of free disk, and the lab machine had 15-17 GB free when this
+was measured (12 December). Space was freed later (271 GB free on drive C: on
+18 December), but the hours a full 3x rebuild takes were not spent, so the 3x
+figures stay estimates. Evidence:
 `evidence/scale/scale_test.jsonl`.
 
 | measured | 1x | 3x | 3x / 1x |
@@ -640,7 +645,7 @@ scheduled policy stays at 7 days and 10 snapshots.
 | snapshots | 177 | 34 |
 | files on disk (data + metadata) | 2,356 | 705 |
 | bytes on disk | 17.57 GB | 2.28 GB |
-| orphan files removed | | 0 |
+| orphan files removed | | 0 (run 1 on 12 December removed 33 from events: `maintenance-20261212T072301Z-bdc846.json`) |
 
 Events went from 16.26 GB to 2.11 GB on disk for 1.76 GB live (1.2 times; it
 was 9.2 times before this run). The small tables still show 25-127 times, but that is

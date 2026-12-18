@@ -38,7 +38,7 @@ We tested two cheaper tools on the same machine. The analyst's script fails at
 files were merged, but ran out of memory at three times today's volume and lacks
 our checks and the one-month re-run, so we keep the current approach.
 
-At three times today's volume we expect 45 to 55 minutes for a rebuild and 4 to
+At three times today's volume we expect 43 to 55 minutes for a rebuild and 4 to
 8 for a month, missing both. The answer then is one larger machine (four times
 the processors), not a cluster; the work runs on it unchanged. We will re-test
 when volume doubles, before buying anything.
