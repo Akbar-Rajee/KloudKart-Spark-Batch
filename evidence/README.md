@@ -8,7 +8,7 @@ numbers; this index says where each claim's proof lives.
 |---|---|---|
 | `generator/` | The history and the scale copies were generated for the cohort, with their row and file counts | `docs/data_findings.md` |
 | `findings/` | The data diagnosis: every defect measured on the raw exports, and what each would do to the promotion figures | `docs/data_findings.md` |
-| `baseline/` | The single-machine alternatives actually run: Pandas ladder (largest scale survived, peak memory) and DuckDB ladder | `docs/runtime_report.md` §1, §6; ADR-001 |
+| `baseline/` | The single-machine alternatives actually run: Pandas ladder (largest scale survived, peak memory), DuckDB ladder on the raw files, and DuckDB on merged files (the merge records `compaction_*.json`, 18 December) | `docs/runtime_report.md` §1, §6; ADR-001 |
 | `runs/` | One record per pipeline run (`prod`, `dev`, `bench`): phases, timings, facts, settings, what was published | runtime report §2, §5 |
 | `stages/` | Spark history server reports per run: stages, tasks, shuffle, spill, skew | runtime report §2, §3; ADR-004 |
 | `tuning/` | Before/after tuning runs, one setting at a time | runtime report §3 |
