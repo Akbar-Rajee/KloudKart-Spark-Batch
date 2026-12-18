@@ -30,7 +30,7 @@ memory limit, duration, peak memory, result. The consolidated log is in
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
 | 8 | Table maintenance: compaction, expiry, orphans | all tables 17.57 -> 2.28 GB on disk before submission; 64 -> 1 files for corrections |
 
-### 0. Measurement log
+## 0. Measurement log
 
 One row per measured configuration, in the register's measurement-log fields.
 "1x" = today's history (108 M events, 5.3 M order lines, 2.05 GB of exports).
