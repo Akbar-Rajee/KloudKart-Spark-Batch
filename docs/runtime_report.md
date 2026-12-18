@@ -28,7 +28,7 @@ memory limit, duration, peak memory, result. The consolidated log is in
 | 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full met: median 1,138.6 s (18 min 59 s) on a quiet host, 28-91 s to spare; over 20 min when the host is busy (§5); 18 min 28 s on the earlier generation |
 | 6 | Single-machine alternative (DuckDB) | on the raw files: does not finish at any scale (file count, not volume). On the files merged per arrival folder: **finishes the whole history in 746-774 s** on the Spark box (+129 s for the merge), with Spark's exact counts and promotion figures, but without Iceberg, the quality gate or a month re-run |
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
-| 8 | Table maintenance: compaction, expiry, orphans | all tables 17.57 -> 2.28 GB on disk before submission; 64 -> 1 files for corrections |
+| 8 | Table maintenance: compaction, expiry, orphans | measured three times; run 3 (16 Dec): all tables 17.57 -> 2.28 GB on disk, 64 -> 1 files for corrections. 29.3 GB again on 18 Dec after more rebuilds, each kept 7 days for rollback (§8) |
 
 ## 0. Measurement log
 
