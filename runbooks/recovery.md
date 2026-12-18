@@ -134,7 +134,7 @@ killed run would not be needed then.
    table to `staging` (step 1 shows a snapshot with its run id), that
    snapshot's files are not orphans. Nothing reads them (no branch points at the
    snapshot once the next build re-opens staging), but they stay on disk until
-   snapshot expiry, 7 days later (about 1.9 GB per killed full rebuild).
+   snapshot expiry, 7 days later (about 1.9 GB per killed full rebuild, ~1.8 GB of it in events).
    `maintain` reports `files_removed: 0` in that case, which is correct. To free
    the space now, after the post-mortem has recorded the snapshot ids (this
    deletes them for good):

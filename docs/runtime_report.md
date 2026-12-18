@@ -28,7 +28,7 @@ memory limit, duration, peak memory, result. The consolidated log is in
 | 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full met: median 1,138.6 s (18 min 59 s) on a quiet host, 28-91 s to spare; over 20 min when the host is busy (§5); 18 min 28 s on the earlier generation |
 | 6 | Single-machine alternative (DuckDB) | on the raw files: does not finish at any scale (file count, not volume). On the files merged per arrival folder: **finishes the whole history in 746-774 s** on the Spark box (+129 s for the merge), with Spark's exact counts and promotion figures, but without Iceberg, the quality gate or a month re-run |
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
-| 8 | Table maintenance: compaction, expiry, orphans | measured three times; run 3 (16 Dec): all tables 17.57 -> 2.28 GB on disk, 64 -> 1 files for corrections. the events table at 29.3 GB on 18 Dec (all tables ~31.7 GB) after more rebuilds, each kept 7 days for rollback (§8) |
+| 8 | Table maintenance: compaction, expiry, orphans | measured three times; run 3 (16 Dec): all tables 17.57 -> 2.28 GB on disk, 64 -> 1 files for corrections. The events table at 29.3 GB on 18 Dec (all tables ~31.7 GB) after more rebuilds, each kept 7 days for rollback (§8) |
 
 ## 0. Measurement log
 
@@ -645,7 +645,7 @@ scheduled policy stays at 7 days and 10 snapshots.
 | snapshots | 177 | 34 |
 | files on disk (data + metadata) | 2,356 | 705 |
 | bytes on disk | 17.57 GB | 2.28 GB |
-| orphan files removed | | 0 (run 1 on 12 December removed 33 from events: `maintenance-20261212T072301Z-bdc846.json`) |
+| orphan files removed | | 0 (a run at 07:23 on 12 December, just before run 1, removed 33 from events: `maintenance-20261212T072301Z-bdc846.json`) |
 
 Events went from 16.26 GB to 2.11 GB on disk for 1.76 GB live (1.2 times; it
 was 9.2 times before this run). The small tables still show 25-127 times, but that is
@@ -665,4 +665,4 @@ disk for 1.76 GB live (16.6 times), every check passed. That is the cost of a
 week of rollback after many full rebuilds, not a fault: each full rebuild keeps a
 complete copy for seven days. In daily use (month runs, a full rebuild only to
 recover) it stays small; after a burst of rebuilds, a short-retention run as in
-run 3 frees it. The volume has hundreds of GB free, so nothing is at risk.
+run 3 frees it. The volume had 892 GB free on 18 December, so nothing is at risk.
