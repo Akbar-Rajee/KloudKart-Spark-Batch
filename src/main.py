@@ -13,7 +13,7 @@ import argparse
 import re
 import sys
 
-from bench import layout, scale, skew
+from bench import layout, partition_evolution, scale, skew
 from kloudkart import config as C
 from kloudkart.jobs import (
     build,
@@ -27,7 +27,7 @@ from kloudkart.jobs import (
 from kloudkart.session import PROFILES
 
 JOB_MODULES = (build, maintenance, rollback, status, profile, impact, iceberg_evidence,
-               layout, skew, scale)
+               layout, skew, scale, partition_evolution)
 
 
 def month_arg(value: str) -> str:

@@ -131,9 +131,16 @@ to `months(hour_start)` on the existing production table, with no rebuild:
   yearly spec (2 files, 43,920 rows). Every later reprocess of a 2025 month now
   rewrites one month file, not the year. The month check still found the
   result identical to the full rebuild (`evidence/verify/prod/2025-11.json`).
-  `evidence/iceberg/prod/iceberg_operations.md` §4 shows the files per spec.
+  Later rebuilds and maintenance have since rewritten every file, so production
+  now holds only monthly files and the mixed snapshots have expired. To show the
+  mixed state, `python kk.py partition-evolution` replays M006 on a copy of the
+  table and reproduces exactly these numbers (2 yearly files, 43,920 rows; 12
+  monthly files, 43,800 rows; totals equal to production at every step):
+  `evidence/iceberg/prod/partition_evolution.md`.
 * Consequence to know: until the next full rebuild the table mixes specs.
-  Readers do not see it. A full rebuild, or a compaction run with
+  Readers do not see it, but a query for one month in a year still in the old
+  spec opens that whole year's file (0.32 MB against 0.11 MB for the 2024-11
+  query in the replay). A full rebuild, or a compaction run with
   `rewrite_data_files` (it writes with the current spec), finishes the move.
 
 The same mechanism is why daily partitions on events were rejected (below):

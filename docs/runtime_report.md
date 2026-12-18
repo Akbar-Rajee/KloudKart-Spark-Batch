@@ -651,3 +651,13 @@ including the corrections compared between their tags.
 
 The bench tables (the tuning ladder's `bench_*` namespaces, 1.4 GB) were dropped
 with their files after the measurements. Production tables were not touched.
+
+State on 18 December. The 17 December work (three full rebuilds, eight month
+runs) came after run 3, and every snapshot it made is younger than 7 days, so
+the scheduled policy keeps it all. The regenerated report
+(`evidence/iceberg/prod/iceberg_operations.md` §6) shows events at 29.3 GB on
+disk for 1.76 GB live (16.6 times), every check passed. That is the cost of a
+week of rollback after many full rebuilds, not a fault: each full rebuild keeps a
+complete copy for seven days. In daily use (month runs, a full rebuild only to
+recover) it stays small; after a burst of rebuilds, a short-retention run as in
+run 3 frees it. The volume has hundreds of GB free, so nothing is at risk.

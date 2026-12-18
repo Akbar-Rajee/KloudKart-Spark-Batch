@@ -1,0 +1,75 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/18 15:56:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/18 15:56:29 INFO SparkContext: Running Spark version 4.1.2
+26/12/18 15:56:29 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/18 15:56:29 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/18 15:56:30 INFO ResourceUtils: ==============================================================
+26/12/18 15:56:30 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/18 15:56:30 INFO ResourceUtils: ==============================================================
+26/12/18 15:56:30 INFO SparkContext: Submitted application: partition-evolution
+26/12/18 15:56:30 INFO SecurityManager: Changing view acls to: jovyan
+26/12/18 15:56:30 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/18 15:56:30 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/18 15:56:30 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/18 15:56:30 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/18 15:56:30 INFO Utils: Successfully started service 'sparkDriver' on port 44385.
+26/12/18 15:56:30 INFO SparkEnv: Registering MapOutputTracker
+26/12/18 15:56:30 INFO SparkEnv: Registering BlockManagerMaster
+26/12/18 15:56:30 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/18 15:56:30 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/18 15:56:30 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/18 15:56:30 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-db1e979f-b57d-47c7-b666-1471d903affb
+26/12/18 15:56:30 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/18 15:56:30 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/18 15:56:30 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/18 15:56:30 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:44385/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797609389936
+26/12/18 15:56:30 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/18 15:56:30 INFO ResourceProfile: Limiting resource is cpu
+26/12/18 15:56:30 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/18 15:56:31 INFO SecurityManager: Changing view acls to: jovyan
+26/12/18 15:56:31 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/18 15:56:31 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/18 15:56:31 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/18 15:56:31 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/18 15:56:31 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/18 15:56:31 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/18 15:56:31 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/18 15:56:31 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/18 15:56:31 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@27d97b78 for default.
+26/12/18 15:56:31 INFO Executor: Fetching spark://9e525cb7c904:44385/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797609389936
+26/12/18 15:56:31 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:44385 after 37 ms (0 ms spent in bootstraps)
+26/12/18 15:56:31 INFO Utils: Fetching spark://9e525cb7c904:44385/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-0d06e1de-ea9d-48c6-ade7-a441eb9aa5cf/userFiles-acaff32a-7213-4179-8e1d-c1f9960f3e2c/fetchFileTemp7993656943497438645.tmp
+26/12/18 15:56:31 INFO Executor: Adding file:/tmp/spark-0d06e1de-ea9d-48c6-ade7-a441eb9aa5cf/userFiles-acaff32a-7213-4179-8e1d-c1f9960f3e2c/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/18 15:56:31 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 38807.
+26/12/18 15:56:31 INFO NettyBlockTransferService: Server created on 9e525cb7c904:38807
+26/12/18 15:56:31 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/18 15:56:31 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 38807, None)
+26/12/18 15:56:31 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:38807 with 2.8 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 38807, None)
+26/12/18 15:56:31 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 38807, None)
+26/12/18 15:56:31 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 38807, None)
+26/12/18 15:56:32 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797609391058/events_1_local-1797609391058.zstd
+1 copy (yearly, as before M006): specs [(0, 3)], equal=True
+2 evolve (REPLACE PARTITION FIELD, as M006): specs [(0, 3)], equal=True
+3 month run (2025-11 replaced): specs [(0, 2), (1, 12)], equal=True
+4 compaction (rewrite all files): specs [(1, 25)], equal=True
+# Partition evolution, side by side (M006 replayed on a copy)
+
+Generated by `python kk.py partition-evolution` at 2026-12-18T15:57:00 UTC. Source: `lake.marts.hourly_activity` (read only). Copy: `lake.bench.hourly_evolution`, dropped afterwards.
+
+| step | snapshot operation | spec in force | files by spec (spec: files, rows) | totals = published | 2025-11 query opens | 2024-11 query opens |
+|---|---|---|---|---|---|---|
+| 1 copy (yearly, as before M006) | append | years(hour_start) | 0: 3, 87,720 | yes | 1 files, 1.23 MB | 1 files, 0.32 MB |
+| 2 evolve (REPLACE PARTITION FIELD, as M006) | append | months(hour_start) | 0: 3, 87,720 | yes | 1 files, 1.23 MB | 1 files, 0.32 MB |
+| 3 month run (2025-11 replaced) | append | months(hour_start) | 0: 2, 43,920; 1: 12, 43,800 | yes | 1 files, 0.12 MB | 1 files, 0.32 MB |
+| 4 compaction (rewrite all files) | replace | months(hour_start) | 1: 25, 87,720 | yes | 1 files, 0.12 MB | 1 files, 0.11 MB |
+
+What it shows:
+
+* The spec change is metadata only: same snapshot (7118849681567457820 before and 7118849681567457820 after), same files, same totals.
+* The first month run after it does more than its month. Deleting 2025-11 from the yearly file rewrote that year: 12 files under the new monthly spec (43,800 rows), while the 2 untouched yearly files (43,920 rows) stay under the old spec. Old and new layouts live side by side, and queries over both give the published totals.
+* Until the old files are rewritten, a query for 2024-11 still opens a whole year: 0.32 MB, against 0.11 MB after compaction. Maintenance (`python kk.py maintain`, rewrite_data_files) is what moves the old files to the new spec.
+* Production made the spec change on 15 December (M006). Later rebuilds and maintenance have rewritten every file since, so `marts.hourly_activity` now holds only monthly files (spec 1), and the snapshots of the mixed state have expired.
+
+Checks: all passed
+

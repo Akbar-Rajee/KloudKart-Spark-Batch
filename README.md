@@ -120,6 +120,7 @@ python kk.py scale --replicas 3 --scope 2025-11   3x volume without storing it
 python kk.py baseline                 the analyst's Pandas script on the 2 GB laptop
 python kk.py duckdb spark 1           DuckDB single-machine alternative
 python kk.py compact history          merge the raw files per arrival folder (for: duckdb ... compacted)
+python kk.py partition-evolution      M006 replayed on a copy: yearly and monthly files side by side
 python kk.py tuning DATASET [write]   tuning before/after ladder -> evidence/tuning
 python kk.py deps                     once, before test or duckdb (installs requirements.txt)
 python kk.py test                     unit tests

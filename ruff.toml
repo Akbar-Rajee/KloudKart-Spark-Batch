@@ -1,6 +1,9 @@
 # Lint settings: `uvx ruff check src tests kk.py`
 line-length = 120
 target-version = "py311"
+# The course's supplied files are kept exactly as given (the generator must run
+# as shipped), so they are not linted; `ruff check .` then checks only our code.
+extend-exclude = ["resources"]
 
 [lint]
 select = ["E", "F", "W", "B", "UP", "SIM", "PL", "C4", "PIE", "RET"]

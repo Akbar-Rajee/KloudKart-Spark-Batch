@@ -1,0 +1,148 @@
+{
+  "generated_at": "2026-12-18T15:57:00",
+  "published": "lake.marts.hourly_activity",
+  "copy": "lake.bench.hourly_evolution",
+  "replaced_month": "2025-11",
+  "steps": [
+    {
+      "step": "1 copy (yearly, as before M006)",
+      "snapshot_id": 7118849681567457820,
+      "operation": "append",
+      "partition_in_force": [
+        "years(hour_start)"
+      ],
+      "files_by_spec": [
+        {
+          "spec_id": 0,
+          "files": 3,
+          "records": 87720,
+          "bytes": 2499717
+        }
+      ],
+      "totals": {
+        "rows": 87720,
+        "views": 160867940,
+        "net_ghs": "22741874800.22"
+      },
+      "totals_equal_published": true,
+      "month_totals_equal_published": true,
+      "one_month_query_opens": {
+        "2025-11": {
+          "files": 1,
+          "bytes": 1227548
+        },
+        "2024-11": {
+          "files": 1,
+          "bytes": 320106
+        }
+      }
+    },
+    {
+      "step": "2 evolve (REPLACE PARTITION FIELD, as M006)",
+      "snapshot_id": 7118849681567457820,
+      "operation": "append",
+      "partition_in_force": [
+        "months(hour_start)"
+      ],
+      "files_by_spec": [
+        {
+          "spec_id": 0,
+          "files": 3,
+          "records": 87720,
+          "bytes": 2499717
+        }
+      ],
+      "totals": {
+        "rows": 87720,
+        "views": 160867940,
+        "net_ghs": "22741874800.22"
+      },
+      "totals_equal_published": true,
+      "month_totals_equal_published": true,
+      "one_month_query_opens": {
+        "2025-11": {
+          "files": 1,
+          "bytes": 1227548
+        },
+        "2024-11": {
+          "files": 1,
+          "bytes": 320106
+        }
+      }
+    },
+    {
+      "step": "3 month run (2025-11 replaced)",
+      "snapshot_id": 5746511475417598676,
+      "operation": "append",
+      "partition_in_force": [
+        "months(hour_start)"
+      ],
+      "files_by_spec": [
+        {
+          "spec_id": 0,
+          "files": 2,
+          "records": 43920,
+          "bytes": 1272169
+        },
+        {
+          "spec_id": 1,
+          "files": 12,
+          "records": 43800,
+          "bytes": 1371931
+        }
+      ],
+      "totals": {
+        "rows": 87720,
+        "views": 160867940,
+        "net_ghs": "22741874800.22"
+      },
+      "totals_equal_published": true,
+      "month_totals_equal_published": true,
+      "one_month_query_opens": {
+        "2025-11": {
+          "files": 1,
+          "bytes": 115382
+        },
+        "2024-11": {
+          "files": 1,
+          "bytes": 320106
+        }
+      }
+    },
+    {
+      "step": "4 compaction (rewrite all files)",
+      "snapshot_id": 3227664839630347814,
+      "operation": "replace",
+      "partition_in_force": [
+        "months(hour_start)"
+      ],
+      "files_by_spec": [
+        {
+          "spec_id": 1,
+          "files": 25,
+          "records": 87720,
+          "bytes": 2787132
+        }
+      ],
+      "totals": {
+        "rows": 87720,
+        "views": 160867940,
+        "net_ghs": "22741874800.22"
+      },
+      "totals_equal_published": true,
+      "month_totals_equal_published": true,
+      "one_month_query_opens": {
+        "2025-11": {
+          "files": 1,
+          "bytes": 115560
+        },
+        "2024-11": {
+          "files": 1,
+          "bytes": 111405
+        }
+      }
+    }
+  ],
+  "failures": [],
+  "ok": true
+}

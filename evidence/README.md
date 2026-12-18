@@ -16,7 +16,7 @@ numbers; this index says where each claim's proof lives.
 | `skew/`, `scale/` | Hot-product skew test; events phase and key scan at 3x the volume | ADR-004; ADR-001, runtime report §7 |
 | `verify/` | One-month reprocess identical to the full rebuild, other months' files untouched | runtime report §5 |
 | `maintenance/` | Compaction, snapshot expiry and orphan clean-up, measured before and after per table | runtime report §8 |
-| `iceberg/` | Checked report of the Iceberg operations: history, schema and partition evolution, corrections by time travel | ADR-002, ADR-003 |
+| `iceberg/` | Checked report of the Iceberg operations: history, schema and partition evolution, corrections by time travel (`iceberg_operations.md`, regenerated 18 December on the final tables); M006 replayed on a copy with both partition specs side by side (`partition_evolution.md`) | ADR-002, ADR-003 |
 | `incidents/` | Table history and clean-up output of the out-of-memory kills of 15 December | `postmortems/2026-12-15-rebuild-oom-kills.md` |
 | `drills/` | Rehearsal of both incident drills on the dev tables | `runbooks/recovery.md` (lessons) |
 | `logs/` | Raw console output of the runs above | wherever the run is quoted |

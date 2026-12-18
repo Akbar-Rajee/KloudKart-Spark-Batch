@@ -48,6 +48,7 @@ SPARK_JOBS = {
     "profile": "measure the data defects on the raw exports",
     "impact": "what each data problem would cost the promotion figures",
     "layout": "file layout tests",
+    "partition-evolution": "M006 replayed on a copy: yearly and monthly files side by side",
     "skew": "hot-product skew test",
     "scale": "events phase at N times the volume: --replicas 3 [--scope YYYY-MM]",
 }
