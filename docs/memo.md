@@ -20,8 +20,8 @@ moved them much more, and those are fixed.
 - Deeper discounts did not buy bigger jumps: about 33 times at 10 % off, about
   10 times at 30-40 % off.
 - In all, promotions brought in about GHS 280 million more than ordinary days,
-  for about GHS 120 million in discounts. The next 24 hours are typically 5 %
-  below ordinary: small next to the jump.
+  for about GHS 120 million in discounts; the following day is typically 5 %
+  below ordinary.
 - These figures leave out one reseller account. Its bulk orders are real
   revenue (35 %) but do not respond to promotions, and would distort 71 of 73
   figures.
@@ -34,15 +34,14 @@ video call or virus scan). One month re-runs in about 2 minutes 45 seconds
 against 3, with no margin after hours of heavy use.
 
 We tested two cheaper tools on the same machine. The analyst's script fails at
-3 % of the data. The second fails on the raw files, but after merging them into
-a few hundred, it produced the same figures as ours in about 13 minutes. At
-three times today's volume it ran out of memory, and it lacks our checks and
-the one-month re-run, so we keep the current approach.
+3 % of the data. The second matched our figures in about 13 minutes once the raw
+files were merged, but ran out of memory at three times today's volume and lacks
+our checks and the one-month re-run, so we keep the current approach.
 
-At three times today's volume we expect about 45 to 55 minutes for a rebuild
-and 4 to 8 for a month: both targets missed. Even then the first step is one
-larger machine with four times the processors, not a cluster; the work runs on
-it unchanged. We will re-test when volume doubles, before buying anything.
+At three times today's volume we expect 45 to 55 minutes for a rebuild and 4 to
+8 for a month, missing both. The answer then is one larger machine (four times
+the processors), not a cluster; the work runs on it unchanged. We will re-test
+when volume doubles, before buying anything.
 
 ## What corrections changed
 
@@ -52,10 +51,9 @@ promotion moved by more than 5 points (FS2603A, +2,920 % to +2,741 %). Net
 revenue fell GHS 1.5 million over two years.
 
 Ours mattered more: a one-hour clock error on 1.27 million app order lines
-(47 promotions affected); November 2025 exported twice (GHS 65 million, 7
-promotions); repeated shopper activity in February 2026. The old report's top
-10, by raw revenue with the reseller included, shares one promotion with the
-corrected top 10. Nothing was deleted: every record set aside is kept with its
+(47 promotions); November 2025 exported twice (GHS 65 million, 7 promotions);
+repeated shopper activity in February 2026. The old report's top 10 shares one
+promotion with the corrected top 10. Every record set aside is kept with its
 reason.
 
 ## How far to trust each figure
