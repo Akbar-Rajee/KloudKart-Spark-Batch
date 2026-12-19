@@ -16,9 +16,12 @@ memory limit, duration, peak memory, result. The consolidated log is in
   time, by 77-88 s. On 17 December, before the second review: median 1,138.6 s
   (1,108.9-1,172.4 s). A busy laptop (video call, virus scan) adds 3-8 minutes: 22-27 min in all (§5).
 * **One month: 140.4-158.5 s** (job time, 19 December, §5) for both months measured,
-  under 3 minutes by at least 21 s, and row-for-row identical to the full rebuild.
+  under 3 minutes by 21-40 s on a quiet machine, and row-for-row identical to the full rebuild.
+  On a hot machine (after hours of back-to-back runs) a month can go over: 4 of 13
+  earlier runs of 2025-11 did (144-206 s, §5), so the month target has no margin then.
 * **Limits:** Pandas fails on the 2 GB laptop at 3 % of the history; at 3x
-  the volume this box misses both targets (§7).
+  the volume this box misses both targets, measured (§7): the full rebuild does
+  not finish (memory limit), and a month takes 310-433 s.
 
 | § | Measurement | Verdict |
 |---|---|---|
@@ -28,7 +31,7 @@ memory limit, duration, peak memory, result. The consolidated log is in
 | 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
 | 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full met: median 1,118.1 s (18 min 38 s) on a quiet host, 77-88 s to spare (19 Dec; 1,138.6 s on 17 Dec); over 20 min when the host is busy (§5); 18 min 28 s on the earlier generation |
 | 6 | Single-machine alternative (DuckDB) | on the raw files: does not finish at any scale (file count, not volume). On the files merged per arrival folder: **finishes the whole history in 746-774 s** on the Spark box (+129 s for the merge), with Spark's exact counts and promotion figures, but without Iceberg, the quality gate or a month re-run |
-| 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
+| 7 | Three times the volume | both targets missed on this box, measured 19 Dec: the rebuild was killed by the memory limit after a 65.6-min events phase; a month took 310-433 s |
 | 8 | Table maintenance: compaction, expiry, orphans | measured three times; run 3 (16 Dec): all tables 17.57 -> 2.28 GB on disk, 64 -> 1 files for corrections. The events table at 29.3 GB on 18 Dec (all tables ~31.7 GB) after more rebuilds, each kept 7 days for rollback (§8) |
 
 ## 0. Measurement log
@@ -56,6 +59,8 @@ One row per measured configuration, in the register's measurement-log fields.
 | 1x one month (2025-11) | Spark | 4 | 6 GB | 144–206 s, median 164 s (13 runs) | – | all succeeded; identical to the full rebuild; slow runs = throttled CPU (§5) |
 | 3x, one month (events phase) | Spark | 4 | 6 GB | 159.1 s (1x: 71.5 s) | – | succeeded (§7; earlier generation) |
 | 3x, full key scan | Spark | 4 | 6 GB | 958.1 s (1x: 418.0 s) | – | succeeded (§7; earlier generation) |
+| 3x full rebuild, stored 3x copy (19 Dec) | Spark, final code | 4 | 6 GB | events phase 3,937.8 s (1x: 780.7-808.8 s) | 6 GB (limit) | **killed by the memory limit** in `order_lines`, exit 137, `OOMKilled=true` (§7) |
+| 3x one month 2025-11, stored 3x copy (19 Dec) | Spark, final code | 4 | 6 GB | 310.2, 432.9, 318.7 s (1x: 140.4-158.5 s) | – | all succeeded, 0 unexplained (§7) |
 
 ### Which history each measurement used
 
@@ -360,7 +365,9 @@ follows its temperature, measured between 76 % and 132 % of its base clock at
 idle on the Balanced power plan. The 4 runs over 180 s are the last 4, taken
 after hours of back-to-back load (the last on an otherwise idle host,
 `evidence/logs/month_clean_2026-12-16.log`). So the month target is met in a
-typical run and missed when the machine is hot: on this box it has no margin.
+typical run and missed when the machine is hot: on this box it has no margin
+when hot. On a quiet machine, with the final code (19 December), both months
+had 21-40 s to spare (140.4-158.5 s).
 
 On the earlier generation (12 December 2026), the same pipeline without the
 quarantine of removed copies met both: 18 min 28 s full
@@ -387,7 +394,7 @@ and the next run recovered (see the [runbook](../runbooks/recovery.md)).
 
 So the 20-minute target is met on this machine, with little to spare: 8 %
 on the earlier generation, 2.3-7.6 % (28-91 s) on this history (1,108.9-1,172.4 s on 17 December) after
-the changes below. The host is a 15 W laptop CPU (Intel i7-10510U, 4 cores,
+the changes below, and 6.4-7.3 % (77-88 s; 1,112.3-1,122.6 s) with the final code on 19 December. The host is a 15 W laptop CPU (Intel i7-10510U, 4 cores,
 held at 1.8 GHz under load): the 4-CPU limit caps how many cores Spark uses,
 not how fast they are, and anything else running (a video call, a virus scan)
 takes from the same cores. Timed runs are therefore taken on a quiet host,
@@ -618,8 +625,8 @@ with distinct ids, so no 3x copy is stored. We could not run a full 3x rebuild:
 it needs ~25 GB of free disk, and the lab machine had 15-17 GB free when this
 was measured (12 December). Space was freed later (271 GB free on drive C: on
 18 December), but the hours a full 3x rebuild takes were not spent, so the 3x
-figures stay estimates. Evidence:
-`evidence/scale/scale_test.jsonl`.
+figures stayed estimates until 19 December, when a full 3x run replaced them
+(below). Evidence: `evidence/scale/scale_test.jsonl`.
 
 | measured | 1x | 3x | 3x / 1x |
 |---|---:|---:|---:|
@@ -627,12 +634,26 @@ figures stay estimates. Evidence:
 | key scan, full history (108 M raw rows) | 418.0 s | 958.1 s | 2.29 |
 | duplicate ids found | 429,929 | 1,289,787 | 3.00 (exact) |
 
-| estimate (not measured end to end) | at 3x | target | |
-|---|---:|---:|---|
-| full rebuild | 43-55 min (1,109 s x 2.3-3.0) | 20 min | missed on this box |
-| one month | 4-8 min (events phase 56 s x 2.23, the other 113 s x 1-3) | 3 min | missed on this box |
+The estimate those ratios gave was 43-55 min for a rebuild and 4-8 min for a
+month. On 19 December both were run for real on a stored 3x copy, the final
+code and a quiet host (evidence: [`evidence/scale/full_x3_2026-12-19/`](../evidence/scale/full_x3_2026-12-19/README.md)).
+The copy is made by `src/bench/replicate_history.py`: every file kept, plus two
+copies with `#1` / `#2` appended to the ids (the supplied generator stops at
+`--scale 2.0`); checked first on the 2 % copy, where every count and the
+booked net came out exactly 3x.
 
-Neither 3x run came near the memory limit; they are slower, not failing.
+| measured, 19 December | at 3x | at 1x | target | verdict |
+|---|---:|---:|---:|---|
+| full rebuild | **did not finish**: events phase 3,937.8 s (4.9x the 1x phase), then killed by the 6 GB memory limit (exit 137, `OOMKilled=true`) about 6 min into `order_lines` | 1,118.1 s | 20 min | missed, and fails |
+| one month (2025-11) | 310.2, 432.9, 318.7 s (events phase 140.5-160.2 s) | 140.4-158.5 s | 3 min | missed |
+
+So the estimate was too kind to the rebuild. The events phase grew 4.9x, not
+2.3-3x: at 3x its sort and aggregation state no longer fit in memory and
+spill to disk, and the next phase hit the container's memory limit. The month
+re-run scales close to the estimate (about 2.1x). Limits of this run: one
+rebuild attempt; and because the rebuild never published, the month runs
+updated the bench tables of a smaller build, so their marts phase is probably
+faster than a real 3x month would be. The killed run published nothing.
 ADR-001 sets out what that means for buying hardware.
 
 ## 8. Table maintenance: compaction, snapshot expiry, orphan clean-up

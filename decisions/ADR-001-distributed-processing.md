@@ -37,8 +37,10 @@ each separately.
    build the curated tables and promotion figures of the whole history on the
    6 GB box (746 s and 774 s, plus 129 s for the merge, identical to Spark;
    runtime report §6), but only with more than 8 GB of spill, and at 3x it ran
-   out of memory in the events write on the same box, where Spark's measured 3x
-   phases finished. It is also the core build only: no Iceberg tables, quality
+   out of memory in the events write on the same box. (Spark on that box also
+   fails at 3x: measured on 19 December, its full rebuild was killed by the
+   memory limit after the events phase; see below. Neither engine does 3x on
+   6 GB.) It is also the core build only: no Iceberg tables, quality
    gate or month re-run. So it is a real cheaper option at today's volume, not
    a replacement for the volume Nana expects next year. Spark on one machine finishes and
    meets the month target at 1x at the median (164 s over 13 runs, 144–206 s;
@@ -62,11 +64,14 @@ each separately.
    rebuild is a CPU and memory-headroom question on a 4-core, 6 GB box, which
    one larger machine answers more cheaply than several.
 3. At 3x: the same code on a bigger single machine first. Both targets are
-   missed on a 4-CPU box at 3x, but the work is CPU-bound (cores busy ≈ 1.0 on
-   the big stages, ADR-004) and scales with cores. The same job on a 16-CPU,
-   24–32 GB machine (`local[16]`, one setting) is the cheapest next step and
-   should bring a 3x full rebuild back under 20 minutes (~4x the cores for
-   ~2.3–3x the work). A cluster becomes the answer only when one machine can no
+   missed on a 4-CPU / 6 GB box at 3x, and the full rebuild does not finish
+   there (memory limit, measured 19 December). At 1x the work is CPU-bound
+   (cores busy ≈ 1.0 on the big stages, ADR-004); at 3x memory is the first
+   limit. The same job on a 16-CPU, 24–32 GB machine (`local[16]`, one setting)
+   is the cheapest next step: four times the memory removes the failure, and
+   four times the cores should bring the rebuild near 20 minutes. That last
+   part is untested: the 3x events phase grew 4.9x, not 3x, so it must be
+   measured on the candidate machine (point 4). A cluster becomes the answer only when one machine can no
    longer hold the shuffle on its local disk, or the month target is missed on
    the largest single machine available. The code does not change:
    `spark.master` moves from `local[4]` to a cluster URL.
@@ -108,27 +113,29 @@ pieces, and finished.
 We measured tripled data without storing a 3x copy. `src/bench/scale.py` reads
 the exports once and emits every row three times with distinct ids. Duplicates
 stay duplicates inside each copy, and the counts check exactly: 323,917,986 rows
-read, 1,289,787 duplicate ids = 3 x 429,929. A full 3x rebuild could not be run
-end to end: it needs ~25 GB of free disk for shuffle and output, and the lab
-machine had 15–17 GB free on 12 December (271 GB after space was freed on
-18 December; the hours a full 3x run takes were not spent). This is what we ran:
+read, 1,289,787 duplicate ids = 3 x 429,929. Until 19 December a full 3x
+rebuild had not been run (too little free disk on 12 December). This is what
+we ran first:
 
 | measured on the Spark box | 1x | 3x | ratio |
 |---|---:|---:|---:|
 | events phase, one month (2025-11: 7.2 M raw rows -> 4.66 M curated) | 71.5 s | 159.1 s | 2.23 |
 | full-history key scan (108 M -> 324 M rows) | 418.0 s | 958.1 s | 2.29 |
 
-Both scale below linearly (fixed costs: file listing, planning, session), and
-neither ran out of memory. Applying those ratios (2.2–3.0, phase by phase) to
-the measured 1x runs gives:
+Both scale below linearly, and from them we estimated 43–55 min for a 3x
+rebuild and 4–8 min for a month. On 19 December both were run for real, on a
+stored 3x copy (`src/bench/replicate_history.py`) with the final code
+(runtime report §7, `evidence/scale/full_x3_2026-12-19/`):
 
-| at 3x, one machine | estimate | target | verdict |
-|---|---:|---:|---|
-| full rebuild | 43–55 min (1,109 s x 2.3–3.0) | 20 min | missed |
-| one month | 4–8 min (a 169 s run with its phase times: events 56 s x 2.2, the other 113 s x 1–3; median 164 s) | 3 min | missed |
+| at 3x, 4 CPU / 6 GB, measured | result | target | verdict |
+|---|---|---|---|
+| full rebuild | events phase 3,937.8 s (4.9x its 1x time), then killed by the memory limit in `order_lines` | 20 min | missed: does not finish |
+| one month (2025-11) | 310.2, 432.9, 318.7 s, 0 unexplained | 3 min | missed |
 
-These are estimates from measured scaling, not a measured 3x rebuild. The
-runtime report says so wherever it uses them.
+The month matched the estimate; the rebuild was worse than estimated, because
+at 3x the events phase spills and the next phase runs out of memory. The
+conclusion does not change, it gets firmer: at 3x this box is not enough, and
+the next step is a single machine with more memory as well as more cores.
 
 ### Flip points: the volume at which each answer changes
 

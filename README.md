@@ -16,7 +16,7 @@ with 4 CPUs and 6 GB, and a "laptop" container with 2 CPUs and 2 GB.
 | Can the data be trusted? | Every raw row is accounted for: curated, or quarantined with a reason. Unexplained rows: 0 | [data findings](docs/data_findings.md) |
 | Does a single machine do? | Pandas on the 2 GB laptop fails at 3 % of the history. DuckDB fails on the raw files; on merged files it builds the core tables in ~13 min on the 6 GB box but runs out of memory at 3x | [runtime report](docs/runtime_report.md) §1, §6 |
 | Does Spark meet the targets? | One month: met for an ordinary month (2025-11: median 164 s over 13 runs, 155.7–158.9 s on 17 Dec; against 180 s); the month holding Finance's corrections (2026-03): 146.2–150.4 s over three runs on 19 Dec (job times, without Spark start-up; 162.8–170.1 s on 17 Dec). Full rebuild: met, median 1,118.1 s (18 min 38 s) over three quiet runs of the final code, 1,112.3-1,122.6 s, against 20 min (19 Dec; 1,138.6 s on 17 Dec); over 20 min when other work shares the laptop | runtime report §5 |
-| Is a cluster needed? | Not today; one larger machine first. The answer changes beyond about 4 times today's volume | [ADR-001](decisions/ADR-001-distributed-processing.md) |
+| Is a cluster needed? | Not today; one larger machine first. Measured at 3 times today's volume on this box: a month takes 310-433 s and the full rebuild runs out of memory, so that machine needs more memory as well as cores. The answer changes beyond about 4 times today's volume | [ADR-001](decisions/ADR-001-distributed-processing.md) |
 
 ## Documents
 
@@ -117,6 +117,9 @@ python kk.py impact                   what each data problem does to the lifts
 python kk.py layout                   file layout tests -> evidence/layout
 python kk.py skew                     hot-product skew tests -> evidence/skew
 python kk.py scale --replicas 3 --scope 2025-11   3x volume without storing it
+docker compose exec -T spark python /home/jovyan/work/src/bench/replicate_history.py \
+    --src /home/jovyan/data/history --out /home/jovyan/data/history_x3 --replicas 3
+                                      stored 3x copy (6.1 GB) for: python kk.py --data history_x3 --env bench rebuild
 python kk.py baseline                 the analyst's Pandas script on the 2 GB laptop
 python kk.py duckdb spark 1           DuckDB single-machine alternative
 python kk.py compact history          merge the raw files per arrival folder (for: duckdb ... compacted)
@@ -210,8 +213,11 @@ evidence/              what every run wrote: the numbers in the reports (index i
 * DuckDB on merged files was tested on the full history and at 3x
   (runtime report §6), in one configuration at 3x. A month-at-a-time DuckDB
   build was not tried.
-* The two incident drills were rehearsed on the dev tables
-  ([post-mortem](postmortems/2026-12-15-drill-rehearsal.md)); the live drills
+* The two incident drills were rehearsed on the dev tables on 15 December
+  ([post-mortem](postmortems/2026-12-15-drill-rehearsal.md), written three days
+  late) and again on the final code on 19 December, with one post-mortem per
+  drill written the same day ([drill 1](postmortems/2026-12-19-drill1-killed-rebuild.md),
+  [drill 2](postmortems/2026-12-19-drill2-renamed-column.md)); the live drills
   are run with the instructor.
 * Nothing schedules the build or checks on it. A failed or unfinished run is
   found only when someone runs `python kk.py status`. For daily use, a

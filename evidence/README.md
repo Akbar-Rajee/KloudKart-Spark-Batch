@@ -13,12 +13,12 @@ numbers; this index says where each claim's proof lives.
 | `stages/` | Spark history server reports per run: stages, tasks, shuffle, spill, skew | runtime report §2, §3; ADR-004 |
 | `tuning/` | Before/after tuning runs, one setting at a time | runtime report §3 |
 | `layout/` | File layout experiments: files, bytes scanned, runtime | runtime report §4; ADR-002 |
-| `skew/`, `scale/` | Hot-product skew test; events phase and key scan at 3x the volume | ADR-004; ADR-001, runtime report §7 |
+| `skew/`, `scale/` | Hot-product skew test; events phase and key scan at 3x the volume; `scale/full_x3_2026-12-19/`: a full 3x rebuild (killed by the memory limit) and three 3x month runs on a stored 3x copy | ADR-004; ADR-001, runtime report §7 |
 | `verify/` | One-month reprocess identical to the full rebuild, other months' files untouched | runtime report §5 |
 | `maintenance/` | Compaction, snapshot expiry and orphan clean-up, measured before and after per table | runtime report §8 |
 | `iceberg/` | Checked report of the Iceberg operations: history, schema and partition evolution, corrections by time travel (`iceberg_operations.md`, regenerated 18 December on the final tables); M006 replayed on a copy with both partition specs side by side (`partition_evolution.md`) | ADR-002, ADR-003 |
 | `incidents/` | Table history and clean-up output of the out-of-memory kills of 15 December | `postmortems/2026-12-15-rebuild-oom-kills.md` |
-| `drills/` | Rehearsal of both incident drills on the dev tables (15 Dec), repeated on the final code (`final-check-2026-12-19/`, 19 Dec) | `runbooks/recovery.md` (lessons) |
+| `drills/` | Rehearsal of both incident drills on the dev tables (15 Dec), repeated on the final code (`final-check-2026-12-19/`, 19 Dec) | `runbooks/recovery.md` (lessons); `postmortems/` (one per drill) |
 | `logs/` | Raw console output of the runs above | wherever the run is quoted |
 | `logs/validation_2026-12-18.txt` | Read-only validation on the final tables (18 Dec, evening): quality checks, row reconciliation per source and month (0 unexplained; every removed duplicate kept in the quarantine), 49 unit tests passed | this table |
 | `logs/hardening_2026-12-18.txt` | Second robustness review (18-19 Dec): 61 tests, exit codes checked live, both months verified IDENTICAL, three full rebuilds and six month runs of the final code with per-phase times, reconciliation and quarantine counts | `docs/runtime_report.md` §5 |

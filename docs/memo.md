@@ -1,6 +1,6 @@
 To: Nana Adjei  
 From: Data engineering  
-Date: 18 December 2026  
+Date: 19 December 2026  
 Re: What two years of promotions actually did, and whether we need a cluster
 
 In short: every promotion we can measure raised sales while it ran, usually by
@@ -16,8 +16,8 @@ moved them much more, and those are fixed.
   weakest (phones, July 2025), 96 times at the strongest (groceries, March 2025).
 - Groceries respond most (about 36 times), then Fashion (15) and Appliances
   (13). Phones respond least (5); the 14 weakest flash sales are all phones.
-- Black Friday 2025 was 3 times an ordinary Friday, GHS 21.6 million above it.
-- Deeper discounts did not buy bigger jumps: about 33 times at 10 % off, about
+- Black Friday 2025 was 3 times an ordinary Friday (GHS 21.6 million more).
+  Deeper discounts did not buy bigger jumps: about 33 times at 10 % off, about
   10 times at 30-40 % off.
 - In all, promotions brought in about GHS 280 million more than ordinary days,
   for about GHS 120 million in discounts; the following day is typically 5 %
@@ -29,37 +29,39 @@ moved them much more, and those are fixed.
 ## Cluster: not needed
 
 The whole history rebuilds on one ordinary machine in about 19 minutes against
-a target of 20, only when nothing else runs on it (22 to 27 minutes during a
-video call or virus scan). One month re-runs in about 2 minutes 45 seconds
-against 3, with no margin after hours of heavy use.
+a target of 20, when nothing else runs on it (22 to 27 minutes during a video
+call). One month re-runs in under 3 minutes, with no margin after hours of
+heavy use.
 
-We tested two cheaper tools on the same machine. The analyst's script fails at
-3 % of the data. The second matched our figures in about 13 minutes once the raw
-files were merged, but ran out of memory at three times today's volume and lacks
-our checks and the one-month re-run, so we keep the current approach.
+Two cheaper tools fall short on the same machine: the analyst's script fails at
+3 % of the data; the second matches our figures today (about 13 minutes) but
+runs out of memory at three times the volume and lacks our checks.
 
-At three times today's volume we expect 43 to 55 minutes for a rebuild and 4 to
-8 for a month, missing both. The answer then is one larger machine (four times
-the processors), not a cluster; the work runs on it unchanged. We will re-test
-when volume doubles, before buying anything.
+At three times today's volume this machine misses both targets (measured: a
+month takes 5-7 minutes, the rebuild runs out of memory). The answer then is one
+machine with four times the processors and memory, not a cluster.
 
 ## What corrections changed
 
 Finance: 1,852 of 1,859 corrections applied, before and after kept for audit.
-Two were repeats; five name orders in no export, for Finance to check. Only one
-promotion moved by more than 5 points (FS2603A, +2,920 % to +2,741 %). Net
-revenue fell GHS 1.5 million over two years.
+Two were repeats; five could not be matched (below). Only one promotion moved
+by more than 5 points (FS2603A, +2,920 % to +2,741 %). Net revenue fell GHS 1.5
+million over two years.
 
 Ours mattered more: a one-hour clock error on 1.27 million app order lines
 (47 promotions); November 2025 exported twice (GHS 65 million, 7 promotions);
-repeated shopper activity in February 2026. The old report's top 10 shares one
-promotion with the corrected top 10. Every record set aside is kept with its
-reason.
+repeated shopper activity in February 2026. The old top 10 shares one promotion
+with the corrected one. Every record set aside is kept with its reason.
 
 ## How far to trust each figure
 
 Each promotion carries a grade. 61 are firm: plan the next season on those. 7
 are provisional (65-78 % of their revenue still in open orders, including Black
 Friday 2024); 5 are weak (December, too few ordinary days to compare); 1
-(FS2601A) cannot be measured. Returns after the last export are not in the
-data.
+(FS2601A) cannot be measured.
+
+## What we could not verify
+
+Returns after the last export are not in the data. Five Finance corrections
+match no order (Finance to check). Each lift is an estimate against similar
+ordinary days, not a held-out test.
