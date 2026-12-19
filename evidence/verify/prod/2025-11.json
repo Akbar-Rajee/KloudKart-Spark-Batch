@@ -1,14 +1,14 @@
 {
   "month": "2025-11",
-  "run_id": "reprocess_month-20261217T083119Z-6330b4",
+  "run_id": "reprocess_month-20261219T003316Z-a649e2",
   "reference_snapshots": {
-    "events": 8098781259773234520,
-    "order_lines": 233086970401575789,
-    "hourly_activity": 5677186476128187198,
-    "daily_category_activity": 6569305480112808658,
-    "promo_performance": 8032300802571854557,
-    "promo_baseline_days": 2910051357805464761,
-    "finance_corrections": 8460262383011524478
+    "events": 4111003880723068235,
+    "order_lines": 687429513255909637,
+    "hourly_activity": 4726419778444776221,
+    "daily_category_activity": 6310421711908486004,
+    "promo_performance": 3546465964451328041,
+    "promo_baseline_days": 5919583741444935125,
+    "finance_corrections": 4245726652568504313
   },
   "tables": {
     "events": {
@@ -16,7 +16,7 @@
       "rows_reprocessed": 4673876,
       "rows_only_in_reference": 0,
       "rows_only_in_reprocessed": 0,
-      "other_month_files_reference": 30,
+      "other_month_files_reference": 32,
       "other_month_files_identical": true
     },
     "order_lines": {
@@ -59,14 +59,14 @@
     }
   },
   "new_snapshots": {
-    "events": 7396003972304704777,
-    "order_lines": 9220074344564608615,
-    "hourly_activity": 8765047029933056050,
-    "daily_category_activity": 4656185779099120119,
-    "promo_performance": 5897074856558973923,
-    "promo_baseline_days": 296697804187473370,
-    "finance_corrections": 6102707096568518095
+    "events": 5672078583978515983,
+    "order_lines": 5373137915257048732,
+    "hourly_activity": 3323881102061919674,
+    "daily_category_activity": 6129702486232053093,
+    "promo_performance": 2092274509540107121,
+    "promo_baseline_days": 3375127789291131838,
+    "finance_corrections": 4234482095011858389
   },
-  "reprocess_seconds": 157.1,
+  "reprocess_seconds": 170.5,
   "identical_to_full_rebuild": true
 }

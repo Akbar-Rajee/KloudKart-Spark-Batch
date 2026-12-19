@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted, 2026-12-12 (updated 2026-12-17: month write split over the cores, final figures) |
+| **Status** | Accepted, 2026-12-12 (updated 2026-12-17: month write split over the cores, final figures; 2026-12-19: bounded correction MERGE) |
 | **Decision** | **Never shuffle on a hot key: broadcast the small side and pre-aggregate.** Adaptive skew handling stays on as a safety net; writes use a hash distribution; the uneven input splits are accepted because they cost no wall time today. |
 | **Evidence** | `evidence/skew/skew_experiments.md`; [runtime report](../docs/runtime_report.md) §3-4 |
 | **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |
@@ -102,7 +102,8 @@ rebuild: 29.4 min (under host swap) down to 18.5 min (1,108 s, run `e5ed28`).
 One month is one partition, and Iceberg's hash distribution sends a partition
 to one task: a month run's events write used 1 of 4 cores (23.8 s). Month runs
 now pass a 64 MB advisory partition size, so the write splits over the cores
-(2026-03: 197.5 s -> 162.8-170.1 s job time, output identical; runtime report §5).
+(2026-03: 197.5 s -> 162.8-170.1 s job time, output identical; 146.2-150.4 s on 19 December
+once the correction MERGE was bounded to the month; runtime report §5).
 
 ## Alternatives considered
 

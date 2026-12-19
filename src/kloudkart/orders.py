@@ -118,16 +118,6 @@ def add_reject_reason(df: DataFrame, products: DataFrame) -> DataFrame:
              .drop("_cat", "_known", "_customer_ok"))
 
 
-def drop_duplicates(df: DataFrame) -> DataFrame:
-    """One row per (order_id, line_no): the latest export wins (F-08).
-
-    November 2025 was exported twice. The second export has final statuses for
-    lines the first still showed as pending. Keeping both would count Black
-    Friday 2025 twice.
-    """
-    return rank_copies(df).filter(F.col("_rn") == 1).drop("_rn", "kept_source_file")
-
-
 SUPERSEDED_REASON = "superseded_by_later_export"
 
 
@@ -138,7 +128,13 @@ def rank_copies(df: DataFrame) -> DataFrame:
     (the export the kept copy came from).
     """
     w = Window.partitionBy("order_id", "line_no")
-    latest_first = w.orderBy(F.col("exported_at").desc(), F.col("source_file").desc())
+    # The last key makes the order total: two copies of a line in ONE export file
+    # would otherwise tie, and split_copies evaluates the ranking twice (kept and
+    # superseded), so Spark could pick a different winner each time. A hash of the
+    # whole row orders different rows the same way in every evaluation; rows equal
+    # in every column give the same result whichever wins.
+    row_hash = F.xxhash64(*[F.col(c) for c in df.columns])
+    latest_first = w.orderBy(F.col("exported_at").desc(), F.col("source_file").desc(), row_hash.desc())
     whole = latest_first.rowsBetween(Window.unboundedPreceding, Window.unboundedFollowing)
     return (df
             .withColumn("export_copies", F.count(F.lit(1)).over(w).cast("int"))
@@ -146,15 +142,23 @@ def rank_copies(df: DataFrame) -> DataFrame:
             .withColumn("kept_source_file", F.first("source_file").over(whole)))
 
 
-def superseded_copies(df: DataFrame) -> DataFrame:
-    """The older copies drop_duplicates leaves out (F-08), for the quarantine.
+def split_copies(df: DataFrame) -> tuple[DataFrame, DataFrame]:
+    """One row per (order_id, line_no), and the copies that lost (F-08).
 
-    Nothing is thrown away: each is kept as evidence with the reason
-    `superseded_by_later_export` and the export that replaced it. The
-    reconciliation checks that their number equals the duplicates removed.
+    kept: the latest export wins. November 2025 was exported twice; the second
+    export has final statuses for lines the first still showed as pending.
+    Keeping both would count Black Friday 2025 twice.
+
+    superseded: nothing is thrown away. Each older copy goes to the quarantine
+    with the reason `superseded_by_later_export` and the export that replaced
+    it. The reconciliation checks that their number equals the duplicates
+    removed. Every input row is in exactly one of the two.
     """
-    return (rank_copies(df).filter(F.col("_rn") > 1).drop("_rn")
-            .withColumn("reject_reason", F.lit(SUPERSEDED_REASON)))
+    ranked = rank_copies(df)
+    kept = ranked.filter(F.col("_rn") == 1).drop("_rn", "kept_source_file")
+    superseded = (ranked.filter(F.col("_rn") > 1).drop("_rn")
+                  .withColumn("reject_reason", F.lit(SUPERSEDED_REASON)))
+    return kept, superseded
 
 
 def finalise(df: DataFrame, run_id: str) -> DataFrame:
@@ -240,11 +244,16 @@ def build(spark: SparkSession, ctx: RunContext, files: list[SourceFile],
                 "(did the file URI format change?). Nothing was written.")
         ctx.facts["order_raw_rows_read"] = quality.check_rows_read("orders", counts, files)
 
-        good = finalise(drop_duplicates(valid), ctx.run_id)
-        ctx.stage(good, s.table("order_lines")).overwrite(in_scope("order_ts", scope))
+        # Not persisted on purpose: keeping the ranked rows on local disk so the
+        # write and the quarantine share one window shuffle was measured on
+        # 2026-12-18 and saved nothing (order_lines phase 118.5 s vs 117.8 s on a
+        # rebuild, slower on a month), so each recomputes it from `checked`.
+        kept, superseded = split_copies(valid)
+        ctx.stage(finalise(kept, ctx.run_id), s.table("order_lines")).overwrite(
+            in_scope("order_ts", scope))
         # Rejected rows and superseded copies: nothing leaves without a record.
         to_quarantine = rows_in_scope.filter("reject_reason IS NOT NULL").unionByName(
-            superseded_copies(valid), allowMissingColumns=True)
+            superseded, allowMissingColumns=True)
         quality.write_quarantine(ctx, "orders", to_quarantine, scope, has_rows=True)
         quality.record_raw_counts(ctx, "orders", counts, scope)
     finally:
@@ -279,7 +288,11 @@ def classify_corrections(raw: DataFrame, lines: DataFrame) -> DataFrame:
     same_line = Window.partitionBy("order_id", "line_no")
     p = p.withColumn("_amounts", F.size(F.collect_set(
         F.when(~F.col("_dup"), F.col("correct_discount_ghs"))).over(same_line)))
-    j = p.join(lines, ["order_id", "line_no"], "left")
+    # Only the lines the list names (hundreds, of millions in the table): a broadcast
+    # semi-join, so the left join below never shuffles the whole table.
+    keys = F.broadcast(p.select("order_id", "line_no").dropna().distinct())
+    named = lines.join(keys, ["order_id", "line_no"], "left_semi")
+    j = p.join(named, ["order_id", "line_no"], "left")
     outcome = (
         F.when(unreadable, "invalid")
         .when(F.col("_dup"), "duplicate_in_file")
@@ -289,6 +302,20 @@ def classify_corrections(raw: DataFrame, lines: DataFrame) -> DataFrame:
               | (F.col("correct_discount_ghs") > F.col("gross_ghs")), "invalid")
         .otherwise("applied"))
     return j.withColumn("outcome", outcome).drop("_dup", "_amounts")
+
+
+def order_ts_range(rows: DataFrame) -> str:
+    """` AND t.order_ts BETWEEN <first> AND <last>` over the rows' order_ts, or ''.
+
+    Formatted by Spark in the session time zone and read back by the SQL
+    parser in the same zone, to the microsecond, so no row can fall outside.
+    """
+    fmt = "yyyy-MM-dd HH:mm:ss.SSSSSS"
+    lo, hi = rows.agg(F.date_format(F.min("order_ts"), fmt),
+                      F.date_format(F.max("order_ts"), fmt)).first()
+    if lo is None:
+        return ""
+    return f" AND t.order_ts BETWEEN TIMESTAMP '{lo}' AND TIMESTAMP '{hi}'"
 
 
 def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -> None:
@@ -328,10 +355,14 @@ def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -
         cols = ["order_id", "line_no", "correct_discount_ghs", "reason", "raised_on"]
         small = to_apply.select(*cols)
         spark.createDataFrame(small.collect(), small.schema).createOrReplaceTempView("kk_corrections")
+        # The order-time range of the lines to correct, on the target side of
+        # ON, lets Iceberg skip every month (partition) and file outside it:
+        # a month run reads one month, not the whole table. Exact, because each
+        # line's order_ts came from this same staged snapshot.
         spark.sql(f"""
             MERGE INTO {lines_table} t
             USING kk_corrections c
-            ON t.order_id = c.order_id AND t.line_no = c.line_no
+            ON t.order_id = c.order_id AND t.line_no = c.line_no{order_ts_range(to_apply)}
             WHEN MATCHED THEN UPDATE SET
               t.discount_ghs = c.correct_discount_ghs,
               t.net_ghs = CAST(t.gross_ghs - c.correct_discount_ghs AS DECIMAL(14,2)),

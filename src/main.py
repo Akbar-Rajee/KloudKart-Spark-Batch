@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import traceback
 
 from bench import layout, partition_evolution, scale, skew
 from kloudkart import config as C
@@ -24,7 +25,16 @@ from kloudkart.jobs import (
     rollback,
     status,
 )
+from kloudkart.migrations import MigrationsPending
+from kloudkart.runs import (
+    EXIT_NEEDS_A_PERSON,
+    EXIT_RETRY_LATER,
+    DataQualityFailure,
+    DiskSpaceGuard,
+    PipelineLocked,
+)
 from kloudkart.session import PROFILES
+from kloudkart.sources import SchemaContractViolation
 
 JOB_MODULES = (build, maintenance, rollback, status, profile, impact, iceberg_evidence,
                layout, skew, scale, partition_evolution)
@@ -55,15 +65,34 @@ def parser() -> argparse.ArgumentParser:
     return ap
 
 
+def exit_code(exc: BaseException) -> int:
+    """75: try again later (lock held, disk full). 65: the data needs a person
+    (a check, a contract or a comparison failed; a re-run fails the same way).
+    1: anything else. runbooks/recovery.md section 1 lists them."""
+    marked = getattr(exc, "kk_exit_code", None)
+    if isinstance(marked, int):
+        return marked
+    if isinstance(exc, PipelineLocked | DiskSpaceGuard):
+        return EXIT_RETRY_LATER
+    if isinstance(exc, DataQualityFailure | SchemaContractViolation | MigrationsPending):
+        return EXIT_NEEDS_A_PERSON
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return args.func(args) or 0
     except SystemExit:
         raise
-    except Exception as exc:  # RunContext has already printed the traceback
-        print(f"\nFAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
-        return 1
+    except Exception as exc:
+        # A RunContext prints the traceback itself; an error before or outside
+        # one (session start, memory guard, lock) would otherwise show none.
+        if not getattr(exc, "kk_reported", False):
+            traceback.print_exc()
+        code = exit_code(exc)
+        print(f"\nFAILED (exit {code}): {type(exc).__name__}: {exc}", file=sys.stderr)
+        return code
 
 
 if __name__ == "__main__":

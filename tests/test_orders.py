@@ -79,7 +79,8 @@ def test_reexport_latest_copy_wins(spark):
             ("KK-2", 1, "delivered", dt.datetime(2025, 12, 2, 2, 15), "a")]
     df = spark.createDataFrame(rows, "order_id string, line_no int, status string, "
                                      "exported_at timestamp, source_file string")
-    out = {r.order_id: r for r in orders.drop_duplicates(df).collect()}
+    kept, _ = orders.split_copies(df)
+    out = {r.order_id: r for r in kept.collect()}
     assert out["KK-1"].status == "delivered" and out["KK-1"].export_copies == 2
     assert out["KK-2"].export_copies == 1
 
@@ -90,14 +91,32 @@ def test_superseded_copy_is_quarantined_not_dropped(spark):
             ("KK-2", 1, "delivered", dt.datetime(2025, 12, 2, 2, 15), "a")]
     df = spark.createDataFrame(rows, "order_id string, line_no int, status string, "
                                      "exported_at timestamp, source_file string")
-    kept = orders.drop_duplicates(df).count()
-    old = orders.superseded_copies(df).collect()
+    kept_df, superseded = orders.split_copies(df)
+    kept = kept_df.count()
+    old = superseded.collect()
     # every raw row is either kept or quarantined, never both, never neither
     assert kept + len(old) == len(rows)
     assert len(old) == 1
     assert (old[0].order_id, old[0].status, old[0].source_file) == ("KK-1", "pending", "a")
     assert old[0].reject_reason == "superseded_by_later_export"
     assert old[0].kept_source_file == "b" and old[0].export_copies == 2
+
+
+def test_tied_copies_in_one_file_split_the_same_way_every_time(spark):
+    """Two copies of one line in ONE export file tie on export time and file name.
+    split_copies evaluates the ranking twice; the row-hash tie-break must make both
+    evaluations pick the same winner: one kept, the other quarantined."""
+    t = dt.datetime(2025, 12, 2, 2, 15)
+    rows = [("KK-1", 1, "pending", t, "a"), ("KK-1", 1, "delivered", t, "a"),
+            ("KK-1", 1, "cancelled", t, "a")]
+    df = spark.createDataFrame(rows, "order_id string, line_no int, status string, "
+                                     "exported_at timestamp, source_file string").repartition(3)
+    for _ in range(3):                       # same answer on every evaluation
+        kept_df, superseded = orders.split_copies(df)
+        kept = [r.status for r in kept_df.collect()]
+        lost = sorted(r.status for r in superseded.collect())
+        assert len(kept) == 1
+        assert sorted(kept + lost) == ["cancelled", "delivered", "pending"]   # each row exactly once
 
 
 def test_every_awkward_correction_row_gets_an_outcome(spark):
@@ -120,3 +139,57 @@ def test_every_awkward_correction_row_gets_an_outcome(spark):
     got = {r.file_row: r.outcome for r in orders.classify_corrections(raw, lines).collect()}
     assert got == {2: "applied", 3: "duplicate_in_file", 4: "no_matching_order_line",
                    5: "conflicting_amounts", 6: "conflicting_amounts", 7: "invalid", 8: "invalid"}
+
+
+def test_lines_not_on_the_list_do_not_change_any_outcome(spark):
+    # classify_corrections reads only the lines the list names; the outcome of
+    # every row must be the same as with the whole table.
+    raw = spark.createDataFrame([
+        ("KK-1", "1", "10.00", "x", "2026-09-18", 2),
+        ("KK-9", "1", "5.00", "x", "2026-09-18", 3),
+        (" KK-2 ", " 2 ", "1.00", "x", "2026-09-18", 4),        # padded, still matches
+    ], "order_id string, line_no string, correct_discount_ghs string, reason string, "
+       "raised_on string, file_row int")
+    rows = [(f"KK-{i}", n, dt.datetime(2026, 3, 5, 19), Decimal("100.00"), Decimal("0.00"))
+            for i in range(1, 200) for n in (1, 2)]
+    lines = spark.createDataFrame(rows, "order_id string, line_no int, order_ts timestamp, "
+                                        "gross_ghs decimal(14,2), discount_before decimal(12,2)")
+    got = {r.file_row: (r.outcome, r.gross_ghs) for r in
+           orders.classify_corrections(raw, lines).collect()}
+    assert got == {2: ("applied", Decimal("100.00")), 3: ("applied", Decimal("100.00")),
+                   4: ("applied", Decimal("100.00"))}
+
+
+def test_bounded_merge_changes_exactly_what_the_unbounded_one_does(spark, tmp_path):
+    spark.conf.set("spark.sql.catalog.kkmerge", "org.apache.iceberg.spark.SparkCatalog")
+    spark.conf.set("spark.sql.catalog.kkmerge.type", "hadoop")
+    spark.conf.set("spark.sql.catalog.kkmerge.warehouse", str(tmp_path / "wh"))
+    lines = spark.createDataFrame([
+        ("KK-1", 1, dt.datetime(2025, 10, 31, 23, 59), Decimal("100.00"), Decimal("0.00")),
+        ("KK-2", 1, dt.datetime(2025, 11, 15, 12), Decimal("100.00"), Decimal("0.00")),
+        ("KK-3", 1, dt.datetime(2025, 11, 30, 23, 59, 59, 999999), Decimal("80.00"), Decimal("0.00")),
+        ("KK-4", 1, dt.datetime(2025, 12, 1), Decimal("50.00"), Decimal("0.00")),
+    ], "order_id string, line_no int, order_ts timestamp, gross_ghs decimal(14,2), "
+       "discount_ghs decimal(12,2)")
+    fixes = spark.createDataFrame([
+        ("KK-2", 1, Decimal("10.00"), "r", dt.date(2026, 9, 18), dt.datetime(2025, 11, 15, 12)),
+        ("KK-3", 1, Decimal("20.00"), "r", dt.date(2026, 9, 18),
+         dt.datetime(2025, 11, 30, 23, 59, 59, 999999)),
+    ], "order_id string, line_no int, correct_discount_ghs decimal(12,2), reason string, "
+       "raised_on date, order_ts timestamp")
+    fixes.createOrReplaceTempView("kk_test_fixes")
+    results = []
+    for name, bounded in (("plain", False), ("bounded", True)):
+        t = f"kkmerge.db.{name}"
+        spark.sql(f"CREATE TABLE {t} (order_id string, line_no int, order_ts timestamp, "
+                  "gross_ghs decimal(14,2), discount_ghs decimal(12,2)) USING iceberg "
+                  "PARTITIONED BY (months(order_ts))")
+        lines.writeTo(t).append()
+        on = orders.order_ts_range(fixes) if bounded else ""
+        spark.sql(f"""MERGE INTO {t} t USING kk_test_fixes c
+                      ON t.order_id = c.order_id AND t.line_no = c.line_no {on}
+                      WHEN MATCHED THEN UPDATE SET t.discount_ghs = c.correct_discount_ghs""")
+        results.append(sorted(spark.table(t).collect()))
+    assert orders.order_ts_range(fixes).startswith(" AND t.order_ts BETWEEN TIMESTAMP '2025-11-15 12:00:00.000000'")
+    assert results[0] == results[1]
+    assert {r.order_id: r.discount_ghs for r in results[1]}["KK-3"] == Decimal("20.00")

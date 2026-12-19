@@ -48,8 +48,8 @@ def migrate(args) -> int:
     change on its own, without a rebuild. It holds the pipeline lock."""
     spark, s, ctx = start_run("migrate", args)
     with ctx:
-        todo = migrations.pending(spark, s)
-        print(f"{len(todo)} pending: {[m.id for m in todo]}")
+        waiting = migrations.pending(spark, s)
+        print(f"{len(waiting)} pending: {[m.id for m in waiting]}")
         with ctx.phase("migrations"):
             ctx.facts["migrations"] = migrations.apply_pending(spark, s, ctx.run_id)
     print(json.dumps(ctx.facts["migrations"], indent=2, default=str))
@@ -88,10 +88,12 @@ def _other_month_files(spark, table: str, snapshot: int, col: str, scope: str) -
 def verify_month(args) -> int:
     """Reprocess one month and prove it equals the full rebuild and touches nothing else.
 
-    1. Note the published snapshot of each table (normally a full rebuild's output).
+    1. Under the lock, refuse if a migration is pending, then note the
+       published snapshot of each table (normally a full rebuild's output).
     2. Run the normal one-month reprocess, up to but not including publish.
     3. Compare the month's staged rows with the published ones on every column
-       except the run lineage columns, and the whole promotion tables.
+       except the run lineage columns, and the whole promotion tables
+       (diff_counts: one pass per table).
     4. Check that every data file of every other month is the very same file
        as before: the other months were not rewritten, not just equal.
     5. Publish only if all of that holds. A difference publishes nothing.
@@ -100,12 +102,21 @@ def verify_month(args) -> int:
     """
     spark, s, ctx = start_run("reprocess_month", args)
     tables = {k: s.table(k) for k in VERIFY_TABLES}
-    ref = {k: snapshot_of(spark, t) for k, t in tables.items()}
-    report = {"month": args.month, "run_id": ctx.run_id, "reference_snapshots": ref,
+    report = {"month": args.month, "run_id": ctx.run_id, "reference_snapshots": None,
               "tables": {}}
     ok = True
     try:
         with ctx:
+            # Under the lock, so no other writer can move main between this read
+            # and the comparison. A pending migration would change the tables
+            # during the reprocess, so the reference would no longer be comparable.
+            waiting = migrations.pending(spark, s)
+            if waiting:
+                raise migrations.MigrationsPending(
+                    f"{len(waiting)} migration(s) pending ({', '.join(m.id for m in waiting)}): run "
+                    "`python kk.py migrate` first, then verify-month. Nothing was written.")
+            ref = {k: snapshot_of(spark, t) for k, t in tables.items()}
+            report["reference_snapshots"] = ref
             published = pipeline.run(spark, ctx, scope=args.month, publish=False)
             new = {k: ctx.staged_snapshot(t) for k, t in tables.items()}
             report["new_snapshots"] = new
@@ -132,12 +143,8 @@ def verify_month(args) -> int:
 
 def _compare(spark, table: str, ref: int, new: int, col: str | None, scope: str) -> dict:
     """Rows of the month in two snapshots, and (time tables) the other months' files."""
-    a = _rows(spark, table, ref, col, scope)
-    b = _rows(spark, table, new, col, scope)
-    only_ref, only_new = a.exceptAll(b).count(), b.exceptAll(a).count()
-    entry = {"rows_reference": a.count(), "rows_reprocessed": b.count(),
-             "rows_only_in_reference": only_ref, "rows_only_in_reprocessed": only_new}
-    ok = only_ref == 0 and only_new == 0
+    entry = diff_counts(_rows(spark, table, ref, col, scope), _rows(spark, table, new, col, scope))
+    ok = entry["rows_only_in_reference"] == 0 and entry["rows_only_in_reprocessed"] == 0
     if col and table.endswith(("events", "order_lines")):
         before = _other_month_files(spark, table, ref, col, scope)
         after = _other_month_files(spark, table, new, col, scope)
@@ -146,6 +153,29 @@ def _compare(spark, table: str, ref: int, new: int, col: str | None, scope: str)
         ok &= before == after
     entry["ok"] = ok
     return entry
+
+
+def diff_counts(a: DataFrame, b: DataFrame) -> dict:
+    """Row counts of two frames and the rows only in each, in one pass.
+
+    Same numbers as a.count(), b.count(), a.exceptAll(b).count() and
+    b.exceptAll(a).count() (duplicates counted, NULLs equal), but one
+    shuffle instead of four jobs: every distinct row is grouped once, with how
+    often it occurs on each side.
+    """
+    side = "__kk_side"
+    both = (a.withColumn(side, F.lit(1))
+            .unionByName(b.select(*a.columns).withColumn(side, F.lit(-1))))
+    per_row = both.groupBy(*a.columns).agg(
+        F.sum(F.when(F.col(side) == 1, 1).otherwise(0)).alias("na"),
+        F.sum(F.when(F.col(side) == -1, 1).otherwise(0)).alias("nb"))
+    r = per_row.agg(
+        F.sum("na").alias("rows_reference"),
+        F.sum("nb").alias("rows_reprocessed"),
+        F.sum(F.greatest(F.col("na") - F.col("nb"), F.lit(0))).alias("rows_only_in_reference"),
+        F.sum(F.greatest(F.col("nb") - F.col("na"), F.lit(0))).alias("rows_only_in_reprocessed"),
+    ).first().asDict()
+    return {k: int(v or 0) for k, v in r.items()}
 
 
 def _write_verify_report(s, month: str, report: dict, ok: bool) -> None:

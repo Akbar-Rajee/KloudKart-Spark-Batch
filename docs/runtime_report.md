@@ -11,21 +11,22 @@ memory limit, duration, peak memory, result. The consolidated log is in
 
 **Headline.** On the lab laptop, inside the pinned limits:
 
-* **Full rebuild: median 1,138.6 s (18 min 59 s)** over three quiet runs
-  (1,108.9 / 1,138.6 / 1,172.4 s): under the 20-minute target every time,
-  by 28-91 s. A busy laptop (video call, virus scan) adds 3-8 minutes: 22-27 min in all (§5).
-* **One month: 155.7-170.1 s** (job time, §5) for both months measured, under 3 minutes,
-  and row-for-row identical to the full rebuild.
+* **Full rebuild: median 1,118.1 s (18 min 38 s)** over three quiet runs of the final
+  code on 19 December (1,112.3 / 1,118.1 / 1,122.6 s): under the 20-minute target every
+  time, by 77-88 s. On 17 December, before the second review: median 1,138.6 s
+  (1,108.9-1,172.4 s). A busy laptop (video call, virus scan) adds 3-8 minutes: 22-27 min in all (§5).
+* **One month: 140.4-158.5 s** (job time, 19 December, §5) for both months measured,
+  under 3 minutes by at least 21 s, and row-for-row identical to the full rebuild.
 * **Limits:** Pandas fails on the 2 GB laptop at 3 % of the history; at 3x
   the volume this box misses both targets (§7).
 
 | § | Measurement | Verdict |
 |---|---|---|
 | 1 | Pandas script on the 2 GB laptop | fails at 3 % of the history; survives 2 % at 1.57 GiB |
-| 2 | The full rebuild in Spark, with stage evidence | median 1,138.6 s (18 min 59 s, three quiet runs, 1,108.9-1,172.4 s) on this history with the lab's 4 GB heap and Java's memory outside the heap bounded, all rows reconciled; before the bounds, full rebuilds at 4 GB were killed for memory on 15 and 16 December (§5) |
+| 2 | The full rebuild in Spark, with stage evidence | median 1,118.1 s (18 min 38 s, three quiet runs of the final code, 1,112.3-1,122.6 s, 19 Dec; 1,138.6 s on 17 Dec) on this history with the lab's 4 GB heap and Java's memory outside the heap bounded, all rows reconciled; before the bounds, full rebuilds at 4 GB were killed for memory on 15 and 16 December (§5) |
 | 3 | Tuning: partitions, shuffle, adaptive execution, dedupe, write distribution | 330 -> 220 s on a 10 % sample; 29.4 -> 18.5 min full (earlier generation) |
 | 4 | File layout: partitioning, file size, compression, sort | monthly, zstd, ~60 MB files, unsorted |
-| 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full met: median 1,138.6 s (18 min 59 s) on a quiet host, 28-91 s to spare; over 20 min when the host is busy (§5); 18 min 28 s on the earlier generation |
+| 5 | The targets: 20 min full, 3 min one month | month met at the median (164 s over 13 runs, range 144–206 s, 4 over); full met: median 1,118.1 s (18 min 38 s) on a quiet host, 77-88 s to spare (19 Dec; 1,138.6 s on 17 Dec); over 20 min when the host is busy (§5); 18 min 28 s on the earlier generation |
 | 6 | Single-machine alternative (DuckDB) | on the raw files: does not finish at any scale (file count, not volume). On the files merged per arrival folder: **finishes the whole history in 746-774 s** on the Spark box (+129 s for the merge), with Spark's exact counts and promotion figures, but without Iceberg, the quality gate or a month re-run |
 | 7 | Three times the volume | both targets missed on this box (estimated from measured 3x scaling) |
 | 8 | Table maintenance: compaction, expiry, orphans | measured three times; run 3 (16 Dec): all tables 17.57 -> 2.28 GB on disk, 64 -> 1 files for corrections. The events table at 29.3 GB on 18 Dec (all tables ~31.7 GB) after more rebuilds, each kept 7 days for rollback (§8) |
@@ -51,6 +52,7 @@ One row per measured configuration, in the register's measurement-log fields.
 | 3x, merged files (18 Dec) | DuckDB, as above, 120 GB spill cap | 4 | 6 GB | 1,113.1 s | 4.89 GiB | failed in the events write (out of DuckDB memory) after both duplicate steps |
 | 1x full rebuild | Spark 4.1.2 `local[4]`, 4 GB heap, nothing capped | 4 | 6 GB | 1,314–1,777 s | 6.00 GiB | 3 succeeded, 2 OOM-killed (memory outside the heap) |
 | 1x full rebuild (17 Dec, final) | Spark, 4 GB heap, memory outside the heap bounded, narrow key scan, one-pass quality gate, 32 MB post-shuffle partitions | 4 | 6 GB | **1,108.9-1,172.4 s, median 1,138.6 s** (3 runs, quiet host) | 5.48 GiB on 16 Dec (528 MB headroom) | succeeded, 0 kills, guard on (§5) |
+| 1x full rebuild (19 Dec, after the second review) | Spark, as above, plus bounded correction MERGE, semi-join, one-pass month comparison | 4 | 6 GB | **1,112.3-1,122.6 s, median 1,118.1 s** (3 runs, quiet host, CPU load 7 % before the first) | not logged | all succeeded; reconciled, 0 unexplained |
 | 1x one month (2025-11) | Spark | 4 | 6 GB | 144–206 s, median 164 s (13 runs) | – | all succeeded; identical to the full rebuild; slow runs = throttled CPU (§5) |
 | 3x, one month (events phase) | Spark | 4 | 6 GB | 159.1 s (1x: 71.5 s) | – | succeeded (§7; earlier generation) |
 | 3x, full key scan | Spark | 4 | 6 GB | 958.1 s (1x: 418.0 s) | – | succeeded (§7; earlier generation) |
@@ -340,8 +342,8 @@ On this history (15-17 December 2026):
 
 | target | measured | runs | verdict |
 |---|---|---|---|
-| full rebuild < 20 min | **median 1,138.6 s (18 min 59 s)** over three quiet runs (1,108.9 / 1,138.6 / 1,172.4 s; the last two re-ran the refactored code and published data identical to the first, `evidence/logs/full_rebuild_median_run{1,2}_2026-12-17.log`, `evidence/logs/fingerprint_refactor_check_2026-12-17.tsv`); first run 1,108.9 s with the final settings on a quiet host (4 GB heap, memory outside the heap bounded, startup guard on, one-pass quality gate; 17 Dec); 1,147.2 s before the gate change; 1,139.5 s for the same code without the memory bounds; over 20 min whenever the host is busy (a video call, a virus scan: 1,322-1,401 s) | `rebuild-20261216T151149Z-3fa96e`, `evidence/logs/clean_rebuilds_arena_2026-12-16.log`, `evidence/logs/host_load_clean_rebuilds_2026-12-16.tsv` | **met on a quiet host, 61 s (5 %) to spare at the median, 28-91 s per run** |
-| one month < 3 min, other months untouched | 2025-11: median 164 s over 13 successful runs (144–206 s), 9 under 180 s, 4 over; on 17 Dec with the one-pass gate 158.9, 155.7, 157.2 s (job), identical to the full rebuild. 2026-03, the month holding all 1,852 Finance corrections: 197.5 s on 17 Dec, then **162.8, 170.1, 163.9 s** (job) after the month write was split over the cores (below), identical to the full rebuild | `evidence/runs/prod/reprocess_month-*`, `evidence/logs/month_runs_gate_onepass_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_repeats_2026-12-17.log`, `evidence/stages/month-2026-03-2026-12-17.md`, `evidence/verify/prod/2026-03.json` | **met for both months measured, 10-25 s to spare** |
+| full rebuild < 20 min | **19 Dec, final code: median 1,118.1 s (18 min 38 s)** over three quiet runs (1,112.3 / 1,118.1 / 1,122.6 s, `rebuild-20261219T004147Z-78d953`, `…010037Z-453462`, `…011939Z-f27e29`, `evidence/logs/hardening_2026-12-18.txt`). 17 Dec: median 1,138.6 s (18 min 59 s) over three quiet runs (1,108.9 / 1,138.6 / 1,172.4 s; the last two re-ran the refactored code and published data identical to the first, `evidence/logs/full_rebuild_median_run{1,2}_2026-12-17.log`, `evidence/logs/fingerprint_refactor_check_2026-12-17.tsv`); first run 1,108.9 s with the final settings on a quiet host (4 GB heap, memory outside the heap bounded, startup guard on, one-pass quality gate; 17 Dec); 1,147.2 s before the gate change; 1,139.5 s for the same code without the memory bounds; over 20 min whenever the host is busy (a video call, a virus scan: 1,322-1,401 s) | `rebuild-20261216T151149Z-3fa96e`, `evidence/logs/clean_rebuilds_arena_2026-12-16.log`, `evidence/logs/host_load_clean_rebuilds_2026-12-16.tsv` | **met on a quiet host, 82 s (7 %) to spare at the median, 77-88 s per run (19 Dec)** |
+| one month < 3 min, other months untouched | 2025-11: median 164 s over 13 successful runs (144–206 s), 9 under 180 s, 4 over; on 17 Dec with the one-pass gate 158.9, 155.7, 157.2 s (job), identical to the full rebuild. 2026-03, the month holding all 1,852 Finance corrections: 197.5 s on 17 Dec, then **162.8, 170.1, 163.9 s** (job) after the month write was split over the cores (below), identical to the full rebuild. **19 Dec, final code (job):** 2025-11 156.9, 140.4, 158.5 s (median 156.9); 2026-03 149.3, 146.2, 150.4 s (median 149.3); both identical to the published tables (`verify-month`, `reprocess_month-20261219T003316Z-a649e2`, `…003734Z-bb4a02`) | `evidence/runs/prod/reprocess_month-*`, `evidence/logs/month_runs_gate_onepass_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_2026-12-17.log`, `evidence/logs/month_2026-03_split_write_repeats_2026-12-17.log`, `evidence/stages/month-2026-03-2026-12-17.md`, `evidence/verify/prod/2026-03.json` | **met for both months measured, 21-40 s to spare (19 Dec)** |
 | month = full rebuild for that month | identical row-for-row for 2025-11 on every table; the 30 event files and 23 order-line files of the other months are the very same files | `python kk.py verify-month 2025-11`, `evidence/verify/prod/2025-11.json` | met |
 
 Month times on 17 December are job times: the sum of the run's own steps, publish included. Run records add 3-4 s of Spark start-up and shutdown, and a `verify-month` run also its comparison with the published tables (89-98 s).
@@ -409,7 +411,7 @@ compacts.
 ### Robustness review, 17 December
 
 An independent read of the code found four gaps; each was confirmed and fixed,
-with a test where one fits (49 tests pass: 42 test functions, three of them run with several cases):
+with a test where one fits (49 tests passed then; 61 after the second review, 18-19 December, below):
 
 | gap | failure it allowed | fix |
 |---|---|---|
@@ -417,6 +419,50 @@ with a test where one fits (49 tests pass: 42 test functions, three of them run 
 | month runs replaced the dated Finance tags | `finance-<day>-before/after`, the auditors' evidence, moved to whichever month ran last | a month run names its own tags with the month; checked on 2026-03: the full rebuild's `finance-2026-09-18-*` stayed put and `finance-2026-09-18-2026-03-*` were added |
 | the duplicate-key result was never released | held in memory through the later, heavier phases | released at the end of the events phase |
 | caches were not released when a check stopped a phase | a leak if jobs are run repeatedly in one session | `try/finally` around the order-line and correction caches |
+
+### Second robustness review, 18-19 December
+
+A second independent read of the code listed ten findings; eight were fixed,
+one was reverted after measuring and one was rejected with a reason. 61 tests pass.
+
+| finding | failure it allowed / cost | fix |
+|---|---|---|
+| a failed audit tag failed a published run | main had moved, but the run said "failed", inviting a wrong rollback | the run records `published` before tagging; tag errors are listed, not raised |
+| the disk watchdog cancelled once | jobs started after the trip kept writing | it cancels on every tick until stopped, and survives its own errors |
+| the correction MERGE scanned the whole table | every month run read every month | the MERGE is bounded by the order-time range of the lines it changes; a broadcast semi-join reads only the named lines |
+| `verify-month` read its reference outside the lock | a concurrent publish could change the reference mid-check | the reference is read under the lock; pending migrations refuse the run |
+| tables created before the lock | two runs could race on table creation | created after the lock; a failure releases the lock |
+| one exit code for every failure | a scheduler could not tell "retry later" from "needs a person" | 75 = retry later (lock, disk), 65 = data or contract problem, 1 = other (`runbooks/recovery.md` §1) |
+| the month comparison ran `exceptAll` twice | two full passes per table | one tagged pass counts both directions: 98 → 48-52 s (2025-11) |
+| the maintenance report was lost on a failure | no record of what was done | written in `finally`, with the tables finished so far |
+| keep the ranked order copies on disk (finding 4) | – | **reverted**: measured no gain (order_lines 118.5 vs 117.8 s) |
+| one shared order-line aggregate (finding 8) | – | **rejected**: the quality check must recompute from the curated table, or it would check the marts against themselves |
+
+**Tie-break, kept on purpose.** Splitting kept copies from superseded ones
+evaluates the ranking twice. Two copies of one line in one export file would
+tie on export time and file name, and the two evaluations could pick different
+winners, so a line could end up kept twice or nowhere. A hash of the whole row
+is now the last sort key (`test_tied_copies_in_one_file_split_the_same_way_every_time`).
+It costs about 6 s on a rebuild (order_lines median 124.0 s, against 117.8 s):
+no cheaper key exists, because the exports carry no line number.
+
+**Measured on 19 December** (quiet host, CPU load 7 % before the first run, the
+streaming lab stopped), job seconds, three runs each:
+
+| phase (median) | 17 Dec | 19 Dec |
+|---|---:|---:|
+| finance corrections, rebuild | 24.5 | **15.2** |
+| events, rebuild | 827.6 | 802.2 |
+| order lines, rebuild | 117.8 | 124.0 (tie-break) |
+| marts, rebuild | 85.4 | 98.6 (no change touched it; old range 85-111) |
+| **full rebuild, total** | **1,138.6** | **1,118.1** |
+| month 2025-11 | 157.2 | 156.9 |
+| month 2026-03 (all Finance corrections) | 163.9 | **149.3** |
+
+Both months re-verified IDENTICAL to the published tables first. The rebuild
+reconciles with 0 unexplained: orders 220,408 duplicates removed = 220,408 in
+the quarantine, clickstream 528,371 = 528,371; after the six month runs the
+quarantine still holds exactly those rows.
 
 ### Why two runs were killed: memory outside the Java heap
 

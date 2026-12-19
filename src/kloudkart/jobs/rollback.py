@@ -33,9 +33,13 @@ from ..tables import PUBLISHED_TABLES
 
 def plan_from_run(spark, s, run_id: str) -> dict[str, int]:
     rows = (spark.table(s.table("runs"))
-            .filter((F.col("ingest_run_id") == run_id) & (F.col("status") == "succeeded"))
+            # "published" is written as soon as main has moved, so a run that
+            # stopped afterwards (a failed tag, a kill) can still be returned to.
+            .filter((F.col("ingest_run_id") == run_id)
+                    & F.col("status").isin("succeeded", "published")
+                    & F.col("published_snapshots").isNotNull())
             .select("published_snapshots").collect())
-    if not rows or not rows[0]["published_snapshots"]:
+    if not rows:
         raise SystemExit(f"run {run_id} has no successful end record with published "
                          "snapshots. Pick one from `python kk.py status`.")
     published = json.loads(rows[0]["published_snapshots"])

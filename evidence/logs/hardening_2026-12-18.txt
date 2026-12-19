@@ -1,0 +1,102 @@
+KloudKart batch: robustness and efficiency hardening, 2026-12-18
+================================================================
+Spark 4.1.2 local[4], container 4 CPU / 6 GB, 4 GB heap (limits unchanged). Iceberg 1.11.0.
+Project folder: C:\Users\<user>\Desktop\KloudKart-Spark-Batch. All runs via `python kk.py`.
+
+1. Unit tests (`python kk.py test`, final code)
+   60 passed in 56.2 s (49 existing + 11 new).
+   New: test_guards.py  a_failing_tag_does_not_fail_a_published_run,
+                        disk_guard_keeps_cancelling_after_it_trips,
+                        disk_guard_survives_an_error_reading_the_disk,
+                        tables_are_created_only_under_the_lock,
+                        failing_table_setup_releases_the_lock,
+                        exit_codes_say_retry_later_or_needs_a_person
+        test_orders.py  lines_not_on_the_list_do_not_change_any_outcome,
+                        bounded_merge_changes_exactly_what_the_unbounded_one_does (real Iceberg MERGE)
+        test_jobs.py    verify_month_refuses_pending_migrations_before_reading_anything,
+                        one_pass_comparison_counts_like_except_all,
+                        maintenance_report_keeps_the_tables_done_before_a_failure
+   `python -m ruff check .`: All checks passed.
+
+2. Exit code, live check
+   Lock held by `flock` in the container, then `python kk.py migrate`:
+   FAILED (exit 75): PipelineLocked ... ; traceback printed; kk.py exit code 75.
+
+3. verify-month (final code, reference = the 21:50 full rebuild)
+   2025-11  reprocess_month-20261218T221323Z-4260ec  IDENTICAL on all 7 tables, other months' files identical
+            events 4,673,876  order_lines 220,408  hourly 3,600  daily 150  promo 74  baseline days 556  corrections 1,859
+   2026-03  reprocess_month-20261218T221716Z-ed8635  IDENTICAL on all 7 tables, other months' files identical
+            events 4,944,371  order_lines 233,317  hourly 3,720  daily 155  promo 74  baseline days 556  corrections 1,859
+   Also IDENTICAL with the intermediate code against the 17 December rebuild's tables
+   (reprocess_month-20261218T203929Z-c6765d 2026-03, reprocess_month-20261218T204430Z-224ecf 2025-11).
+   compare_with_published (finding 9, one pass per table): 2025-11 98.3 s -> 47.6 / 51.9 s;
+   2026-03 89.1 s -> 64.1 / 61.4 s.
+
+4. Reconciliation (`kk.py status --reconciliation`, after rebuild-20261218T215052Z-98558a)
+   orders       raw 5,302,360  curated 5,081,952  duplicates removed 220,408 = in quarantine 220,408  unexplained 0
+   clickstream  raw 107,933,783  curated 107,405,412  duplicates removed 528,371 = in quarantine 528,371  unexplained 0
+   Per month: 50 rows (25 months x 2 sources), unexplained 0 in every one.
+
+5. Timings (job = sum of the run's phase seconds without compare_with_published; s)
+   Host: 8 logical CPUs; Windows CPU load at each start 5-52 % (Defender and the
+   streaming project's idle Postgres were running). Peak memory is not logged per run.
+
+   Month 2025-11            job    order_lines  finance_corr  reconcile_gate
+   before (docs, 17 Dec)    155.7-158.9  25.5-28.7    9.9-10.1     19.7-20.1
+   before, same day  203254Z-f1a5ec  184.9  39.0  12.3  26.0   (load 51 % at start)
+   after 205202Z-72bd44     151.2   28.3   5.5  16.6
+   after 205458Z-1d7a07     152.6   29.7   6.1  16.9
+   after 205756Z-a6a7d9     168.8   37.4   6.3  19.9
+   final 221323Z-4260ec     151.6   25.6   6.3  16.7   (verify-month, final code)
+   median after             152.6 (before 157.2)
+
+   Month 2026-03            job    order_lines  finance_corr  reconcile_gate
+   before (docs, 17 Dec)    162.8-170.1  21.1-21.2   24.6-27.0    17.1-18.4
+   after 210117Z-1324f9     163.9   20.7  17.4  17.0   (load 52 % at start)
+   after 210427Z-c43848     146.8   20.3  15.0  16.9
+   after 210716Z-27ba7e     178.0   22.5  18.0  19.5
+   final 221716Z-ed8635     149.3   18.8  14.9  16.8   (verify-month, final code)
+   median after             163.9 (before 163.9)
+
+   Full rebuild             total   job    events  order_lines  finance_corr  reconcile_gate  marts
+   before (docs) median     1,138.6 (1,108.9-1,172.4)
+     075407Z-3218e2                 1105.9  810.2   120.3   24.5   49.0   84.5
+     092723Z-ceba11                 1135.3  854.8   111.7   22.1   44.8   85.4
+     094642Z-d0bc86                 1169.1  827.6   117.8   26.2   66.4  111.4
+   after 211050Z-40e2d2     1220.8  1207.4  854.9   124.6   25.3   65.2  116.1
+   after 213132Z-8e705f     1139.5  1127.4  814.7   113.9   14.3   49.5  112.1
+   after 215052Z-98558a     1199.9  1188.0  873.2   118.5   15.7   52.2  106.3
+   median after             1,199.9 total
+
+   Reading: finance_corrections fell ~40 % on every scope (MERGE range pruning
+   plus the semi-join): rebuild 24.5 -> 15.7 s median, month 2025-11 10.0 -> 6.1 s,
+   2026-03 25.0 -> 15.0 s. The rebuild total is not lower: the events and marts
+   phases, which no change touched, ran 30-60 s slower than on 17 December
+   (host noise). The DISK_ONLY persist of the ranked order copies (finding 4)
+   saved nothing (order_lines 118.5 s vs 117.8 s rebuild median, 29.7 s vs
+   26.1 s month median) and was reverted; the after-rebuild rows above include it,
+   the final code does not (final month runs: order_lines 25.6 s and 18.8 s).
+
+8. Final code, re-measured on a quiet host (19 December, 00:33-01:56 UTC)
+   Changes after section 1-7: tie-break on a hash of the whole row in
+   orders.rank_copies (test_tied_copies_in_one_file_split_the_same_way_every_time;
+   61 tests pass). Host CPU load 7 % before the first run; streaming lab stopped.
+
+   verify-month (reference = published tables from the 21:50 rebuild)
+     2025-11  reprocess_month-20261219T003316Z-a649e2  IDENTICAL
+     2026-03  reprocess_month-20261219T003734Z-bb4a02  IDENTICAL
+
+   Full rebuild             total    events  order_lines  finance_corr  reconcile_gate  marts
+     004147Z-78d953         1112.3   780.7   128.2        16.1          55.8            99.7
+     010037Z-453462         1122.6   808.8   121.0        14.3          46.3            98.6
+     011939Z-f27e29         1118.1   802.2   124.0        15.2          47.7            96.2
+     median                 1118.1 (17 Dec: 1138.6)
+
+   Month (job seconds)      2025-11                       2026-03
+     runs                   156.9  140.4  158.5           149.3  146.2  150.4
+     median                 156.9 (17 Dec: 157.2)         149.3 (17 Dec: 163.9)
+
+   Reconciliation (rebuild 011939Z-f27e29): orders 220,408 removed = 220,408 in
+   quarantine; clickstream 528,371 = 528,371; unexplained 0. After the six month
+   runs, curated.quarantine (read-only count): duplicate_event_copy 528,371,
+   superseded_by_later_export 220,408. No rows deleted.

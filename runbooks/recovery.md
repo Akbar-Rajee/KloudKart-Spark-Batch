@@ -39,6 +39,23 @@ Read the first table, Last runs:
 | `succeeded` | Finished and published. | None. |
 | `failed` | Stopped with an error; `message` says which. Nothing was published if it failed before `publish`. | [Section 2](#2-recover-from-a-failed-run) |
 | `NO END RECORD: killed or still running` | The process died without writing its end record (killed, OOM, host reboot), or it is still running. | Check `docker exec kloudkart-spark-1 pgrep -af spark-submit`. If nothing is running, treat it as failed. |
+| `NO END RECORD, BUT PUBLISHED: main moved, then the job stopped` | `main` moved on every table (the run wrote its `published` row), then the process died before its end record, for example while creating the audit tags. The data is live and passed every check. | Nothing to recover for readers. Check the tags (`python kk.py status`, third table); a missing `finance-*` tag can be re-created by re-running the same command. |
+
+A `succeeded` run whose `message` starts with `published, but N audit tag(s) were
+not created` published normally; only the listed tags are missing (the run's
+evidence file lists them under `facts.tag_errors`). Re-running the same command
+creates them.
+
+The exit code of `python kk.py <job>` says what to do next, so a scheduler can
+act on it without reading the log:
+
+| Exit code | Meaning | Action |
+|---|---|---|
+| 0 | Succeeded. | None. |
+| 75 | Retry later: another run holds the lock, or the disk is too full to start or filled during the run. Nothing was published. | Retry after the other run ends or after freeing disk ([section 5](#5-a-run-refuses-to-start)). Safe to retry automatically. |
+| 65 | Needs a person: a data-quality check, the reconciliation, a schema contract or a verify-month comparison failed, or migrations are pending before `verify-month`. Nothing was published. | Do not retry automatically: the same data fails the same way. Read the message, then [section 2](#2-recover-from-a-failed-run), [6](#6-new-export-with-a-changed-column), or run `python kk.py migrate`. |
+| 1 | Anything else (a Spark or code error). The traceback is printed above the `FAILED` line. | [Section 2](#2-recover-from-a-failed-run). |
+| 137 | Killed by the kernel (out of memory). | [Section 5](#5-a-run-refuses-to-start), the exit 137 row. |
 
 Then the second table, Published (main) and staging, one row per table. After a
 successful run `main` and `staging` point at the same snapshot (`in sync`), or
@@ -58,7 +75,7 @@ facts, Spark settings, what was published) and, in the lake, in `audit.runs`,
 |---|---|---|---|
 | any run, before `publish` | the previous good run, unchanged (prove it with step 1) | nothing has to be re-run for readers; re-run only to get the new data in | 0 min |
 | a one-month run (`kk.py month`) | unchanged | `python kk.py month YYYY-MM` | ~3 min (median 164 s) |
-| a full rebuild (`kk.py rebuild`) | unchanged | `python kk.py rebuild` | ~19 min (median 1,138.6 s) |
+| a full rebuild (`kk.py rebuild`) | unchanged | `python kk.py rebuild` | ~19 min (median 1,118.1 s, 19 Dec) |
 | any run, during `publish` | some tables new, some old (step 2) | re-run the same command, or roll back ([section 4](#4-roll-a-table-back-to-a-known-good-version)) | as above |
 
 The full rebuild meets its 20-minute target only when the laptop is otherwise

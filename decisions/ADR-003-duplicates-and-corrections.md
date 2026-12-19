@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted, 2026-12-12 (revised 2026-12-15: removed copies are kept in the quarantine) |
+| **Status** | Accepted, 2026-12-12 (revised 2026-12-15: removed copies are kept in the quarantine; 2026-12-19: tie-break) |
 | **Decision** | **Events keep the first copy of each `event_id`; order lines keep the latest export.** Removed copies go to the quarantine with a reason, and Finance's corrections are merged on the staging branch before publishing, with before/after tags. |
 | **Evidence** | [data findings](../docs/data_findings.md) reconciliation table; [runtime report](../docs/runtime_report.md) §3 |
 | **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |
@@ -44,6 +44,9 @@ corrections, and Finance later asked that every corrected line say why.
    that replaced them. A re-export that changed money
    fields would also win; every profile run measures this (today: zero such
    lines).
+   Ties (two copies of a line in one export file) are broken by a hash of the
+   whole row, so the kept table and the quarantine always agree on which copy
+   won (added 19 December, about 6 s on a full rebuild).
 3. Corrections are applied by `MERGE` on the staging branch, after the lines are
    written and before publication, inside the same run. Every row of the list
    gets exactly one outcome in `curated.finance_corrections`: `applied`,

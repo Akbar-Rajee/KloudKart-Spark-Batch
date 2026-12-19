@@ -23,19 +23,26 @@ def status(args) -> int:
         return 0
 
     runs = spark.table(s.table("runs"))
-    ends = runs.filter("status NOT IN ('running', 'publishing')").select(
+    ends = runs.filter("status NOT IN ('running', 'publishing', 'published')").select(
         "ingest_run_id", F.col("status").alias("end_status"), "finished_at", "seconds",
         F.col("message").alias("end_message"))
     # A run that wrote "publishing" and then nothing was stopped part way through
     # publishing: some tables may be on it and others not (runbook section 2).
     publishing = runs.filter("status = 'publishing'").select(
         "ingest_run_id", F.lit(True).alias("publish_started"))
+    # "published": main moved on every table; the data is live even if the
+    # job stopped afterwards (e.g. while creating the audit tags).
+    moved = runs.filter("status = 'published'").select(
+        "ingest_run_id", F.lit(True).alias("main_moved"))
     summary = (runs.filter("status = 'running'")
                .select("ingest_run_id", "job", "started_at", "args")
                .join(ends, "ingest_run_id", "left")
                .join(publishing, "ingest_run_id", "left")
+               .join(moved, "ingest_run_id", "left")
                .withColumn("outcome", F.coalesce(
                    "end_status",
+                   F.when(F.col("main_moved"),
+                          F.lit("NO END RECORD, BUT PUBLISHED: main moved, then the job stopped")),
                    F.when(F.col("publish_started"),
                           F.lit("NO END RECORD, STOPPED WHILE PUBLISHING: re-run or roll back")),
                    F.lit("NO END RECORD: killed or still running")))

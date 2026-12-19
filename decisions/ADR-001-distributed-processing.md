@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted, 2026-12-12 (revised 2026-12-15 after re-running the pipeline on the regenerated history; revised 2026-12-18 after testing DuckDB on merged files) |
+| **Status** | Accepted, 2026-12-12 (revised 2026-12-15 after re-running the pipeline on the regenerated history; revised 2026-12-18 after testing DuckDB on merged files; figures updated 2026-12-19 after the second robustness review) |
 | **Decision** | **Yes, a distributed engine today: Spark on one machine.** Pandas fails at 3 % of the history. DuckDB fails on the raw files; on files merged per arrival folder it builds the core tables of the whole history in 13 minutes, but not at three times the volume on the same box. At three times the volume the first step is one larger machine, not a cluster. |
 | **Evidence** | [runtime report](../docs/runtime_report.md) §1, §2, §6, §7; `evidence/baseline/`, `evidence/scale/` |
 | **Measured on** | Spark container 4 CPU / 6 GB (Spark 4.1.2, Iceberg 1.11.0); host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2) |
@@ -43,9 +43,10 @@ each separately.
    a replacement for the volume Nana expects next year. Spark on one machine finishes and
    meets the month target at 1x at the median (164 s over 13 runs, 144–206 s;
    the 4 runs over 180 s ran on a thermally throttled CPU, same work). The full rebuild is marginal:
-   18 min 28 s on the earlier generation; on this history a median of 1,138.6 s (18 min
-   59 s, three quiet runs on 17 December, 1,108.9-1,172.4 s) with the final
-   settings, 28-91 s to spare, and over 20 minutes whenever other work shares the laptop's 4 cores.
+   18 min 28 s on the earlier generation; on this history a median of 1,118.1 s (18 min
+   38 s, three quiet runs of the final code on 19 December, 1,112.3-1,122.6 s;
+   1,138.6 s on 17 December), 77-88 s to spare, and over 20 minutes whenever other
+   work shares the laptop's 4 cores.
    At 6 GB the box is also tight on memory: with the lab's 4 GB heap and
    nothing bounded, Java's memory outside the heap grew until full rebuilds
    were killed in the marts phase. Bounding it kept the 4 GB heap: native
@@ -88,7 +89,7 @@ All were measured in the provided containers at their pinned limits.
 | B. same | Spark box, 4 CPU / 6 GB | on the raw files, does not finish: the process grows to the 6 GB limit whatever its `memory_limit` (5 GB, 3 GB), then pages (58 M major faults, ~35 % memory pressure) without progress; stopped at 854 s and ~360 s | same |
 | B2. DuckDB on the raw files merged per arrival folder (9,233 -> 459 files, 129 s), duplicate step in two passes | laptop, 2 CPU / 2 GB | 2 % finishes in 18.3 s (0.97 GiB); the full history was not run | `evidence/baseline/single_machine.md` rows 10-11 |
 | B2. same | Spark box, 4 CPU / 6 GB | **finishes**: 746.1 s and 773.9 s, 4.95 GiB peak, more than 8 GB spilled; Spark's exact counts and all 74 promotion figures. Core build only (no Iceberg, quality gate or month re-run). At 3x: out of DuckDB memory in the events write after 1,113 s | same, rows 12-17 |
-| C. Spark 4.1, `local[4]`, one machine | Spark box, 4 CPU / 6 GB | this history: full rebuild median 1,138.6 s (18 min 59 s) over three quiet runs, 1,108.9-1,172.4 s, on a quiet host with the lab's 4 GB heap and Java's memory outside the heap bounded (earlier, unbounded: 1,314-1,777 s and runs killed by the container memory limit); month 155.7-158.9 s (2025-11) and 162.8-170.1 s (2026-03, the corrections month), job times without Spark start-up; earlier generation: 1,108 s (18 min 28 s), month 152–169 s (6 runs) | `evidence/runs/prod/`, `evidence/stages/full-2026-12-15.md`, `evidence/stages/tuned-full-v2.md`, `evidence/logs/clean_rebuilds_arena_2026-12-16.log` |
+| C. Spark 4.1, `local[4]`, one machine | Spark box, 4 CPU / 6 GB | this history: full rebuild median 1,118.1 s (18 min 38 s) over three quiet runs of the final code, 1,112.3-1,122.6 s (19 Dec; 1,138.6 s on 17 Dec), on a quiet host with the lab's 4 GB heap and Java's memory outside the heap bounded (earlier, unbounded: 1,314-1,777 s and runs killed by the container memory limit); month 140.4-158.5 s (2025-11) and 146.2-150.4 s (2026-03, the corrections month) on 19 Dec, job times without Spark start-up; earlier generation: 1,108 s (18 min 28 s), month 152–169 s (6 runs) | `evidence/runs/prod/`, `evidence/stages/full-2026-12-15.md`, `evidence/stages/tuned-full-v2.md`, `evidence/logs/clean_rebuilds_arena_2026-12-16.log` |
 
 Option B got a fair configuration: keyed duplicate removal on narrow keys,
 `preserve_insertion_order=false`, a spill directory, and threads equal to
@@ -139,7 +140,7 @@ shopper events over two years. Expected in a year: ~3x.
 | Can one process hold it (the analyst's Pandas script, 2 GB box)? | between 2 % and 3 % of 1x (≈ 80–120 orders a day): survives 2 % at 1.57 GiB, killed at 3 % | measured ladder, `evidence/baseline/pandas.jsonl` |
 | Can a single-process columnar engine do it (DuckDB on merged files)? | between 1x and 3x on the 6 GB box: the core build finishes at 1x (746-774 s) and runs out of memory at 3x (one configuration tried) | measured 18 December, `evidence/baseline/single_machine.md` rows 15-17 |
 | Can it do it on the raw files (DuckDB, as first built)? | none found by volume: killed at 2 %, 25 %, 50 % and 100 %, within 25–35 s each time, because its memory grows with the ~9,230 files per query, not with rows | measured ladder, `evidence/baseline/single_machine.md` rows 6–9 |
-| Does Spark on the 4-CPU / 6 GB box meet the full-rebuild target (20 min)? | ≈ 1x: 18 min 28 s on the earlier history, median 18 min 59 s (1,138.6 s, three quiet runs, 1,108.9-1,172.4 s) on this one (runtime report §2, §5) | measured |
+| Does Spark on the 4-CPU / 6 GB box meet the full-rebuild target (20 min)? | ≈ 1x: 18 min 28 s on the earlier history, median 18 min 38 s (1,118.1 s, three quiet runs of the final code, 1,112.3-1,122.6 s, 19 Dec) on this one (runtime report §2, §5) | measured |
 | Does it meet the month target (3 min)? | ≈ 1.1–1.3x (≈ 4,400–5,200 orders a day): 164 s at 1x (median), and the measured 3x month ratio puts every further 1x at +35 to +155 s | measured 1x and 3x month runs, interpolated |
 | When is a cluster worth pricing? | beyond ≈ 4x (≈ 16,000 orders a day, ~430 M events over two years), or as soon as the rebuild's shuffle (~25 GB at 3x) no longer fits one machine's local disk | estimate: a 16-CPU single machine has ~4x today's cores, and the work scales with cores (ADR-004) |
 

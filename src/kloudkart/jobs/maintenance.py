@@ -73,11 +73,12 @@ def drop_published_staging(spark, table: str, runs_table: str) -> str:
         f"AND snapshot_id = {staged}").count() > 0
     if not published:
         # Expiry can shorten main's history. Then use the run log: the snapshot
-        # was published if the run that wrote it succeeded.
+        # was published if the run that wrote it reached "published".
         published = spark.sql(f"""
             SELECT 1 FROM {table}.snapshots s JOIN {runs_table} r
               ON r.ingest_run_id = s.summary['kk.run_id']
-            WHERE s.snapshot_id = {staged} AND r.status = 'succeeded'""").count() > 0
+            WHERE s.snapshot_id = {staged}
+              AND r.status IN ('succeeded', 'published')""").count() > 0
     if not published:
         return "kept: holds unpublished snapshot"
     spark.sql(f"ALTER TABLE {table} DROP BRANCH {STAGING_BRANCH}")
@@ -110,9 +111,10 @@ def remove_orphans(spark, table: str, older_than: dt.datetime) -> int:
     return removed
 
 
-def maintain_table(spark, s, ctx, name: str, args, now: dt.datetime) -> dict:
+def maintain_table(spark, s, ctx, name: str, args, now: dt.datetime, steps: dict) -> dict:
+    """Fills `steps` as it goes, so a failure keeps the steps already done."""
     t = s.table(name)
-    steps = {"before": table_stats(spark, t)}
+    steps["before"] = table_stats(spark, t)
     with ctx.phase(name):
         # Before compaction, while main's history still links back to it.
         steps["staging_branch"] = drop_published_staging(spark, t, s.table("runs"))
@@ -145,34 +147,51 @@ def maintain(args) -> int:
     # Maintenance frees space, so it may start with little of it.
     spark, s, ctx = start_run("maintenance", args, min_free_to_start_gb=2)
     now = dt.datetime.now(dt.UTC).replace(tzinfo=None)
-    report = {}
+    report: dict[str, dict] = {}
     with ctx:
-        for name in args.tables:
-            if spark.catalog.tableExists(s.table(name)):   # absent: migration pending
-                report[name] = maintain_table(spark, s, ctx, name, args, now)
-        # The full per-table report is written once, to evidence/maintenance;
-        # the run record keeps only the headline and where the report is.
-        out = s.evidence_dir / "maintenance" / s.env
-        out.mkdir(parents=True, exist_ok=True)
-        path = out / f"{ctx.run_id}.json"
-        write_json_atomic(path, report)
-        ctx.facts["maintenance"] = summarise(report, path)
+        try:
+            for name in args.tables:
+                if spark.catalog.tableExists(s.table(name)):   # absent: migration pending
+                    report[name] = {}
+                    maintain_table(spark, s, ctx, name, args, now, report[name])
+        finally:
+            # Written even when a table fails: compaction and expiry already
+            # done on the others (and the failed table's finished steps) stay on
+            # record. The run record keeps the headline and where the report is.
+            try:
+                path = write_report(s.evidence_dir / "maintenance" / s.env, ctx.run_id, report)
+                ctx.facts["maintenance"] = summarise(report, path)
+            except Exception as e:   # never hide the error that brought us here
+                print(f"warning: could not write the maintenance report: {e}", flush=True)
     return 0
 
 
+def write_report(out, run_id: str, report: dict):
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{run_id}.json"
+    write_json_atomic(path, report)
+    return path
+
+
 def summarise(report: dict, path) -> dict:
-    """Headline of a maintenance report: totals before and after, and its file."""
+    """Headline of a maintenance report: totals before and after, and its file.
+
+    Totals cover the tables that finished; a table that stopped part way is
+    listed under incomplete_tables (its finished steps are in the report)."""
+    done = {n: t for n, t in report.items() if "after" in t}
+
     def tot(side: str, key: str) -> int:
-        return sum(t[side][key] for t in report.values())
+        return sum(t[side][key] for t in done.values())
 
     p = str(path)
     return {"report": "evidence/" + p.split("/evidence/", 1)[1] if "/evidence/" in p else p,
-            "tables": len(report),
+            "tables": len(done),
+            "incomplete_tables": sorted(set(report) - set(done)),
             **{f"{k}_{side}": tot(side, k) for k in ("data_files", "snapshots",
                                                       "files_on_disk", "bytes_on_disk")
                for side in ("before", "after")},
             "orphan_files_removed": sum(t["remove_orphan_files"]["files_removed"]
-                                        for t in report.values())}
+                                        for t in done.values())}
 
 
 def register(sub, common, month_arg) -> None:

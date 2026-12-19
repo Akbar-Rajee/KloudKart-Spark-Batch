@@ -16,7 +16,9 @@ What a RunContext guarantees:
   quality check has passed. A run that dies leaves main as it was.
 * "Did it finish?" has a clear answer. A "running" row goes into audit.runs at
   the start and a "succeeded" or "failed" row at the end. A run with no end row
-  was killed. The same facts, with timings per phase, go to
+  was killed. In between, "publishing" says main is about to move and
+  "published" that it has moved on every table (from then on the data is live,
+  whatever happens to the rest of the run). The same facts, with timings per phase, go to
   evidence/runs/<env>/<run_id>.json for the runtime report.
 """
 
@@ -56,6 +58,11 @@ class DataQualityFailure(RuntimeError):
 
 class DiskSpaceGuard(RuntimeError):
     pass
+
+
+# Exit codes (BSD sysexits), so a scheduler can tell "try again" from "call someone".
+EXIT_RETRY_LATER = 75      # EX_TEMPFAIL: the lock is held or the disk is full
+EXIT_NEEDS_A_PERSON = 65   # EX_DATAERR: the data failed a check; a re-run fails the same way
 
 
 # The host disk is shared with everything else on the laptop. A full run needs
@@ -114,6 +121,8 @@ def snapshot_of(spark: SparkSession, table: str, ref: str = "main") -> int | Non
 
 
 class RunContext:
+    disk_watch_interval = 5.0    # seconds between disk checks while a run is open
+
     def __init__(self, spark: SparkSession, settings: Settings, job: str,
                  args: dict | None = None, profile: str | None = None,
                  take_lock: bool = True, min_free_to_start_gb: float | None = None):
@@ -137,6 +146,7 @@ class RunContext:
         self._pending_tags: list[tuple[str, str, int, int]] = []
         self._t0 = time.time()
         self._watch_stop = threading.Event()
+        self._watch_thread: threading.Thread | None = None
         self._disk_tripped = False
 
     # ------------------------------------------------------------ lifecycle
@@ -149,6 +159,13 @@ class RunContext:
                 "`python kk.py maintain`) and try again. Nothing was written.")
         if self.take_lock:
             self._acquire_lock()
+        try:
+            # Under the lock: two jobs starting together never race to create
+            # the same table, and the run log exists before its first row.
+            ensure_tables(self.spark, self.s)
+        except BaseException:
+            self._release_lock()
+            raise
         self._start_disk_watchdog()
         self._log_run("running")
         print(f"[{self.run_id}] started ({self.job}, profile={self.profile}, "
@@ -160,10 +177,19 @@ class RunContext:
         msg = None if exc is None else f"{exc_type.__name__}: {str(exc)[:2000]}"
         if exc is not None:
             traceback.print_exception(exc_type, exc, tb)
+            _mark(exc, "kk_reported", True)     # main.py: no second traceback
         self._watch_stop.set()
         if self._disk_tripped and exc is not None:
             msg = (f"DiskSpaceGuard: free disk fell below {MIN_FREE_WHILE_RUNNING_GB:.0f} GB, "
                    f"all Spark jobs were cancelled; main is unchanged. Original error: {msg}")
+            _mark(exc, "kk_exit_code", EXIT_RETRY_LATER)
+        if exc is not None and self.published:
+            msg = (f"main WAS moved on {len(self.published)} table(s) before this error "
+                   f"(see the 'published' row). {msg}")
+        if exc is None and self.facts.get("tag_errors"):
+            errors = self.facts["tag_errors"]
+            msg = (f"published, but {len(errors)} audit tag(s) were not created: "
+                   + "; ".join(errors))[:2000]
         try:
             self._log_run(status, message=msg)
         finally:
@@ -199,18 +225,32 @@ class RunContext:
         write is safe: main is untouched and the partial files become orphans
         that maintenance removes.
         """
-        def watch():
-            while not self._watch_stop.wait(5):
-                free = free_gb()
-                self.facts["min_free_disk_gb"] = round(
-                    min(free, self.facts.get("min_free_disk_gb", free)), 2)
-                if free < MIN_FREE_WHILE_RUNNING_GB:
-                    self._disk_tripped = True
-                    print(f"[{self.run_id}] DISK GUARD: {free:.1f} GB free < "
-                          f"{MIN_FREE_WHILE_RUNNING_GB} GB, cancelling all Spark jobs", flush=True)
-                    self.spark.sparkContext.cancelAllJobs()
-                    return
-        threading.Thread(target=watch, daemon=True, name="kk-disk-guard").start()
+        self._watch_thread = threading.Thread(target=self._watch_disk, daemon=True,
+                                              name="kk-disk-guard")
+        self._watch_thread.start()
+
+    def _watch_disk(self) -> None:
+        # Once tripped, every tick cancels again: a job the driver starts after
+        # the first cancel (the next action of the same phase) must not run on.
+        # An error reading the disk is recorded and the watch goes on.
+        while not self._watch_stop.wait(self.disk_watch_interval):
+            try:
+                self._check_disk()
+            except Exception as e:
+                self.facts["disk_guard_error"] = f"{type(e).__name__}: {e}"[:500]
+
+    def _check_disk(self) -> None:
+        try:
+            free = free_gb()
+            self.facts["min_free_disk_gb"] = round(
+                min(free, self.facts.get("min_free_disk_gb", free)), 2)
+            if free < MIN_FREE_WHILE_RUNNING_GB and not self._disk_tripped:
+                self._disk_tripped = True
+                print(f"[{self.run_id}] DISK GUARD: {free:.1f} GB free < "
+                      f"{MIN_FREE_WHILE_RUNNING_GB} GB, cancelling all Spark jobs", flush=True)
+        finally:
+            if self._disk_tripped:
+                self.spark.sparkContext.cancelAllJobs()
 
     # ------------------------------------------------------------ lock
     def _acquire_lock(self) -> None:
@@ -253,7 +293,7 @@ class RunContext:
 
     def _append_run_row(self, status: str, message: str | None,
                         published: dict | None) -> None:
-        open_ended = status in ("running", "publishing")
+        open_ended = status in ("running", "publishing", "published")
         end = None if open_ended else dt.datetime.now(dt.UTC)
         snapshots = published or self.published
         row = (self.run_id, self.job, json.dumps(self.args, default=str), self.profile,
@@ -317,13 +357,32 @@ class RunContext:
         for t in tables:
             self.spark.sql(f"CALL lake.system.fast_forward('{t}', 'main', '{STAGING_BRANCH}')")
             self.published[t] = self.staged_snapshot(t)
+        # Main has moved: on record at once, so nothing after this point (a tag,
+        # a kill) can make a published run look unpublished.
+        self._log_run("published", message="main moved on every table")
         print(f"[{self.run_id}] published {len(tables)} tables", flush=True)
-        # Staged snapshots are now ancestors of main, so the tags can point at them.
+        self._create_pending_tags()
+
+    def _create_pending_tags(self) -> None:
+        """Staged snapshots are now ancestors of main, so the tags can point at them.
+
+        A tag that fails is recorded (facts.tag_errors, the end row's message)
+        and the others are still created. It does not fail the run: the data
+        is already published, and re-running the job creates the tag."""
+        created, errors = [], []
         for table, name, snapshot_id, retain_days in self._pending_tags:
-            self.spark.sql(f"ALTER TABLE {table} CREATE OR REPLACE TAG `{name}` "
-                           f"AS OF VERSION {snapshot_id} RETAIN {retain_days} DAYS")
-        if self._pending_tags:
-            self.facts["tags_created"] = [n for _, n, _, _ in self._pending_tags]
+            try:
+                self.spark.sql(f"ALTER TABLE {table} CREATE OR REPLACE TAG `{name}` "
+                               f"AS OF VERSION {snapshot_id} RETAIN {retain_days} DAYS")
+                created.append(name)
+            except Exception as e:
+                errors.append(f"{table} tag {name}: {type(e).__name__}: {str(e)[:300]}")
+        if created:
+            self.facts["tags_created"] = created
+        if errors:
+            self.facts["tag_errors"] = errors
+            print(f"[{self.run_id}] WARNING: the data is published, but {len(errors)} audit "
+                  "tag(s) were not created:\n  " + "\n  ".join(errors), flush=True)
         self._pending_tags.clear()
 
     def _raise_if_disk_tripped(self) -> None:
@@ -338,13 +397,18 @@ class RunContext:
         self._pending_tags.append((table, name, snapshot_id, retain_days))
 
 
+def _mark(exc: BaseException, name: str, value) -> None:
+    with contextlib.suppress(AttributeError, TypeError):
+        setattr(exc, name, value)
+
+
 def start_run(job: str, args, take_lock: bool = True,
               min_free_to_start_gb: float | None = None):
-    """Build the session, make sure every table exists, and open a RunContext."""
+    """Build the session and open a RunContext (which creates any missing
+    table once it holds the lock)."""
     settings = load_settings()
     spark = build_session(f"kk-{job}", args.profile, parse_overrides(args.conf))
     guards = memory_guards.check(spark)      # before any table is touched
-    ensure_tables(spark, settings)
     plain_args = {k: v for k, v in vars(args).items() if not callable(v)}
     ctx = RunContext(spark, settings, job=job, args=plain_args, profile=args.profile,
                      take_lock=take_lock, min_free_to_start_gb=min_free_to_start_gb)

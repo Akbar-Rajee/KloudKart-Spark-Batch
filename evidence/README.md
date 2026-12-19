@@ -21,3 +21,4 @@ numbers; this index says where each claim's proof lives.
 | `drills/` | Rehearsal of both incident drills on the dev tables | `runbooks/recovery.md` (lessons) |
 | `logs/` | Raw console output of the runs above | wherever the run is quoted |
 | `logs/validation_2026-12-18.txt` | Read-only validation on the final tables (18 Dec, evening): quality checks, row reconciliation per source and month (0 unexplained; every removed duplicate kept in the quarantine), 49 unit tests passed | this table |
+| `logs/hardening_2026-12-18.txt` | Second robustness review (18-19 Dec): 61 tests, exit codes checked live, both months verified IDENTICAL, three full rebuilds and six month runs of the final code with per-phase times, reconciliation and quarantine counts | `docs/runtime_report.md` §5 |

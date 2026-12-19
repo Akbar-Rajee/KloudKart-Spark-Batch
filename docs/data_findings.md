@@ -159,7 +159,9 @@ fall in November. 7 promotions' lifts move ≥ 5 points: FS2511B rises from
 November baseline days double. Windows gain +64.9 M GHS.
 
 Handled: one row per `(order_id, line_no)`, the latest export wins
-(`orders.drop_duplicates`), and `export_copies` keeps the count. The 220,408
+(`orders.split_copies`, which also returns the older copies, so each row is in exactly one of
+the two; ties inside one export file are broken by a hash of the whole row), and
+`export_copies` keeps the count. The 220,408
 older copies are not thrown away: each is in `curated.quarantine` with reason
 `superseded_by_later_export` and the export that replaced it. Reconciled:
 5,302,360 raw lines = 5,081,952 curated + 220,408 superseded copies (all

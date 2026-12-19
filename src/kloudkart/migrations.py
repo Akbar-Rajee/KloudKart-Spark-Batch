@@ -73,6 +73,11 @@ from .config import STAGING_BRANCH, Settings
 from .marts import daily_category_activity, promo_performance
 
 
+
+class MigrationsPending(RuntimeError):
+    """A job that must not change the schema found migrations still to apply."""
+
+
 @dataclass(frozen=True)
 class Migration:
     id: str

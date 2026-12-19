@@ -114,7 +114,7 @@ wasteful step, not volume. On merged files, one DuckDB process builds the
 curated tables and the promotion figures for the whole history in 746-774 s,
 plus 129 s for the merge if it is done from scratch (in production each folder
 is merged once, when it is complete). Spark's whole rebuild takes a median of
-1,138.6 s.
+1,118.1 s (19 December; 1,138.6 s on 17 December).
 
 It is not yet a like-for-like replacement. The DuckDB build has no Iceberg
 tables, so no write-audit-publish, tags or time travel; no quality gate, quarantine
