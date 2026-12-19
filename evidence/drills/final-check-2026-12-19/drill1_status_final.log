@@ -1,0 +1,175 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/19 02:27:42 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/19 02:27:44 INFO SparkContext: Running Spark version 4.1.2
+26/12/19 02:27:44 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 02:27:44 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/19 02:27:45 INFO ResourceUtils: ==============================================================
+26/12/19 02:27:45 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/19 02:27:45 INFO ResourceUtils: ==============================================================
+26/12/19 02:27:45 INFO SparkContext: Submitted application: kk-status
+26/12/19 02:27:45 INFO SecurityManager: Changing view acls to: jovyan
+26/12/19 02:27:45 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/19 02:27:45 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/19 02:27:45 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/19 02:27:45 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 02:27:45 INFO Utils: Successfully started service 'sparkDriver' on port 45433.
+26/12/19 02:27:45 INFO SparkEnv: Registering MapOutputTracker
+26/12/19 02:27:45 INFO SparkEnv: Registering BlockManagerMaster
+26/12/19 02:27:45 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/19 02:27:45 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/19 02:27:45 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/19 02:27:45 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-6f091185-d9f4-4c03-9a5e-31a7a880709c
+26/12/19 02:27:45 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/19 02:27:45 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/19 02:27:46 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/19 02:27:46 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:45433/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797647264913
+26/12/19 02:27:46 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/19 02:27:46 INFO ResourceProfile: Limiting resource is cpu
+26/12/19 02:27:46 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/19 02:27:46 INFO SecurityManager: Changing view acls to: jovyan
+26/12/19 02:27:46 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/19 02:27:46 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/19 02:27:46 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/19 02:27:46 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 02:27:46 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/19 02:27:46 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 02:27:46 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/19 02:27:46 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/19 02:27:46 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@e2ff6c1 for default.
+26/12/19 02:27:46 INFO Executor: Fetching spark://9e525cb7c904:45433/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797647264913
+26/12/19 02:27:46 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:45433 after 38 ms (0 ms spent in bootstraps)
+26/12/19 02:27:46 INFO Utils: Fetching spark://9e525cb7c904:45433/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-a9eae805-43f5-46ab-8a12-1fe0fe4feceb/userFiles-a36178b5-e79d-443c-86f5-e284dcd33623/fetchFileTemp17549792286944833726.tmp
+26/12/19 02:27:46 INFO Executor: Adding file:/tmp/spark-a9eae805-43f5-46ab-8a12-1fe0fe4feceb/userFiles-a36178b5-e79d-443c-86f5-e284dcd33623/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/19 02:27:46 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42989.
+26/12/19 02:27:46 INFO NettyBlockTransferService: Server created on 9e525cb7c904:42989
+26/12/19 02:27:46 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/19 02:27:46 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 42989, None)
+26/12/19 02:27:46 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:42989 with 2.2 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 42989, None)
+26/12/19 02:27:46 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 42989, None)
+26/12/19 02:27:46 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 42989, None)
+26/12/19 02:27:47 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797647266246/events_1_local-1797647266246.zstd
+
+== Last runs (a run with no end record was killed, or is running now)
++--------------------------+-----------+-----------------------------------+--------------------------------------+-------+------------------------------------------------------------------------------------------------------------------------+
+|started_at                |job        |ingest_run_id                      |outcome                               |seconds|message                                                                                                                 |
++--------------------------+-----------+-----------------------------------+--------------------------------------+-------+------------------------------------------------------------------------------------------------------------------------+
+|2026-12-19 02:25:02.969322|rebuild    |rebuild-20261219T022502Z-9fca09    |succeeded                             |153.94 |NULL                                                                                                                    |
+|2026-12-19 02:23:30.66797 |rebuild    |rebuild-20261219T022330Z-eafd62    |NO END RECORD: killed or still running|NULL   |NULL                                                                                                                    |
+|2026-12-19 02:19:58.113549|rebuild    |rebuild-20261219T021958Z-0c6c58    |succeeded                             |143.42 |NULL                                                                                                                    |
+|2026-12-19 02:18:43.846415|rebuild    |rebuild-20261219T021843Z-181d34    |failed                                |20.02  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill_2026-12-19/orders do not match an accepted layou|
+|2026-12-15 22:50:09.343805|maintenance|maintenance-20261215T225009Z-21f7f2|succeeded                             |48.95  |NULL                                                                                                                    |
+|2026-12-15 22:47:33.22579 |rebuild    |rebuild-20261215T224733Z-f7ad58    |succeeded                             |137.69 |NULL                                                                                                                    |
+|2026-12-15 22:44:35.329706|rebuild    |rebuild-20261215T224435Z-0f39ad    |NO END RECORD: killed or still running|NULL   |NULL                                                                                                                    |
+|2026-12-15 22:43:09.497307|rebuild    |rebuild-20261215T224309Z-17301f    |failed                                |14.75  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill2_retyped/orders do not match an accepted layout.|
+|2026-12-15 22:42:32.955883|rebuild    |rebuild-20261215T224232Z-78320f    |failed                                |12.99  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill2_renamed/orders do not match an accepted layout.|
+|2026-12-15 22:41:46.1771  |rebuild    |rebuild-20261215T224146Z-c0a37a    |failed                                |15.88  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill2_renamed/orders do not match an accepted layout.|
++--------------------------+-----------+-----------------------------------+--------------------------------------+-------+------------------------------------------------------------------------------------------------------------------------+
+only showing top 10 rows
+== Published (main) and staging, per table
++-----------------------+-------------------+-----------------------+---------+-------+
+|table                  |main_snapshot      |committed_at           |operation|staging|
++-----------------------+-------------------+-----------------------+---------+-------+
+|events                 |7441525777059052658|2026-12-19 02:26:42.995|overwrite|in sync|
+|order_lines            |7959402737605094069|2026-12-19 02:27:02.154|overwrite|in sync|
+|products               |8633228770728601981|2026-12-19 02:25:27.426|overwrite|in sync|
+|promotions             |2428154038958691565|2026-12-19 02:25:28.405|overwrite|in sync|
+|finance_corrections    |8286207942759302308|2026-12-19 02:26:59.743|overwrite|in sync|
+|quarantine             |2413125094388563761|2026-12-19 02:26:57.884|overwrite|in sync|
+|hourly_activity        |3107116037254500863|2026-12-19 02:27:21.66 |overwrite|in sync|
+|promo_performance      |4021911962244938379|2026-12-19 02:27:31.959|overwrite|in sync|
+|promo_baseline_days    |2340507373035993050|2026-12-19 02:27:32.687|overwrite|in sync|
+|daily_category_activity|3246139405237681514|2026-12-19 02:27:25.169|overwrite|in sync|
++-----------------------+-------------------+-----------------------+---------+-------+
+
+== Audit tags on order_lines (time travel: VERSION AS OF '<tag>')
++-------------------------+-------------------+-----------------------+
+|name                     |snapshot_id        |max_reference_age_in_ms|
++-------------------------+-------------------+-----------------------+
+|corrections-before       |2574060867786500407|315360000000           |
+|corrections-after        |7959402737605094069|315360000000           |
+|finance-2026-09-18-before|2574060867786500407|315360000000           |
+|finance-2026-09-18-after |7959402737605094069|315360000000           |
++-------------------------+-------------------+-----------------------+
+
+== Data quality results of the last successful build rebuild-20261219T022502Z-9fca09
++---------------------------------------+--------+------+------------------+---------+
+|check_name                             |severity|passed|observed          |threshold|
++---------------------------------------+--------+------+------------------+---------+
+|arrival_lateness_within_window         |error   |true  |3.0               |10.0     |
+|views_share_of_events                  |warn    |true  |0.749066886593483 |0.5      |
+|event_price_within_list_price_band     |error   |true  |0.9995499641610532|0.99     |
+|quarantine_rate_clickstream            |error   |true  |0.0               |0.001    |
+|quarantine_rate_orders                 |error   |true  |0.0               |0.001    |
+|order_unit_price_matches_catalogue     |error   |true  |1.0               |0.995    |
+|no_negative_net_revenue                |error   |true  |0.0               |0.0      |
+|pending_status_share                   |warn    |true  |0.1045806337265405|0.25     |
+|orders_have_purchase_events            |error   |true  |0.0               |0.01     |
+|order_ts_within_2_min_of_purchase_event|error   |true  |0.0               |0.001    |
+|applied_corrections_landed             |error   |true  |0.0               |0.0      |
+|corrections_needing_finance_follow_up  |warn    |false |5.0               |0.0      |
+|no_unexplained_days_without_events     |warn    |true  |0.0               |0.0      |
+|marts_reconcile_with_curated           |error   |true  |0.0               |0.0      |
++---------------------------------------+--------+------+------------------+---------+
+
+== Reconciliation totals of rebuild-20261219T022502Z-9fca09 (unexplained must be 0)
++-----------+------------+------------------------------+------------------+--------+-----------+
+|source     |curated_rows|duplicate_copies_in_quarantine|duplicates_removed|raw_rows|unexplained|
++-----------+------------+------------------------------+------------------+--------+-----------+
+|orders     |101558      |4402                          |4402              |105960  |0          |
+|clickstream|2147381     |9457                          |9457              |2156838 |0          |
++-----------+------------+------------------------------+------------------+--------+-----------+
+
++-----------+------------+------------+------------------------------+------------------+--------+-----------+
+|source     |period_month|curated_rows|duplicate_copies_in_quarantine|duplicates_removed|raw_rows|unexplained|
++-----------+------------+------------+------------------------------+------------------+--------+-----------+
+|clickstream|2024-10     |64169       |0                             |0                 |64169   |0          |
+|clickstream|2024-11     |67877       |0                             |0                 |67877   |0          |
+|clickstream|2024-12     |99973       |0                             |0                 |99973   |0          |
+|clickstream|2025-01     |64235       |0                             |0                 |64235   |0          |
+|clickstream|2025-02     |66753       |0                             |0                 |66753   |0          |
+|clickstream|2025-03     |75849       |0                             |0                 |75849   |0          |
+|clickstream|2025-04     |75121       |0                             |0                 |75121   |0          |
+|clickstream|2025-05     |79376       |0                             |0                 |79376   |0          |
+|clickstream|2025-06     |78860       |0                             |0                 |78860   |0          |
+|clickstream|2025-07     |76987       |0                             |0                 |76987   |0          |
+|clickstream|2025-08     |85633       |0                             |0                 |85633   |0          |
+|clickstream|2025-09     |84403       |0                             |0                 |84403   |0          |
+|clickstream|2025-10     |90951       |0                             |0                 |90951   |0          |
+|clickstream|2025-11     |95440       |0                             |0                 |95440   |0          |
+|clickstream|2025-12     |136978      |0                             |0                 |136978  |0          |
+|clickstream|2026-01     |88234       |0                             |0                 |88234   |0          |
+|clickstream|2026-02     |86417       |9457                          |9457              |95874   |0          |
+|clickstream|2026-03     |99851       |0                             |0                 |99851   |0          |
+|clickstream|2026-04     |98330       |0                             |0                 |98330   |0          |
+|clickstream|2026-05     |103386      |0                             |0                 |103386  |0          |
+|clickstream|2026-06     |102203      |0                             |0                 |102203  |0          |
+|clickstream|2026-07     |107698      |0                             |0                 |107698  |0          |
+|clickstream|2026-08     |111209      |0                             |0                 |111209  |0          |
+|clickstream|2026-09     |107448      |0                             |0                 |107448  |0          |
+|orders     |2024-10     |3024        |0                             |0                 |3024    |0          |
+|orders     |2024-11     |3234        |0                             |0                 |3234    |0          |
+|orders     |2024-12     |4801        |0                             |0                 |4801    |0          |
+|orders     |2025-01     |3001        |0                             |0                 |3001    |0          |
+|orders     |2025-02     |3300        |0                             |0                 |3300    |0          |
+|orders     |2025-03     |3620        |0                             |0                 |3620    |0          |
+|orders     |2025-04     |3529        |0                             |0                 |3529    |0          |
+|orders     |2025-05     |3851        |0                             |0                 |3851    |0          |
+|orders     |2025-06     |3787        |0                             |0                 |3787    |0          |
+|orders     |2025-07     |3637        |0                             |0                 |3637    |0          |
+|orders     |2025-08     |3856        |0                             |0                 |3856    |0          |
+|orders     |2025-09     |4057        |0                             |0                 |4057    |0          |
+|orders     |2025-10     |4182        |0                             |0                 |4182    |0          |
+|orders     |2025-11     |4402        |4402                          |4402              |8804    |0          |
+|orders     |2025-12     |6421        |0                             |0                 |6421    |0          |
+|orders     |2026-01     |4276        |0                             |0                 |4276    |0          |
+|orders     |2026-02     |4134        |0                             |0                 |4134    |0          |
+|orders     |2026-03     |4524        |0                             |0                 |4524    |0          |
+|orders     |2026-04     |4552        |0                             |0                 |4552    |0          |
+|orders     |2026-05     |4869        |0                             |0                 |4869    |0          |
+|orders     |2026-06     |4911        |0                             |0                 |4911    |0          |
+|orders     |2026-07     |5176        |0                             |0                 |5176    |0          |
+|orders     |2026-08     |5329        |0                             |0                 |5329    |0          |
+|orders     |2026-09     |5085        |0                             |0                 |5085    |0          |
++-----------+------------+------------+------------------------------+------------------+--------+-----------+
+

@@ -1,0 +1,122 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/19 02:19:08 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/19 02:19:10 INFO SparkContext: Running Spark version 4.1.2
+26/12/19 02:19:10 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 02:19:10 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/19 02:19:10 INFO ResourceUtils: ==============================================================
+26/12/19 02:19:10 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/19 02:19:10 INFO ResourceUtils: ==============================================================
+26/12/19 02:19:10 INFO SparkContext: Submitted application: kk-status
+26/12/19 02:19:10 INFO SecurityManager: Changing view acls to: jovyan
+26/12/19 02:19:10 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/19 02:19:10 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/19 02:19:10 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/19 02:19:10 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 02:19:11 INFO Utils: Successfully started service 'sparkDriver' on port 34449.
+26/12/19 02:19:11 INFO SparkEnv: Registering MapOutputTracker
+26/12/19 02:19:11 INFO SparkEnv: Registering BlockManagerMaster
+26/12/19 02:19:11 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/19 02:19:11 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/19 02:19:11 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/19 02:19:11 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-1479c3e8-c048-441e-ae7a-e4f019806846
+26/12/19 02:19:11 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/19 02:19:11 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/19 02:19:11 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/19 02:19:11 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:34449/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797646750635
+26/12/19 02:19:11 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/19 02:19:11 INFO ResourceProfile: Limiting resource is cpu
+26/12/19 02:19:11 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/19 02:19:11 INFO SecurityManager: Changing view acls to: jovyan
+26/12/19 02:19:11 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/19 02:19:11 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/19 02:19:11 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/19 02:19:11 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 02:19:11 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/19 02:19:11 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 02:19:11 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/19 02:19:11 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/19 02:19:11 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@1eea06d8 for default.
+26/12/19 02:19:11 INFO Executor: Fetching spark://9e525cb7c904:34449/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797646750635
+26/12/19 02:19:11 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:34449 after 49 ms (0 ms spent in bootstraps)
+26/12/19 02:19:11 INFO Utils: Fetching spark://9e525cb7c904:34449/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-072affa1-b205-4a8c-846c-4bdbe17b033d/userFiles-c59c27a6-33fd-4ed3-88c9-85aa8038eedf/fetchFileTemp12180688118995757563.tmp
+26/12/19 02:19:12 INFO Executor: Adding file:/tmp/spark-072affa1-b205-4a8c-846c-4bdbe17b033d/userFiles-c59c27a6-33fd-4ed3-88c9-85aa8038eedf/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/19 02:19:12 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 44481.
+26/12/19 02:19:12 INFO NettyBlockTransferService: Server created on 9e525cb7c904:44481
+26/12/19 02:19:12 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/19 02:19:12 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 44481, None)
+26/12/19 02:19:12 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:44481 with 2.2 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 44481, None)
+26/12/19 02:19:12 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 44481, None)
+26/12/19 02:19:12 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 44481, None)
+26/12/19 02:19:12 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797646751633/events_1_local-1797646751633.zstd
+
+== Last runs (a run with no end record was killed, or is running now)
++--------------------------+---------------+---------------------------------------+--------------------------------------+-------+------------------------------------------------------------------------------------------------------------------------+
+|started_at                |job            |ingest_run_id                          |outcome                               |seconds|message                                                                                                                 |
++--------------------------+---------------+---------------------------------------+--------------------------------------+-------+------------------------------------------------------------------------------------------------------------------------+
+|2026-12-19 02:18:43.846415|rebuild        |rebuild-20261219T021843Z-181d34        |failed                                |20.02  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill_2026-12-19/orders do not match an accepted layou|
+|2026-12-15 22:50:09.343805|maintenance    |maintenance-20261215T225009Z-21f7f2    |succeeded                             |48.95  |NULL                                                                                                                    |
+|2026-12-15 22:47:33.22579 |rebuild        |rebuild-20261215T224733Z-f7ad58        |succeeded                             |137.69 |NULL                                                                                                                    |
+|2026-12-15 22:44:35.329706|rebuild        |rebuild-20261215T224435Z-0f39ad        |NO END RECORD: killed or still running|NULL   |NULL                                                                                                                    |
+|2026-12-15 22:43:09.497307|rebuild        |rebuild-20261215T224309Z-17301f        |failed                                |14.75  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill2_retyped/orders do not match an accepted layout.|
+|2026-12-15 22:42:32.955883|rebuild        |rebuild-20261215T224232Z-78320f        |failed                                |12.99  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill2_renamed/orders do not match an accepted layout.|
+|2026-12-15 22:41:46.1771  |rebuild        |rebuild-20261215T224146Z-c0a37a        |failed                                |15.88  |SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill2_renamed/orders do not match an accepted layout.|
+|2026-12-15 22:23:02.092307|migrate        |migrate-20261215T222302Z-7d2f72        |succeeded                             |7.58   |NULL                                                                                                                    |
+|2026-12-15 21:38:45.072323|reprocess_month|reprocess_month-20261215T213845Z-77eacd|succeeded                             |62.41  |NULL                                                                                                                    |
+|2026-12-15 21:36:18.722593|rebuild        |rebuild-20261215T213618Z-629bb5        |succeeded                             |128.58 |NULL                                                                                                                    |
++--------------------------+---------------+---------------------------------------+--------------------------------------+-------+------------------------------------------------------------------------------------------------------------------------+
+only showing top 10 rows
+== Published (main) and staging, per table
++-----------------------+-------------------+-----------------------+---------+-----------------+
+|table                  |main_snapshot      |committed_at           |operation|staging          |
++-----------------------+-------------------+-----------------------+---------+-----------------+
+|events                 |7251672691179825998|2026-12-15 22:48:59.738|overwrite|no staging branch|
+|order_lines            |3245385238171713517|2026-12-15 22:49:17.432|overwrite|no staging branch|
+|products               |4157493882457980162|2026-12-15 22:47:47.7  |overwrite|no staging branch|
+|promotions             |5841633862220168125|2026-12-15 22:47:48.135|overwrite|no staging branch|
+|finance_corrections    |6915163571369976123|2026-12-15 22:49:14.895|overwrite|no staging branch|
+|quarantine             |1514536261207450415|2026-12-15 22:49:13.668|overwrite|no staging branch|
+|hourly_activity        |1247945405088496382|2026-12-15 22:49:37.554|overwrite|no staging branch|
+|promo_performance      |8534721231649038791|2026-12-15 22:49:47.597|overwrite|no staging branch|
+|promo_baseline_days    |21021168049781356  |2026-12-15 22:49:48.121|overwrite|no staging branch|
+|daily_category_activity|3691107885315608341|2026-12-15 22:49:40.982|overwrite|no staging branch|
++-----------------------+-------------------+-----------------------+---------+-----------------+
+
+== Audit tags on order_lines (time travel: VERSION AS OF '<tag>')
++-------------------------+-------------------+-----------------------+
+|name                     |snapshot_id        |max_reference_age_in_ms|
++-------------------------+-------------------+-----------------------+
+|corrections-before       |6340658046215783272|315360000000           |
+|corrections-after        |3245385238171713517|315360000000           |
+|finance-2026-09-18-before|6340658046215783272|315360000000           |
+|finance-2026-09-18-after |3245385238171713517|315360000000           |
++-------------------------+-------------------+-----------------------+
+
+== Data quality results of the last successful build rebuild-20261215T224733Z-f7ad58
++---------------------------------------+--------+------+------------------+---------+
+|check_name                             |severity|passed|observed          |threshold|
++---------------------------------------+--------+------+------------------+---------+
+|arrival_lateness_within_window         |error   |true  |3.0               |10.0     |
+|views_share_of_events                  |warn    |true  |0.749066886593483 |0.5      |
+|event_price_within_list_price_band     |error   |true  |0.9995499641610532|0.99     |
+|marts_reconcile_with_curated           |error   |true  |0.0               |0.0      |
+|quarantine_rate_clickstream            |error   |true  |0.0               |0.001    |
+|quarantine_rate_orders                 |error   |true  |0.0               |0.001    |
+|order_unit_price_matches_catalogue     |error   |true  |1.0               |0.995    |
+|no_negative_net_revenue                |error   |true  |0.0               |0.0      |
+|pending_status_share                   |warn    |true  |0.1045806337265405|0.25     |
+|orders_have_purchase_events            |error   |true  |0.0               |0.01     |
+|order_ts_within_2_min_of_purchase_event|error   |true  |0.0               |0.001    |
+|applied_corrections_landed             |error   |true  |0.0               |0.0      |
+|corrections_needing_finance_follow_up  |warn    |false |5.0               |0.0      |
+|no_unexplained_days_without_events     |warn    |true  |0.0               |0.0      |
++---------------------------------------+--------+------+------------------+---------+
+
+== Reconciliation totals of rebuild-20261215T224733Z-f7ad58 (unexplained must be 0)
++-----------+------------+------------------------------+------------------+--------+-----------+
+|source     |curated_rows|duplicate_copies_in_quarantine|duplicates_removed|raw_rows|unexplained|
++-----------+------------+------------------------------+------------------+--------+-----------+
+|orders     |101558      |4402                          |4402              |105960  |0          |
+|clickstream|2147381     |9457                          |9457              |2156838 |0          |
++-----------+------------+------------------------------+------------------+--------+-----------+
+

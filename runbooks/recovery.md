@@ -254,6 +254,14 @@ column differences. Nothing is published.
 
 Updated after each post-mortem in `postmortems/`.
 
+**2026-12-19, both drills again on the final code** (dev tables; evidence in
+`evidence/drills/final-check-2026-12-19/`): the renamed column stopped the run
+before any data was read, with exit code 65; a rebuild SIGKILLed 30 s into the
+events phase left every published table on its previous snapshot, `status`
+showed `NO END RECORD`, and the re-run recovered in 154.5 s with 0 unexplained.
+Lesson: time a fault on the run's own phase marker (`-> events`) and confirm it
+landed; the first kill was timed on a log line near the end and hit a finished run.
+
 **2026-12-15, rehearsal of both drills on the dev tables** (planned; evidence in
 `evidence/drills/rehearsal-2026-12-15/`):
 

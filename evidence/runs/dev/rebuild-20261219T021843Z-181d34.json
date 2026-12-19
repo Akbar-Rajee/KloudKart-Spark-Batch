@@ -1,0 +1,74 @@
+{
+  "run_id": "rebuild-20261219T021843Z-181d34",
+  "job": "rebuild",
+  "status": "failed",
+  "message": "SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill_2026-12-19/orders do not match an accepted layout. Nothing was written.\n  - /home/jovyan/data/drill_2026-12-19/orders/export_date=2026-10-02/part-00000.parquet:\n      closest contract orders/platform:\n      missing column 'discount_ghs' (expected decimal128(12, 2))\n      unexpected column 'discount' (decimal128(12, 2))\n      unexpected column 'export_date' (dictionary<values=string, indices=int32, ordered=0>)\nIf the change is intended, add a contract in src/kloudkart/sources.py and map it to the curated columns, then run again. See runbooks/recovery.md, section 6.",
+  "args": {
+    "command": "rebuild",
+    "profile": "tuned",
+    "conf": null
+  },
+  "profile": "tuned",
+  "data_root": "/home/jovyan/data/drill_2026-12-19",
+  "env": "dev",
+  "started_at": "2026-12-19T02:18:43.846415+00:00",
+  "seconds": 20.42,
+  "phases": [
+    {
+      "phase": "schema_migrations",
+      "seconds": 0.87
+    },
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 8.13
+    }
+  ],
+  "facts": {
+    "memory_guards": {
+      "MaxDirectMemorySize": "268435456",
+      "MaxMetaspaceSize": "268435456",
+      "ReservedCodeCacheSize": "134217728",
+      "ThreadStackSize": "512",
+      "UseG1GC": "true",
+      "MaxHeapSize": "4294967296",
+      "env:MALLOC_ARENA_MAX": "2",
+      "python_env:MALLOC_ARENA_MAX": "2",
+      "guards": "on"
+    },
+    "migrations_applied": [],
+    "min_free_disk_gb": 943.99
+  },
+  "published": {},
+  "spark_app_id": "local-1797646719841",
+  "spark_conf": {
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "32m",
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  },
+  "code": {
+    "commit": "ab956da709f2",
+    "uncommitted_changes": []
+  }
+}

@@ -1,0 +1,84 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/19 02:18:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/19 02:18:38 INFO SparkContext: Running Spark version 4.1.2
+26/12/19 02:18:38 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 02:18:38 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/19 02:18:38 INFO ResourceUtils: ==============================================================
+26/12/19 02:18:38 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/19 02:18:38 INFO ResourceUtils: ==============================================================
+26/12/19 02:18:38 INFO SparkContext: Submitted application: kk-rebuild
+26/12/19 02:18:38 INFO SecurityManager: Changing view acls to: jovyan
+26/12/19 02:18:38 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/19 02:18:38 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/19 02:18:38 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/19 02:18:38 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 02:18:39 INFO Utils: Successfully started service 'sparkDriver' on port 44401.
+26/12/19 02:18:39 INFO SparkEnv: Registering MapOutputTracker
+26/12/19 02:18:39 INFO SparkEnv: Registering BlockManagerMaster
+26/12/19 02:18:39 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/19 02:18:39 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/19 02:18:39 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/19 02:18:39 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-6cd5a8d7-c91d-4103-ace8-121d9c726dfc
+26/12/19 02:18:39 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/19 02:18:39 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/19 02:18:39 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/19 02:18:39 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://9e525cb7c904:44401/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797646718809
+26/12/19 02:18:39 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/19 02:18:39 INFO ResourceProfile: Limiting resource is cpu
+26/12/19 02:18:39 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/19 02:18:39 INFO SecurityManager: Changing view acls to: jovyan
+26/12/19 02:18:39 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/19 02:18:39 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/19 02:18:39 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/19 02:18:39 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/19 02:18:39 INFO Executor: Starting executor ID driver on host 9e525cb7c904
+26/12/19 02:18:39 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 02:18:39 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/19 02:18:40 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/19 02:18:40 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@2ef85f76 for default.
+26/12/19 02:18:40 INFO Executor: Fetching spark://9e525cb7c904:44401/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797646718809
+26/12/19 02:18:40 INFO TransportClientFactory: Successfully created connection to 9e525cb7c904/172.20.0.2:44401 after 35 ms (0 ms spent in bootstraps)
+26/12/19 02:18:40 INFO Utils: Fetching spark://9e525cb7c904:44401/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-d8bf41d2-99fa-4269-9ff4-787a6a0a4b31/userFiles-8fd5c77e-11f6-41f4-9b8e-6d4dbcc2eaa0/fetchFileTemp9648549935258675333.tmp
+26/12/19 02:18:40 INFO Executor: Adding file:/tmp/spark-d8bf41d2-99fa-4269-9ff4-787a6a0a4b31/userFiles-8fd5c77e-11f6-41f4-9b8e-6d4dbcc2eaa0/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/19 02:18:40 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 37229.
+26/12/19 02:18:40 INFO NettyBlockTransferService: Server created on 9e525cb7c904:37229
+26/12/19 02:18:40 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/19 02:18:40 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9e525cb7c904, 37229, None)
+26/12/19 02:18:40 INFO BlockManagerMasterEndpoint: Registering block manager 9e525cb7c904:37229 with 2.8 GiB RAM, BlockManagerId(driver, 9e525cb7c904, 37229, None)
+26/12/19 02:18:40 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9e525cb7c904, 37229, None)
+26/12/19 02:18:40 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9e525cb7c904, 37229, None)
+26/12/19 02:18:40 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797646719841/events_1_local-1797646719841.zstd
+26/12/19 02:18:46 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[rebuild-20261219T021843Z-181d34] started (rebuild, profile=tuned, data=/home/jovyan/data/drill_2026-12-19, env=dev)
+[rebuild-20261219T021843Z-181d34] -> schema_migrations
+[rebuild-20261219T021843Z-181d34] <- schema_migrations 0.9s
+[rebuild-20261219T021843Z-181d34] -> discover_and_validate_sources
+[rebuild-20261219T021843Z-181d34] <- discover_and_validate_sources 8.1s
+Traceback (most recent call last):
+  File "/home/jovyan/work/src/kloudkart/jobs/build.py", line 30, in rebuild
+    pipeline.run(spark, ctx, scope=None)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jovyan/work/src/kloudkart/pipeline.py", line 122, in run
+    order_files = sources.discover(s.orders_dir, "orders")
+  File "/home/jovyan/work/src/kloudkart/sources.py", line 297, in discover
+    raise SchemaContractViolation(
+    ...<4 lines>...
+        "See runbooks/recovery.md, section 6.")
+kloudkart.sources.SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill_2026-12-19/orders do not match an accepted layout. Nothing was written.
+  - /home/jovyan/data/drill_2026-12-19/orders/export_date=2026-10-02/part-00000.parquet:
+      closest contract orders/platform:
+      missing column 'discount_ghs' (expected decimal128(12, 2))
+      unexpected column 'discount' (decimal128(12, 2))
+      unexpected column 'export_date' (dictionary<values=string, indices=int32, ordered=0>)
+If the change is intended, add a contract in src/kloudkart/sources.py and map it to the curated columns, then run again. See runbooks/recovery.md, section 6.
+[rebuild-20261219T021843Z-181d34] failed in 21.0s
+
+FAILED (exit 65): SchemaContractViolation: 1 orders file(s) under /home/jovyan/data/drill_2026-12-19/orders do not match an accepted layout. Nothing was written.
+  - /home/jovyan/data/drill_2026-12-19/orders/export_date=2026-10-02/part-00000.parquet:
+      closest contract orders/platform:
+      missing column 'discount_ghs' (expected decimal128(12, 2))
+      unexpected column 'discount' (decimal128(12, 2))
+      unexpected column 'export_date' (dictionary<values=string, indices=int32, ordered=0>)
+If the change is intended, add a contract in src/kloudkart/sources.py and map it to the curated columns, then run again. See runbooks/recovery.md, section 6.
+kk.py exit code: 65

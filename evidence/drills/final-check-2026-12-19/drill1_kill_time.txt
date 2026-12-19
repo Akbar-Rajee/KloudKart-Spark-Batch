@@ -1,0 +1,1 @@
+02:24:21 SIGKILL to the Spark JVM, 30 s into the events phase
