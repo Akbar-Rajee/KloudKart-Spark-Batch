@@ -31,7 +31,7 @@ from kloudkart import config as C
 from kloudkart.files import write_json_atomic, write_text_atomic
 from kloudkart.session import build_session
 
-from .spark_ui import group_stages, rest
+from .spark_ui import group_stages, rest, use_app
 
 SAMPLE_MONTHS = 6
 WIDE = ["product_id", "event_id", "event_ts", "event_type", "session_id", "customer_id",
@@ -79,6 +79,7 @@ def skew(args) -> int:
     s = C.load_settings()
     EVENTS, PRODUCTS = s.table("events"), s.table("products")
     spark = build_session("kk-skew-experiments", "tuned")
+    use_app(spark)
     app_id = spark.sparkContext.applicationId
     last = spark.table(EVENTS).agg(F.max("event_ts")).first()[0]
     since = dt.datetime(last.year, last.month, 1) - dt.timedelta(days=31 * (SAMPLE_MONTHS - 1))

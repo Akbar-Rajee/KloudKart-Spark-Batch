@@ -65,3 +65,5 @@ out-of-memory record for the kill was no longer available.
   have let it finish is not tested here.
 * Nothing was lost: the killed run published nothing (write-audit-publish), and
   every record set aside is in the quarantine tables.
+
+**Manifest of the 3x copy** (`replica_manifest.json`, written 20 December with `python kk.py replicate 3 history --manifest-only`): 27,777 files; 323,801,349 clickstream rows (= 3 x 107,933,783), 15,907,080 order rows, 5,577 correction rows; one SHA-256 per file in `_replica_checksums.sha256` beside the data, itself hashed in the manifest. The copy is deterministic (copy c > 0 appends `#c` to the ids), so it needs no seed. New copies get the manifest when they are made.

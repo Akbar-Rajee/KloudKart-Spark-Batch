@@ -15,6 +15,7 @@ record, next to the code version.
 from __future__ import annotations
 
 import os
+from decimal import Decimal
 
 MB = 1024 * 1024
 
@@ -31,13 +32,15 @@ OFF = "spark.kk.memory_guards"           # --conf spark.kk.memory_guards=off for
 
 
 def size_to_bytes(text: str) -> int:
-    """'4g' -> 4294967296, '3500m' -> 3670016000, '1024' -> 1024."""
+    """'4g' -> 4294967296, '3500m' -> 3670016000, '1.5g' -> 1610612736, '1024' -> 1024.
+
+    Decimal, not float: exact for any size Spark accepts."""
     t = text.strip().lower()
     units = {"k": 1024, "m": MB, "g": 1024 * MB, "t": 1024 * 1024 * MB}
     if t and t[-1] == "b":
         t = t[:-1]
     if t and t[-1] in units:
-        return int(float(t[:-1]) * units[t[-1]])
+        return int(Decimal(t[:-1]) * units[t[-1]])
     return int(t)
 
 
@@ -73,7 +76,12 @@ def check(spark) -> dict[str, str | None]:
     if spark.conf.get(OFF, "on") == "off":
         live["guards"] = "off (experiment)"
         return live
-    driver_memory = spark.sparkContext.getConf().get("spark.driver.memory", "1g")
+    # No default: Spark's own (1g) would compare the heap against a guess. The
+    # project sets it in spark-defaults.conf; a run without it is misconfigured.
+    driver_memory = spark.sparkContext.getConf().get("spark.driver.memory", None)
+    if not driver_memory:
+        raise RuntimeError("spark.driver.memory is not set, nothing was read or written. "
+                           "It belongs in spark-defaults.conf (4g); start jobs with python kk.py.")
     found = problems(live, driver_memory)
     if found:
         raise RuntimeError(

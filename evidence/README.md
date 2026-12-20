@@ -22,3 +22,4 @@ numbers; this index says where each claim's proof lives.
 | `logs/` | Raw console output of the runs above | wherever the run is quoted |
 | `logs/validation_2026-12-18.txt` | Read-only validation on the final tables (18 Dec, evening): quality checks, row reconciliation per source and month (0 unexplained; every removed duplicate kept in the quarantine), 49 unit tests passed | this table |
 | `logs/hardening_2026-12-18.txt` | Second robustness review (18-19 Dec): 61 tests, exit codes checked live, both months verified IDENTICAL, three full rebuilds and six month runs of the final code with per-phase times, reconciliation and quarantine counts | `docs/runtime_report.md` §5 |
+| `logs/hygiene_review_2026-12-20.md` | The grader's sloppiness findings (20 Dec): each one fixed or kept with its reason, the wider sweep, and the tests and runs that prove it | - |

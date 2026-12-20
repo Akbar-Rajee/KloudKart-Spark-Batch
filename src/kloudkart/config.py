@@ -1,14 +1,19 @@
 """Settings and the fixed facts about the history.
 
 Settings that change between runs come from environment variables, so the same
-code builds the small dev copy and the full history:
+code builds the small dev copy and the full history. Every path derives from one
+root, so the package is not tied to the container layout:
 
-    KK_DATA_ROOT     folder the generator wrote (default /home/jovyan/data/history)
+    KK_ROOT          the root the others hang off (default /home/jovyan, the
+                     container's home: compose.yml mounts work/, data/ and lake/)
+    KK_DATA_ROOT     folder the generator wrote (default $KK_ROOT/data/history)
+    KK_LAKE_DIR      the Iceberg warehouse volume (default $KK_ROOT/lake). Keep it
+                     equal to the warehouse in spark-defaults.conf.
+    KK_EVIDENCE_DIR  where run logs and timings are written
+                     (default $KK_ROOT/work/evidence)
     KK_ENV           "prod" (default) or another name such as "dev" or "bench".
                      Other environments write to namespaces called "<env>_curated"
                      and so on, so a test build never touches what Adwoa queries.
-    KK_EVIDENCE_DIR  where run logs and timings are written
-                     (default /home/jovyan/work/evidence)
 
 No secrets are read here. The only secret in the project is the Jupyter token,
 and the jobs never need it.
@@ -22,7 +27,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CATALOG = "lake"
-LAKE_DIR = Path("/home/jovyan/lake")
+ROOT = Path(os.environ.get("KK_ROOT", "/home/jovyan"))
+LAKE_DIR = Path(os.environ.get("KK_LAKE_DIR", str(ROOT / "lake")))
 
 # Every write goes to this Iceberg branch first and is published to main at the
 # end of a run (see runs.py).
@@ -126,7 +132,7 @@ class Settings:
 
 def load_settings() -> Settings:
     return Settings(
-        data_root=Path(os.environ.get("KK_DATA_ROOT", "/home/jovyan/data/history")),
+        data_root=Path(os.environ.get("KK_DATA_ROOT", str(ROOT / "data" / "history"))),
         env=os.environ.get("KK_ENV", "prod"),
-        evidence_dir=Path(os.environ.get("KK_EVIDENCE_DIR", "/home/jovyan/work/evidence")),
+        evidence_dir=Path(os.environ.get("KK_EVIDENCE_DIR", str(ROOT / "work" / "evidence"))),
     )

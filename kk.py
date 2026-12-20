@@ -26,12 +26,15 @@ from __future__ import annotations
 import glob
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+OPTION_AND_VALUE = 2   # a global option is followed by its value
+DATASET_ARG = 2        # duckdb BOX REPLICAS DATASET: the dataset is the third argument
 WORK = "/home/jovyan/work"
 DATA = "/home/jovyan/data"
 
@@ -67,6 +70,9 @@ OTHER = {
     "duckdb": "DuckDB alternative: duckdb [laptop | spark] [replicas] [dataset] [compacted]",
     "compact": "merge the clickstream's raw files, one per arrival folder: compact [dataset]",
     "tuning": "tuning ladder on the scale_0.1 copy in the bench environment",
+    "compare-promo": "DuckDB's promotion table vs Spark's published one: compare-promo CSV",
+    "replicate": ("stored N-times copy of a dataset, with manifest and checksums: replicate N [DATASET]"
+                  " [--manifest-only]"),
     "stage-report": ("stage timings from the history server: stage-report APP_ID|latest [--label L]"
                      " [--allow-incomplete: a killed run]"),
 }
@@ -195,7 +201,7 @@ def cmd_duckdb(rest: list[str]) -> None:
     Spark job is running: they would share the host's memory."""
     box = rest[0] if rest else "laptop"
     replicas = rest[1] if len(rest) > 1 else "1"
-    dataset = rest[2] if len(rest) > 2 else "history"  # noqa: PLR2004 - third argument: the dataset, e.g. dev, scale_0.25
+    dataset = rest[DATASET_ARG] if len(rest) > DATASET_ARG else "history"   # e.g. dev, scale_0.25
     compacted = rest[3:4] == ["compacted"]   # read `compact`'s output instead of the raw files
     if box not in ("laptop", "spark") or rest[3:] not in ([], ["compacted"]):
         raise Failed("usage: duckdb [laptop | spark] [replicas] [dataset] [compacted]")
@@ -285,6 +291,24 @@ def cmd_tuning(rest: list[str]) -> None:
     step("7-tuned-again", "tuned")
 
 
+def cmd_compare_promo(rest: list[str]) -> None:
+    args = " ".join(shlex.quote(a) for a in rest)
+    sys.exit(in_spark(f"PYTHONPATH={CONTAINER_PYTHONPATH} python src/bench/compare_promo.py {args}",
+                      check=False))
+
+
+def cmd_replicate(rest: list[str]) -> None:
+    flags = [a for a in rest if a.startswith("--")]
+    words = [a for a in rest if not a.startswith("--")]
+    if not words or not words[0].isdigit():
+        raise Failed("usage: replicate N [DATASET] [--manifest-only]   (e.g. replicate 3 history)")
+    replicas, dataset = int(words[0]), (words[1] if len(words) > 1 else "history")
+    src, out = f"{DATA}/{dataset}", f"{DATA}/{dataset}_x{replicas}"
+    sys.exit(in_spark(f"python src/bench/replicate_history.py --src {shlex.quote(src)} "
+                      f"--out {shlex.quote(out)} --replicas {replicas} "
+                      + " ".join(shlex.quote(f) for f in flags), check=False))
+
+
 def cmd_stage_report(rest: list[str]) -> None:
     sys.exit(subprocess.call([sys.executable, str(ROOT / "src" / "bench" / "stage_report.py"),
                               *rest]))
@@ -327,6 +351,8 @@ COMMANDS = {
     "duckdb": cmd_duckdb,
     "compact": cmd_compact,
     "tuning": cmd_tuning,
+    "compare-promo": cmd_compare_promo,
+    "replicate": cmd_replicate,
     "stage-report": cmd_stage_report,
 }
 
@@ -335,7 +361,7 @@ def parse_globals(argv: list[str]) -> tuple[str, str, list[str]]:
     """Strip leading --data/--env options; return data, env and the remaining args."""
     data, env = "history", "prod"
     while argv and argv[0] in ("--data", "--env"):
-        if len(argv) < 2:  # noqa: PLR2004 - an option and its value
+        if len(argv) < OPTION_AND_VALUE:
             raise Failed(f"{argv[0]} needs a value")
         if argv[0] == "--data":
             data = argv[1]

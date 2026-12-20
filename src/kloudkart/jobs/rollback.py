@@ -27,7 +27,7 @@ import json
 
 from pyspark.sql import functions as F
 
-from ..runs import snapshot_of, start_run
+from ..runs import InputNotFound, snapshot_of, start_run
 from ..tables import PUBLISHED_TABLES
 
 
@@ -40,21 +40,27 @@ def plan_from_run(spark, s, run_id: str) -> dict[str, int]:
                     & F.col("published_snapshots").isNotNull())
             .select("published_snapshots").collect())
     if not rows:
-        raise SystemExit(f"run {run_id} has no successful end record with published "
-                         "snapshots. Pick one from `python kk.py status`.")
+        raise InputNotFound(f"run {run_id} has no successful end record with published "
+                            "snapshots. Pick one from `python kk.py status`.")
     published = json.loads(rows[0]["published_snapshots"])
     short_name = {s.table(n): n for n in PUBLISHED_TABLES}
-    return {short_name.get(t, t): int(sid) for t, sid in published.items()}
+    unknown = sorted(set(published) - set(short_name))
+    if unknown:
+        raise InputNotFound(f"run {run_id} published tables this version does not know: {unknown}")
+    return {short_name[t]: int(sid) for t, sid in published.items()}
 
 
 def plan_from_tag(spark, s, tag: str, tables: list[str]) -> dict[str, int]:
     plan = {}
     for n in tables:
-        r = spark.sql(f"SELECT snapshot_id FROM {s.table(n)}.refs "
-                      f"WHERE type = 'TAG' AND name = '{tag}'").collect()
+        # n is one of PUBLISHED_TABLES (argparse choices); the tag is compared as a
+        # value in a DataFrame filter, never written into SQL text
+        r = (spark.table(f"{s.table(n)}.refs")
+             .filter((F.col("type") == "TAG") & (F.col("name") == tag))
+             .select("snapshot_id").collect())
         if not r:
-            raise SystemExit(f"{s.table(n)} has no tag {tag!r}")
-        plan[n] = r[0]["snapshot_id"]
+            raise InputNotFound(f"{s.table(n)} has no tag {tag!r}")
+        plan[n] = int(r[0]["snapshot_id"])
     return plan
 
 
@@ -70,19 +76,21 @@ def rollback(args) -> int:
         for n, sid in plan.items():
             t = s.table(n)
             cur = snapshot_of(spark, t)
-            exists = spark.sql(f"SELECT 1 FROM {t}.snapshots WHERE snapshot_id = {sid}").count()
+            exists = spark.table(f"{t}.snapshots").filter(F.col("snapshot_id") == sid).count()
             note = "   (already)" if cur == sid else ""
             note += "" if exists else "   MISSING (expired by maintenance)"
             print(f"{n:24s} {cur:>20d} -> {sid:>20d}{note}")
             if not exists:
-                raise SystemExit(f"{t}: snapshot {sid} no longer exists. "
-                                 "Choose a newer run or a tag.")
+                raise InputNotFound(f"{t}: snapshot {sid} no longer exists. "
+                                    "Choose a newer run or a tag.")
         if args.dry_run:
             print("dry run: nothing changed")
             return 0
         for n, sid in plan.items():
+            # CALL takes no parameter markers: the table name is built from a fixed
+            # list (PUBLISHED_TABLES) and the snapshot id was cast to int above.
             spark.sql(f"CALL lake.system.set_current_snapshot(table => '{s.table(n)}', "
-                      f"snapshot_id => {sid})")
+                      f"snapshot_id => {int(sid)})")
             ctx.published[s.table(n)] = sid
         print(f"rolled back {len(plan)} tables. `python kk.py status` shows the new state.")
     return 0
@@ -94,7 +102,8 @@ def register(sub, common, month_arg) -> None:
     target = p.add_mutually_exclusive_group(required=True)
     target.add_argument("--to-run", help="run id whose published snapshots to restore")
     target.add_argument("--tag", help="tag to restore (needs --tables)")
-    p.add_argument("--tables", nargs="*", help="only these tables (short names)")
+    p.add_argument("--tables", nargs="*", choices=PUBLISHED_TABLES, metavar="TABLE",
+                   help=f"only these tables (short names: {', '.join(PUBLISHED_TABLES)})")
     p.add_argument("--dry-run", action="store_true")
 
     def run(args) -> int:

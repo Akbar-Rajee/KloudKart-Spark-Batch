@@ -50,6 +50,7 @@ MAX_FIRM_PENDING_SHARE = 0.25   # more revenue still pending: the figure will mo
 BULK_SHARE_NOTE = 0.05          # bulk buyer above this share of window revenue: say so (not a downgrade)
 MIN_DAYS_FOR_RANGE = 2          # a standard deviation, so a range, needs two comparable days
 # Retail seasons seen in the daily series (docs/data_findings.md, F-14)
+JANUARY, DECEMBER = 1, 12
 DECEMBER_PEAK_LAST_DAY = 24     # 1-24 December: about 1.47x an ordinary day
 JANUARY_LULL_LAST_DAY = 10      # 1-10 January: about 0.76x
 # Two-sided 95 % Student t for n-1 degrees of freedom (n = baseline days, 2..10).
@@ -209,8 +210,8 @@ def daily_category_activity(hourly: DataFrame, promos: DataFrame, scope: str | N
 def season(d: F.Column) -> F.Column:
     """Retail season of a date, as seen in the daily series (docs/data_findings.md, F-14)."""
     m, day = F.month(d), F.dayofmonth(d)
-    return (F.when((m == 12) & (day <= DECEMBER_PEAK_LAST_DAY), "december_peak")  # noqa: PLR2004 - month 12 = December
-            .when((m == 1) & (day <= JANUARY_LULL_LAST_DAY), "january_lull")
+    return (F.when((m == DECEMBER) & (day <= DECEMBER_PEAK_LAST_DAY), "december_peak")
+            .when((m == JANUARY) & (day <= JANUARY_LULL_LAST_DAY), "january_lull")
             .otherwise("normal"))
 
 

@@ -548,7 +548,9 @@ code and a quiet host (evidence: [`evidence/scale/full_x3_2026-12-19/`](../evide
 The copy is made by `src/bench/replicate_history.py`: every file kept, plus two
 copies with `#1` / `#2` appended to the ids (the supplied generator stops at
 `--scale 2.0`); checked first on the 2 % copy, where every count and the
-booked net came out exactly 3x.
+booked net came out exactly 3x. It is run with `python kk.py replicate 3 history`
+and leaves a manifest beside the copy (file and row counts, one SHA-256 per file):
+323,801,349 clickstream rows, exactly 3 x 107,933,783.
 
 | measured, 19 December | at 3x | at 1x | target | verdict |
 |---|---:|---:|---:|---|

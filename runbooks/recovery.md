@@ -53,7 +53,7 @@ act on it without reading the log:
 |---|---|---|
 | 0 | Succeeded. | None. |
 | 75 | Retry later: another run holds the lock, or the disk is too full to start or filled during the run. Nothing was published. | Retry after the other run ends or after freeing disk ([section 5](#5-a-run-refuses-to-start)). Safe to retry automatically. |
-| 65 | Needs a person: a data-quality check, the reconciliation, a schema contract or a verify-month comparison failed, or migrations are pending before `verify-month`. Nothing was published. | Do not retry automatically: the same data fails the same way. Read the message, then [section 2](#2-recover-from-a-failed-run), [6](#6-new-export-with-a-changed-column), or run `python kk.py migrate`. |
+| 65 | Needs a person: a data-quality check, the reconciliation, a schema contract or a verify-month comparison failed, or migrations are pending before `verify-month`; or a rollback named a run, tag or snapshot that does not exist (`InputNotFound`). Nothing was published. | Do not retry automatically: the same data fails the same way. Read the message, then [section 2](#2-recover-from-a-failed-run), [6](#6-new-export-with-a-changed-column), or run `python kk.py migrate`. |
 | 1 | Anything else (a Spark or code error). The traceback is printed above the `FAILED` line. | [Section 2](#2-recover-from-a-failed-run). |
 | 137 | Killed by the kernel (out of memory). | [Section 5](#5-a-run-refuses-to-start), the exit 137 row. |
 

@@ -89,8 +89,10 @@ it was, and running the same command again recovers.
 
 ## Running it
 
-Prerequisites: Docker with Compose v2, and Python 3.10 or newer on the host
-(standard library only). Everything else is pinned: the image by tag and
+Prerequisites: Docker with Compose v2 on a host with cgroup v2 (Docker Desktop
+and current Linux distributions; the memory sampler `src/bench/mem_sampler.sh`
+reads it and stops with a message without it), and Python 3.10 or newer on the
+host (standard library only). Everything else is pinned: the image by tag and
 digest in `compose.yml` (Spark 4.1.2, Java 21, Python 3.13), the Iceberg
 runtime 1.11.0 in `spark-defaults.conf`, and the two extra packages in
 `requirements.txt`. `kk.py` is the only command file and works the same on
@@ -117,11 +119,11 @@ python kk.py impact                   what each data problem does to the lifts
 python kk.py layout                   file layout tests -> evidence/layout
 python kk.py skew                     hot-product skew tests -> evidence/skew
 python kk.py scale --replicas 3 --scope 2025-11   3x volume without storing it
-docker compose exec -T spark python /home/jovyan/work/src/bench/replicate_history.py \
-    --src /home/jovyan/data/history --out /home/jovyan/data/history_x3 --replicas 3
-                                      stored 3x copy (6.1 GB) for: python kk.py --data history_x3 --env bench rebuild
+python kk.py replicate 3 history      stored 3x copy (6.1 GB), with manifest and checksums,
+                                      for: python kk.py --data history_x3 --env bench rebuild
 python kk.py baseline                 the analyst's Pandas script on the 2 GB laptop
 python kk.py duckdb spark 1           DuckDB single-machine alternative
+python kk.py compare-promo CSV        DuckDB's promotion table vs Spark's, promotion by promotion
 python kk.py compact history          merge the raw files per arrival folder (for: duckdb ... compacted)
 python kk.py partition-evolution      M006 replayed on a copy: yearly and monthly files side by side
 python kk.py tuning DATASET [write]   tuning before/after ladder -> evidence/tuning
@@ -131,6 +133,12 @@ python kk.py test                     unit tests
 
 Development copy: `python kk.py --data dev --env dev rebuild` writes to the
 `dev_*` namespaces and can never touch what Adwoa queries.
+
+Paths: every folder the jobs use derives from one root, `KK_ROOT` (default
+`/home/jovyan`, the container's home, where `compose.yml` mounts `work/`,
+`data/` and `lake/`). `KK_DATA_ROOT`, `KK_LAKE_DIR` and `KK_EVIDENCE_DIR`
+override single folders (`src/kloudkart/config.py`); the warehouse path in
+`spark-defaults.conf` must match `KK_LAKE_DIR`.
 
 What a run leaves behind: the curated tables and marts in the `lake` catalog
 (published only if every check passed), one record per run in `audit.runs`

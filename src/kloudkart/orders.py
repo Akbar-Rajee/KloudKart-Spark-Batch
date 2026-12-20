@@ -353,7 +353,8 @@ def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -
         # MERGE needs a fixed source, and the classification read the very table we
         # merge into, so the (small) list is collected first.
         cols = ["order_id", "line_no", "correct_discount_ghs", "reason", "raised_on"]
-        small = to_apply.select(*cols)
+        # The run id travels as a column, so no value is written into the SQL text.
+        small = to_apply.select(*cols, F.lit(ctx.run_id).alias("run_id"))
         spark.createDataFrame(small.collect(), small.schema).createOrReplaceTempView("kk_corrections")
         # The order-time range of the lines to correct, on the target side of
         # ON, lets Iceberg skip every month (partition) and file outside it:
@@ -368,7 +369,7 @@ def apply_corrections(spark: SparkSession, ctx: RunContext, scope: str | None) -
               t.net_ghs = CAST(t.gross_ghs - c.correct_discount_ghs AS DECIMAL(14,2)),
               t.correction_reason = c.reason,
               t.correction_raised_on = c.raised_on,
-              t.corrected_in_run = '{ctx.run_id}'
+              t.corrected_in_run = c.run_id
         """)
         after = ctx.staged_snapshot(s.table("order_lines"))
         # The dated tags are audit evidence and must not move: a month run names

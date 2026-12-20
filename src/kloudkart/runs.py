@@ -39,6 +39,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from . import memory_guards
@@ -58,6 +59,11 @@ class DataQualityFailure(RuntimeError):
 
 class DiskSpaceGuard(RuntimeError):
     pass
+
+
+class InputNotFound(RuntimeError):
+    """A named run, tag, snapshot or input file does not exist (exit 65: a person
+    must pick another one; a re-run fails the same way)."""
 
 
 # Exit codes (BSD sysexits), so a scheduler can tell "try again" from "call someone".
@@ -116,7 +122,10 @@ def staging(table: str) -> str:
 
 
 def snapshot_of(spark: SparkSession, table: str, ref: str = "main") -> int | None:
-    row = spark.sql(f"SELECT snapshot_id FROM {table}.refs WHERE name = '{ref}'").first()
+    # DataFrame filter, not SQL text: the ref is compared as a value. (Spark's SQL
+    # parameters are not bound on Iceberg metadata tables such as .refs.)
+    row = (spark.table(f"{table}.refs").filter(F.col("name") == ref)
+           .select("snapshot_id").first())
     return row[0] if row else None
 
 

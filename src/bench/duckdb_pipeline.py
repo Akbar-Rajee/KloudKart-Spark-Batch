@@ -35,6 +35,7 @@ sys.path[:0] = [str(WORK / "src"), str(WORK / ".pylibs"), str(SPARK_PY),
 
 import duckdb  # noqa: E402  (needs the path above)
 
+from bench.cli import duckdb_size  # noqa: E402  (needs the path above)
 from kloudkart import config as C  # noqa: E402  (needs the path above)
 from kloudkart import sources  # noqa: E402  (needs the path above)
 from kloudkart.files import write_json_atomic  # noqa: E402  (needs the path above)
@@ -54,13 +55,17 @@ def lst(paths: list[str]) -> str:
     return "[" + ",".join(f"'{p}'" for p in paths) + "]"
 
 
+class InputMissing(RuntimeError):
+    """The input folder holds nothing to read; nothing was run."""
+
+
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
-    ap.add_argument("--memory-limit", default="1500MB")
+    ap.add_argument("--memory-limit", type=duckdb_size, default="1500MB")
     ap.add_argument("--threads", type=int, default=2)
-    ap.add_argument("--max-spill", default="8GB",
+    ap.add_argument("--max-spill", type=duckdb_size, default="8GB",
                     help="cap on DuckDB's spill files: fail rather than fill the host disk")
     ap.add_argument("--replicas", type=int, default=1,
                     help="read the history N times with distinct ids (volume x N)")
@@ -102,7 +107,7 @@ def main() -> int:
             found = sorted(glob.glob(str(ns.compacted / "clickstream" / contract.replace("/", "_")
                                          / "*.parquet")))
             if not found:
-                raise SystemExit(f"no compacted files for {contract} under {ns.compacted}")
+                raise InputMissing(f"no compacted files for {contract} under {ns.compacted}")
             return lst(found)
         leg, plat = merged("clickstream/legacy"), merged("clickstream/platform")
         src, read_opt = "source_file", ""
@@ -302,4 +307,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except InputMissing as exc:
+        sys.exit(f"duckdb_pipeline: {exc}")

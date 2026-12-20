@@ -22,6 +22,7 @@ import argparse
 import json
 import sys
 import time
+import os
 import urllib.error
 import urllib.request
 from collections import defaultdict
@@ -29,10 +30,16 @@ from datetime import datetime
 from http import HTTPStatus
 from pathlib import Path
 
-API = "http://localhost:18080/api/v1"
+# The history server compose.yml starts (python kk.py history-ui); KK_HISTORY_URL
+# points elsewhere, for a server on another host or port.
+API = os.environ.get("KK_HISTORY_URL", "http://localhost:18080").rstrip("/") + "/api/v1"
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from kloudkart.files import write_json_atomic, write_text_atomic  # noqa: E402  (needs the path above)
+
+
+class ReportUnavailable(RuntimeError):
+    """The history server cannot give a complete report for this application."""
 
 
 def get(path: str):
@@ -70,11 +77,11 @@ def wait_until_complete(app_id: str, timeout_s: int = 300, unlisted_s: int = 30,
             if exc.code != HTTPStatus.NOT_FOUND:
                 raise
             if time.time() > start + unlisted_s:
-                raise SystemExit(f"{app_id} is not on the history server (event log "
-                                 "removed?); no report written.") from None
+                raise ReportUnavailable(f"{app_id} is not on the history server (event log "
+                                        "removed?); no report written.") from None
         if time.time() > deadline:
-            raise SystemExit(f"{app_id} is still incomplete on the history server after "
-                             f"{timeout_s} s; no report written. Is the job still running?")
+            raise ReportUnavailable(f"{app_id} is still incomplete on the history server after "
+                                    f"{timeout_s} s; no report written. Is the job still running?")
         time.sleep(5)
 
 
@@ -198,4 +205,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except ReportUnavailable as exc:
+        sys.exit(f"stage_report: {exc}")

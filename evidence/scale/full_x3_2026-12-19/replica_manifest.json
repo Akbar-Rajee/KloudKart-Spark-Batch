@@ -1,0 +1,15 @@
+{
+ "source": "/home/jovyan/data/history",
+ "replicas": 3,
+ "method": "deterministic: copy c > 0 appends '#c' to event_id, session_id and order_id; no randomness, no seed",
+ "written_at_utc": "2026-12-20T19:56:03+00:00",
+ "seconds": null,
+ "files": 27777,
+ "rows": {
+  "clickstream": 323801349,
+  "orders": 15907080
+ },
+ "corrections_rows": 5577,
+ "checksums_file": "_replica_checksums.sha256",
+ "checksums_sha256": "2cda42b004694fe0dda85e3edbc6d445a87f3f3cfd2b9b0f2a712c70ced0b03b"
+}

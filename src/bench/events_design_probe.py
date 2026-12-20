@@ -30,10 +30,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pyspark.sql import DataFrame  # noqa: E402  (needs the path above)
 from pyspark.sql import functions as F  # noqa: E402  (needs the path above)
 
+from kloudkart import config as C  # noqa: E402  (needs the path above)
 from kloudkart import events, sources, tables  # noqa: E402  (needs the path above)
 from kloudkart.session import build_session  # noqa: E402  (needs the path above)
 
-DATA_ROOT = "/home/jovyan/data"
+DATA_ROOT = C.ROOT / "data"
 PROBE_NS = "lake.bench_probe"
 DESIGNS = ("S0", "S1", "S2", "S3", "S4", "S5")
 

@@ -260,6 +260,9 @@ def drop_duplicates(valid: DataFrame, dups: DataFrame, key_mode: str = "id") -> 
 
 
 DUPLICATE_REASON = "duplicate_event_copy"
+# With three or more copies of one id, a middle copy can be in any file, so a
+# one-month run must read every file rather than only the first and last copies.
+COPIES_WITH_A_MIDDLE = 3
 
 
 def files_holding_copies(files: list[SourceFile], dups: DataFrame) -> list[SourceFile]:
@@ -276,7 +279,7 @@ def files_holding_copies(files: list[SourceFile], dups: DataFrame) -> list[Sourc
     ordered = files_in_arrival_order(files)
     if not most:
         return []
-    if most > 2:  # noqa: PLR2004 - three or more copies: a middle copy can be anywhere
+    if most >= COPIES_WITH_A_MIDDLE:   # a middle copy can sit in any file
         return ordered
     return [ordered[i] for i in sorted(set(keep) | set(last))]
 

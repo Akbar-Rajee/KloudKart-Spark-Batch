@@ -32,9 +32,10 @@ from pyspark.sql import functions as F
 from kloudkart import config as C
 from kloudkart import sources
 from kloudkart.files import write_json_atomic, write_text_atomic
+from kloudkart.runs import InputNotFound
 from kloudkart.session import build_session
 
-from .spark_ui import group_jobs, rest
+from .spark_ui import group_jobs, rest, use_app
 
 SAMPLE_MONTHS = 6
 REPEATS = 3
@@ -164,6 +165,7 @@ def markdown_lines(report: dict) -> list[str]:
 def layout(args) -> int:
     s = C.load_settings()
     spark = build_session("kk-layout-experiments", "tuned")
+    use_app(spark)
     app_id = spark.sparkContext.applicationId
     out = s.evidence_dir / "layout"
     out.mkdir(parents=True, exist_ok=True)
@@ -225,7 +227,7 @@ def layout(args) -> int:
     files = [f for f in sources.discover(s.clickstream_dir, "clickstream")
              if f.contract == "clickstream/platform" and f.partition >= f"{first_month:%Y-%m}"]
     if not files:
-        raise SystemExit("no raw platform files found for the sample period")
+        raise InputNotFound("no raw platform files found for the sample period")
     paths = [f.path for f in files]
     raw = (spark.read.schema(sources.CLICKSTREAM_PLATFORM.spark).parquet(*paths)
            .filter(F.col("event_ts") >= F.lit(first_month))

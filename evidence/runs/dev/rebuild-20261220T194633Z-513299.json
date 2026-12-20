@@ -1,0 +1,297 @@
+{
+  "run_id": "rebuild-20261220T194633Z-513299",
+  "job": "rebuild",
+  "status": "failed",
+  "message": "AnalysisException: [UNBOUND_SQL_PARAMETER] Found the unbound parameter: ref. Please, fix `args` and provide a mapping of the parameter to either a SQL literal or collection constructor functions such as `map()`, `array()`, `struct()`. SQLSTATE: 42P02; line 1 pos 71;\n'Project ['snapshot_id]\n+- 'Filter (name#6419 = namedparameter(ref))\n   +- SubqueryAlias lake.dev_curated.order_lines.refs\n      +- RelationV2[name#6419, type#6420, snapshot_id#6421L, max_reference_age_in_ms#6422L, min_snapshots_to_keep#6423, max_snapshot_age_in_ms#6424L] lake.dev_curated.order_lines.refs\n",
+  "args": {
+    "command": "rebuild",
+    "profile": "tuned",
+    "conf": null
+  },
+  "profile": "tuned",
+  "data_root": "/home/jovyan/data/dev",
+  "env": "dev",
+  "started_at": "2026-12-20T19:46:33.001737+00:00",
+  "seconds": 111.87,
+  "phases": [
+    {
+      "phase": "schema_migrations",
+      "seconds": 0.74
+    },
+    {
+      "phase": "discover_and_validate_sources",
+      "seconds": 10.64
+    },
+    {
+      "phase": "open_staging_branches",
+      "seconds": 0.13
+    },
+    {
+      "phase": "reference",
+      "seconds": 3.06
+    },
+    {
+      "phase": "events",
+      "seconds": 70.88
+    },
+    {
+      "phase": "order_lines",
+      "seconds": 13.9
+    },
+    {
+      "phase": "finance_corrections",
+      "seconds": 2.04
+    }
+  ],
+  "facts": {
+    "memory_guards": {
+      "MaxDirectMemorySize": "268435456",
+      "MaxMetaspaceSize": "268435456",
+      "ReservedCodeCacheSize": "134217728",
+      "ThreadStackSize": "512",
+      "UseG1GC": "true",
+      "MaxHeapSize": "4294967296",
+      "env:MALLOC_ARENA_MAX": "2",
+      "python_env:MALLOC_ARENA_MAX": "2",
+      "guards": "on"
+    },
+    "migrations_applied": [],
+    "min_free_disk_gb": 930.35,
+    "raw_files": {
+      "clickstream": 9198,
+      "orders": 25
+    },
+    "event_files_read": 9198,
+    "dedupe_strategy": "keyed",
+    "dedupe_key": "id",
+    "duplicated_event_ids": 9457,
+    "files_holding_copies": 8,
+    "files_holding_copies_sample": [
+      "clickstream/ingest_date=2026-02-09/part-00000.parquet",
+      "clickstream/ingest_date=2026-02-10/part-00000.parquet",
+      "clickstream/ingest_date=2026-02-11/part-00000.parquet",
+      "clickstream/ingest_date=2026-02-12/part-00000.parquet",
+      "clickstream/ingest_date=2026-02-13/part-00000.parquet",
+      "clickstream/ingest_date=2026-02-14/part-00000.parquet",
+      "clickstream/ingest_date=2026-02-15/part-00000.parquet",
+      "clickstream/ingest_date=2026-02-16/part-00001-resend.parquet"
+    ],
+    "duplicate_copies_compared": 9457,
+    "events_max_days_late_read": 7,
+    "events_raw_rows_read": 2156838,
+    "reconciliation_raw": {
+      "clickstream": {
+        "2025-01": {
+          "raw_rows": 64235
+        },
+        "2024-10": {
+          "raw_rows": 64169
+        },
+        "2024-11": {
+          "raw_rows": 67877
+        },
+        "2025-07": {
+          "raw_rows": 76987
+        },
+        "2026-02": {
+          "raw_rows": 95874
+        },
+        "2026-03": {
+          "raw_rows": 99851
+        },
+        "2025-03": {
+          "raw_rows": 75849
+        },
+        "2025-02": {
+          "raw_rows": 66753
+        },
+        "2026-09": {
+          "raw_rows": 107448
+        },
+        "2025-12": {
+          "raw_rows": 136978
+        },
+        "2025-05": {
+          "raw_rows": 79376
+        },
+        "2026-04": {
+          "raw_rows": 98330
+        },
+        "2026-08": {
+          "raw_rows": 111209
+        },
+        "2025-11": {
+          "raw_rows": 95440
+        },
+        "2025-04": {
+          "raw_rows": 75121
+        },
+        "2026-07": {
+          "raw_rows": 107698
+        },
+        "2026-06": {
+          "raw_rows": 102203
+        },
+        "2026-01": {
+          "raw_rows": 88234
+        },
+        "2025-09": {
+          "raw_rows": 84403
+        },
+        "2024-12": {
+          "raw_rows": 99973
+        },
+        "2026-05": {
+          "raw_rows": 103386
+        },
+        "2025-06": {
+          "raw_rows": 78860
+        },
+        "2025-10": {
+          "raw_rows": 90951
+        },
+        "2025-08": {
+          "raw_rows": 85633
+        }
+      },
+      "orders": {
+        "2025-05": {
+          "raw_rows": 3851
+        },
+        "2024-12": {
+          "raw_rows": 4801
+        },
+        "2025-06": {
+          "raw_rows": 3787
+        },
+        "2025-04": {
+          "raw_rows": 3529
+        },
+        "2025-02": {
+          "raw_rows": 3300
+        },
+        "2025-03": {
+          "raw_rows": 3620
+        },
+        "2025-01": {
+          "raw_rows": 3001
+        },
+        "2024-11": {
+          "raw_rows": 3234
+        },
+        "2024-10": {
+          "raw_rows": 3024
+        },
+        "2026-09": {
+          "raw_rows": 5085
+        },
+        "2026-08": {
+          "raw_rows": 5329
+        },
+        "2026-07": {
+          "raw_rows": 5176
+        },
+        "2025-12": {
+          "raw_rows": 6421
+        },
+        "2026-04": {
+          "raw_rows": 4552
+        },
+        "2026-03": {
+          "raw_rows": 4524
+        },
+        "2026-06": {
+          "raw_rows": 4911
+        },
+        "2026-05": {
+          "raw_rows": 4869
+        },
+        "2025-10": {
+          "raw_rows": 4182
+        },
+        "2026-01": {
+          "raw_rows": 4276
+        },
+        "2025-11": {
+          "raw_rows": 8804
+        },
+        "2026-02": {
+          "raw_rows": 4134
+        },
+        "2025-09": {
+          "raw_rows": 4057
+        },
+        "2025-08": {
+          "raw_rows": 3856
+        },
+        "2025-07": {
+          "raw_rows": 3637
+        }
+      }
+    },
+    "rows_read_for_other_months": {
+      "clickstream": 0,
+      "orders": 0
+    },
+    "order_raw_rows_read": 105960,
+    "correction_outcomes": {
+      "applied": 35,
+      "duplicate_in_file": 2,
+      "no_matching_order_line": 5
+    },
+    "corrections_applied_in_scope": 35
+  },
+  "published": {},
+  "spark_app_id": "local-1797795988798",
+  "spark_conf": {
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "32m",
+    "spark.sql.catalog.lake.type": "hadoop",
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.warehouse.dir": "file:/home/jovyan/spark-warehouse",
+    "spark.sql.adaptive.coalescePartitions.minPartitionSize": "16m",
+    "spark.sql.files.openCostInBytes": "1m",
+    "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.sources.partitionColumnTypeInference.enabled": "false",
+    "spark.sql.parquet.mergeSchema": "false",
+    "spark.sql.ansi.enabled": "true",
+    "spark.sql.iceberg.vectorization.enabled": "true",
+    "spark.driver.memory": "4g",
+    "spark.sql.catalog.lake.warehouse": "/home/jovyan/lake/warehouse",
+    "spark.sql.artifact.isolation.enabled": "false",
+    "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.shuffle.partitions": "64",
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.parquet.columnarReaderBatchSize": "4096",
+    "spark.sql.parquet.inferTimestampNTZ.enabled": "true",
+    "spark.sql.files.maxPartitionBytes": "128m",
+    "spark.sql.catalog.lake": "org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.adaptive.enabled": "true",
+    "spark.master": "local[4]",
+    "spark.sql.autoBroadcastJoinThreshold": "32m"
+  },
+  "code": {
+    "commit": "343b0e8ecf04",
+    "uncommitted_changes": [
+      "kk.py",
+      "src/bench/compare_promo.py",
+      "src/bench/events_design_probe.py",
+      "src/bench/layout.py",
+      "src/bench/mem_sampler.sh",
+      "src/bench/partition_evolution.py",
+      "src/bench/replicate_history.py",
+      "src/bench/skew.py",
+      "src/bench/spark_ui.py",
+      "src/kloudkart/config.py",
+      "src/kloudkart/events.py",
+      "src/kloudkart/jobs/rollback.py",
+      "src/kloudkart/marts.py",
+      "src/kloudkart/memory_guards.py",
+      "src/kloudkart/orders.py",
+      "src/kloudkart/runs.py",
+      "src/kloudkart/scope.py",
+      "src/kloudkart/session.py",
+      "src/main.py"
+    ]
+  }
+}

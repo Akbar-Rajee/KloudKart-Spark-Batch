@@ -10,34 +10,33 @@ path from spark.executorEnv.PYTHONPATH (src/kloudkart/session.py).
 from __future__ import annotations
 
 import argparse
+import importlib
 import re
 import sys
 import traceback
 
-from bench import layout, partition_evolution, scale, skew
 from kloudkart import config as C
-from kloudkart.jobs import (
-    build,
-    iceberg_evidence,
-    impact,
-    maintenance,
-    profile,
-    rollback,
-    status,
-)
 from kloudkart.migrations import MigrationsPending
 from kloudkart.runs import (
     EXIT_NEEDS_A_PERSON,
     EXIT_RETRY_LATER,
     DataQualityFailure,
     DiskSpaceGuard,
+    InputNotFound,
     PipelineLocked,
 )
 from kloudkart.session import PROFILES
 from kloudkart.sources import SchemaContractViolation
 
-JOB_MODULES = (build, maintenance, rollback, status, profile, impact, iceberg_evidence,
-               layout, skew, scale, partition_evolution)
+# The one list of job modules: each registers its own sub-command(s). Adding a
+# job means adding its module here, nowhere else.
+JOB_MODULE_NAMES = (
+    "kloudkart.jobs.build", "kloudkart.jobs.maintenance", "kloudkart.jobs.rollback",
+    "kloudkart.jobs.status", "kloudkart.jobs.profile", "kloudkart.jobs.impact",
+    "kloudkart.jobs.iceberg_evidence",
+    "bench.layout", "bench.skew", "bench.scale", "bench.partition_evolution",
+)
+JOB_MODULES = tuple(importlib.import_module(name) for name in JOB_MODULE_NAMES)
 
 
 def month_arg(value: str) -> str:
@@ -74,7 +73,8 @@ def exit_code(exc: BaseException) -> int:
         return marked
     if isinstance(exc, PipelineLocked | DiskSpaceGuard):
         return EXIT_RETRY_LATER
-    if isinstance(exc, DataQualityFailure | SchemaContractViolation | MigrationsPending):
+    if isinstance(exc, DataQualityFailure | SchemaContractViolation | MigrationsPending
+                  | InputNotFound):
         return EXIT_NEEDS_A_PERSON
     return 1
 

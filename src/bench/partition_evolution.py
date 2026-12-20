@@ -28,6 +28,7 @@ import datetime as dt
 
 from kloudkart import config as C
 from kloudkart.files import write_json_atomic, write_text_atomic
+from kloudkart.scope import next_month_start
 from kloudkart.session import build_session
 
 NS = "lake.bench"
@@ -39,8 +40,7 @@ EPOCH_YEAR = 1970                 # Iceberg's year and month transforms count fr
 
 def _month_bounds(month: str) -> tuple[str, str]:
     first = dt.date.fromisoformat(f"{month}-01")
-    nxt = dt.date(first.year + (first.month == 12), first.month % 12 + 1, 1)  # noqa: PLR2004 (December)
-    return first.isoformat(), nxt.isoformat()
+    return first.isoformat(), next_month_start(first.year, first.month).isoformat()
 
 
 def _totals(spark, source: str, where: str = "true") -> dict:

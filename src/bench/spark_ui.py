@@ -1,15 +1,33 @@
-"""Read the live Spark UI's REST API (port 4040 inside the container)."""
+"""Read the live Spark UI's REST API.
+
+The address is the running application's own (`sc.uiWebUrl`): Spark moves to
+4041, 4042, ... when 4040 is taken, and a fixed port would then read another
+application's numbers. Call use_app(spark) before the first read;
+KK_SPARK_UI_URL overrides it.
+"""
 
 from __future__ import annotations
 
 import json
+import os
 import urllib.request
 
-UI = "http://localhost:4040/api/v1"
+_ui: dict[str, str] = {}
+
+
+def use_app(spark) -> str:
+    """Point the reads at this Spark application's UI; returns the REST base URL."""
+    base = os.environ.get("KK_SPARK_UI_URL") or spark.sparkContext.uiWebUrl
+    if not base:
+        raise RuntimeError("this Spark application has no UI (spark.ui.enabled=false?)")
+    _ui["api"] = f"{base.rstrip('/')}/api/v1"
+    return _ui["api"]
 
 
 def rest(path: str):
-    with urllib.request.urlopen(f"{UI}{path}", timeout=30) as r:
+    if "api" not in _ui:
+        raise RuntimeError("spark_ui.use_app(spark) was not called: no UI address")
+    with urllib.request.urlopen(f"{_ui['api']}{path}", timeout=30) as r:
         return json.load(r)
 
 

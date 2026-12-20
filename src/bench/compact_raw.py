@@ -42,6 +42,7 @@ sys.path[:0] = [str(WORK / "src"), str(WORK / ".pylibs"), str(SPARK_PY),
 
 import duckdb  # noqa: E402  (needs the path above)
 
+from bench.cli import duckdb_size  # noqa: E402  (needs the path above)
 from kloudkart import config as C  # noqa: E402  (needs the path above)
 from kloudkart import sources  # noqa: E402  (needs the path above)
 from kloudkart.files import write_json_atomic  # noqa: E402  (needs the path above)
@@ -57,7 +58,7 @@ def main() -> int:
     ap.add_argument("--data", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--threads", type=int, default=4)
-    ap.add_argument("--memory-limit", default="3GB")
+    ap.add_argument("--memory-limit", type=duckdb_size, default="3GB")
     ns = ap.parse_args()
     t0 = time.time()
 

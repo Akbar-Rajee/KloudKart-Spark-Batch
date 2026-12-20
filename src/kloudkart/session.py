@@ -11,6 +11,8 @@ its answer.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from pyspark.sql import SparkSession
 
 # Used by every session, whatever the profile.
@@ -30,7 +32,7 @@ BASE = {
     "spark.ui.showConsoleProgress": "false",
     # Python workers can import the pipeline package (src/). There are no
     # Python UDFs, so this is only a safety net.
-    "spark.executorEnv.PYTHONPATH": "/home/jovyan/work/src",
+    "spark.executorEnv.PYTHONPATH": str(Path(__file__).resolve().parents[1]),   # src/
 }
 
 PROFILES: dict[str, dict[str, str]] = {

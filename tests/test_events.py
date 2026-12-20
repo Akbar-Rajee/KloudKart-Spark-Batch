@@ -9,7 +9,7 @@ import pytest
 from pyspark.sql import functions as F
 
 from kloudkart import events, sources
-from kloudkart.scope import arrival_window
+from kloudkart.scope import arrival_window, month_bounds, next_month_start
 
 PRODUCTS = [(10001, "Phones and Accessories")]
 UTC = dt.UTC
@@ -192,6 +192,14 @@ def test_arrival_window_covers_lateness():
     first, last, legacy = arrival_window("2026-01")
     assert first == "2026-01-01" and last == "2026-02-11"
     assert legacy == {"2026-01", "2026-02"}
+
+
+def test_december_rolls_into_january():
+    assert next_month_start(2025, 12) == dt.date(2026, 1, 1)
+    assert next_month_start(2026, 1) == dt.date(2026, 2, 1)
+    assert month_bounds("2025-12") == (dt.datetime(2025, 12, 1), dt.datetime(2026, 1, 1))
+    first, last, legacy = arrival_window("2025-12")
+    assert (first, last, legacy) == ("2025-12-01", "2026-01-11", {"2025-12", "2026-01"})
 
 
 def test_relative_source_paths():
