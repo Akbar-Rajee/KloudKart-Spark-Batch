@@ -67,7 +67,8 @@ OTHER = {
     "duckdb": "DuckDB alternative: duckdb [laptop | spark] [replicas] [dataset] [compacted]",
     "compact": "merge the clickstream's raw files, one per arrival folder: compact [dataset]",
     "tuning": "tuning ladder on the scale_0.1 copy in the bench environment",
-    "stage-report": "stage timings from the history server: stage-report APP_ID|latest [--label L]",
+    "stage-report": ("stage timings from the history server: stage-report APP_ID|latest [--label L]"
+                     " [--allow-incomplete: a killed run]"),
 }
 
 PANDAS_LADDER = ["scale_0.01", "dev", "scale_0.03", "scale_0.05", "scale_0.1", "history"]

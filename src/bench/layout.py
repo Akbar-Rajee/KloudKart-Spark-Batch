@@ -63,6 +63,10 @@ VARIANTS = {
 }
 
 
+
+MACHINE = ("Machine: Spark container 4 CPU / 6 GB (4 GB heap), Spark 4.1.2 `local[4]`; "
+           "host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2).")
+
 def scan_stats(app_id: str, group: str) -> dict:
     """Bytes and files read by every job in a job group (from the live UI API)."""
     jobs = group_jobs(app_id, group)
@@ -140,7 +144,8 @@ def run_variants(spark, s, sample, measure, report: dict) -> None:
 
 def markdown_lines(report: dict) -> list[str]:
     """Render the layout report as a Markdown table."""
-    lines = ["| variant | files | size MB | avg file MB | write s | "
+    lines = [MACHINE, "",
+             "| variant | files | size MB | avg file MB | write s | "
              + " | ".join(f"{q}: s / MB in files read / files / M rows scanned" for q in ("adwoa_90d", "promo_2h", "full_scan"))
              + " |", "|---" * 8 + "|"]
     for name, v in report["variants"].items():

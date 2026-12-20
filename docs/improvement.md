@@ -13,7 +13,7 @@ between two exports of the same month ([data_findings.md](data_findings.md),
 F-08).
 
 "Normal" is a guess. A lift compares this window with the same clock window on
-comparable ordinary days ([ADR-005](../decisions/ADR-005-measuring-lift.md)).
+comparable ordinary days ([data findings](data_findings.md), "How lift is measured").
 5 promotions have fewer than four such days (holiday seasons, back-to-back
 promotions), and 1 has none at all, so their lift is either fragile or
 undefined.
@@ -22,11 +22,11 @@ Normal days disagree. Even with ten comparable days, an ordinary Tuesday
 evening swings. A lift of 3x against a baseline that itself swings by half is
 not the same evidence as 3x against a steady one.
 
-Without a flag, the only defence is a reader who has read ADR-005 and the
+Without a flag, the only defence is a reader who has read how lift is measured and the
 findings. Nana will not, and neither will the live pipeline that reads
 these tables to decide what to watch live.
 
-## What was built
+## What I built
 
 Four columns on `marts.promo_performance`. Migration M005 adds them to the
 existing table without a rebuild (`src/kloudkart/migrations.py`), and
@@ -44,7 +44,7 @@ the events or order lines. The test is
 `test_grade_separates_firm_provisional_weak_and_unmeasurable` in
 `tests/test_marts.py`.
 
-## What it shows on the real history
+### What it shows on the real history
 
 Migration M005 ran on the production tables on 2026-12-12 (run
 `migrate-20261212T105030Z-1952cb`, recorded in `lake.audit.schema_migrations`),
@@ -72,9 +72,9 @@ ORDER BY confidence = 'firm' DESC, retail_net_lift DESC;
 In a notebook, wrap it as `q(""" ... """)` without the final `;` (see
 [querying.md](querying.md)).
 
-## Why it is worth it
+## What it is worth to Kloud Kart
 
-For Nana, the memo can say "these N promotions are firm; these are provisional
+The reader is Nana Adjei. For Nana, the memo can say "these N promotions are firm; these are provisional
 until the pending orders settle; these cannot be measured", and the table says
 the same thing row by row. A budget decision taken on a provisional figure
 becomes a known risk instead of a hidden one.
@@ -86,6 +86,8 @@ the engineer.
 For the live pipeline, the columns are a machine-readable contract. The live pipeline
 can treat `provisional` promotions as "re-score after the next export" and
 ignore `not_measurable` ones when it learns what a normal hour looks like.
+
+## What it cost
 
 The cost is under a second per build, four nullable columns and one migration.
 The grade's thresholds are named constants at the top of

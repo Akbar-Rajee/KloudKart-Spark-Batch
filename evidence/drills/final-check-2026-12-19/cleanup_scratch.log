@@ -1,0 +1,26 @@
+2026-12-19T21:04:44Z python kk.py clean-scratch
+before: MB in /tmp: 1204	/tmp
+548	/tmp/blockmgr-369fac7c-f4cb-4c3b-9ef7-65795b2a4a15
+14	/tmp/blockmgr-b95ddeff-3243-4445-8008-114264ee13bc
+229	/tmp/blockmgr-c2d1cb6f-0201-4562-83c9-c417f0538a07
+228	/tmp/blockmgr-ee0e0f7f-4884-47b7-a2dd-e2acf7016768
+1	/tmp/spark-0920d074-6629-48dd-a142-68bd3d592bb8
+1	/tmp/spark-32fe963b-0806-42cd-8e84-2ee08ae4a193
+46	/tmp/spark-4ad30cb4-6621-421b-8889-1d6bd1603486
+1	/tmp/spark-6853f27f-3d40-4268-84c8-a619f2bd744e
+46	/tmp/spark-9de2fc28-ac46-448f-a9a2-9059705e49fb
+1	/tmp/spark-ae3f87ce-028c-411e-a172-52a2309caca8
+46	/tmp/spark-b6c11ce4-832e-48b6-9c14-684b5a88353d
+46	/tmp/spark-d8b026d7-a7f6-4d53-9b40-f83544b8c2da
+1207 MB in total, removing
+removed
+after: MB in /tmp: 4	/tmp
+kept data folder: /home/jovyan/data/dev/
+kept data folder: /home/jovyan/data/dev_compacted/
+kept data folder: /home/jovyan/data/dev_x3/
+kept data folder: /home/jovyan/data/drill_2026-12-19/
+kept data folder: /home/jovyan/data/history/
+kept data folder: /home/jovyan/data/history_compacted/
+kept data folder: /home/jovyan/data/history_x3/
+kept data folder: /home/jovyan/data/scale_0.25/
+kept data folder: /home/jovyan/data/scale_0.5/

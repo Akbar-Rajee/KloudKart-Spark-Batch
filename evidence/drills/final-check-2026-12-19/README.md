@@ -17,5 +17,7 @@ published (143.9 s, exit 0), so the kill hit nothing. The drill was repeated,
 triggered on the run's own phase marker (`-> events`).
 
 The killed run left 607 MB of Spark scratch in the container's `/tmp`, as
-runbook §2.4 says it would; it was not removed (`python kk.py clean-scratch`
-removes it). The copy `drill_2026-12-19` was left in the data folder.
+runbook §2.4 says it would. It was removed later the same day with
+`python kk.py clean-scratch`, together with the 3x run's scratch: 1,207 MB in
+all (`cleanup_scratch.log`). The copy `drill_2026-12-19` is kept in the data
+folder on purpose: it holds copies of records.

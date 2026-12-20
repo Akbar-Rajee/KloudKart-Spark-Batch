@@ -48,6 +48,10 @@ SKEW_CONF = {
 }
 
 
+
+MACHINE = ("Machine: Spark container 4 CPU / 6 GB (4 GB heap), Spark 4.1.2 `local[4]`; "
+           "host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2).")
+
 def join_stage(app_id: str, stages: list[dict]) -> dict:
     """Task time spread of the stage that reads the most shuffle data (the
     join's reduce side). For variants without a shuffle join, the slowest stage."""
@@ -143,7 +147,8 @@ def skew(args) -> int:
             "hot_product": hot["product_id"], "hot_share": round(hot["count"] / total, 4),
             "taken_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds")}
     write_json_atomic(out / "skew_experiments.json", {"meta": meta, "results": results})
-    lines = [f"Sample: {total:,} curated events since {since:%Y-%m-%d}; product "
+    lines = [MACHINE, "",
+             f"Sample: {total:,} curated events since {since:%Y-%m-%d}; product "
              f"{hot['product_id']} carries {hot['count'] / total:.1%} of them. App `{app_id}`.",
              "",
              "| variant | s | join/slowest stage | tasks | task p50 ms | task max ms | max/p50 "

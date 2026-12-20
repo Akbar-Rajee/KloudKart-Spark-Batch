@@ -90,8 +90,8 @@ possibly a half-written table, and proving it complete costs a scan of the
 same data the restart reads. Readers never see a killed run's output (the
 first row above), and the restart is within the 20-minute target, so a
 restart is the safer recovery for the same wait. When the history grows past
-that target, the fix is the permanent "raw landed" table in ADR-001
-(Consequences), which makes the expensive scan incremental. Resuming a
+that target, the fix is the permanent "raw landed" table
+([runtime report](../docs/runtime_report.md) §3d), which makes the expensive scan incremental. Resuming a
 killed run would not be needed then.
 
 1. Find out what readers can see. In the normal case the second table of
@@ -261,6 +261,15 @@ events phase left every published table on its previous snapshot, `status`
 showed `NO END RECORD`, and the re-run recovered in 154.5 s with 0 unexplained.
 Lesson: time a fault on the run's own phase marker (`-> events`) and confirm it
 landed; the first kill was timed on a log line near the end and hit a finished run.
+Lesson: a drill file must change one thing. The renamed-column file also carried
+an `export_date` column (the rewrite wrote the folder's partition value into
+it); before a schema drill, list the file's columns (`pyarrow.parquet.read_schema`)
+and check that only the column under test differs.
+Clean-up (§2.4) was run after the post-mortems: `python kk.py clean-scratch`
+removed 1,207 MB of Spark scratch left by the day's killed runs
+(`evidence/drills/final-check-2026-12-19/cleanup_scratch.log`). The data copy
+`drill_2026-12-19` is kept: it holds copies of records, and nothing holding
+records is deleted without the data owner's agreement.
 
 **2026-12-15, rehearsal of both drills on the dev tables** (planned; evidence in
 `evidence/drills/rehearsal-2026-12-15/`):

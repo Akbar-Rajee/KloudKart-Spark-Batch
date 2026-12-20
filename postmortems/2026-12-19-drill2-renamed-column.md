@@ -4,6 +4,7 @@
 * Written: 2026-12-19 (the same day)
 * Author: data engineer. Blameless: this document describes systems and decisions, not people.
 * Status: final
+* Machine: Spark container 4 CPU / 6 GB (4 GB heap), Spark 4.1.2 `local[4]`; host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop; 2 % dev copy
 
 ## Summary
 
@@ -74,4 +75,5 @@ re-run). The drill stopped at that decision, as the runbook says.
 |---|---|---|---|
 | Agree an export contract with the order system's team, with notice before a column changes | prevent | data engineer with the order system's owner | open |
 | Repeat on the production tables when the instructor runs the drill, post-mortem within a day | prevent | data engineer | open |
-| Drill files: change one column only, and list the file's columns before the run | prevent | data engineer | open |
+| Drill files: change one column only, and list the file's columns before the run | prevent | data engineer | done 2026-12-19: added to the runbook's "Lessons from drills" |
+| Confirm the run published nothing (snapshots before and after) | detect | data engineer | done 2026-12-19: `drill2_status_before.log` = `drill2_status_after.log` |

@@ -4,6 +4,7 @@
 * Written: 2026-12-19 (the same day)
 * Author: data engineer. Blameless: this document describes systems and decisions, not people.
 * Status: final
+* Machine: Spark container 4 CPU / 6 GB (4 GB heap), Spark 4.1.2 `local[4]`; host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop; 2 % dev copy
 
 ## Summary
 
@@ -50,7 +51,7 @@ would be found only when someone looks.
 | §1 Did the run finish? | Yes: `NO END RECORD`; exit code 137 | none |
 | §2.1 What state remained? | Yes: published snapshots unchanged | none |
 | §2.3 Re-run | Yes: 154.5 s, reconciled | none |
-| §2.4 Clean up | Not run on purpose: the 607 MB of Spark scratch the kills left in `/tmp` was kept (no deletion during this review); `python kk.py clean-scratch` removes it | none |
+| §2.4 Clean up | Yes, run later the same day (21:04 UTC): `python kk.py clean-scratch` removed 1,207 MB of Spark scratch in `/tmp`, from this kill and the 3x run's (`cleanup_scratch.log`; /tmp 1,204 → 4 MB). The data copy `drill_2026-12-19` is kept on purpose: it holds copies of records | the clean-up note in "Lessons from drills" |
 | Drill practice | No: the first kill was timed on a log line near the end of the run and hit a finished run | "Lessons from drills" now says to time a fault on the run's own phase marker (`-> events`) and confirm it landed |
 
 ## Contributing factors
@@ -72,5 +73,6 @@ would be found only when someone looks.
 | Action | Type (prevent / detect / mitigate) | Owner | Status / change |
 |---|---|---|---|
 | Time drill faults on the run's phase marker and confirm the exit code | prevent | data engineer | done 2026-12-19 (runbook "Lessons from drills") |
+| Clean up what the kill left (§2.4) | mitigate | data engineer | done 2026-12-19 21:04 UTC: 1,207 MB removed (`cleanup_scratch.log`) |
 | Run `status` on a schedule and alert on a failed or unfinished night run | detect | data engineer | open (README, known limitations) |
 | Repeat on the production tables when the instructor runs the drill, post-mortem within a day | prevent | data engineer | open |

@@ -200,7 +200,7 @@ def impact(args) -> int:
 
     report = {
         "definition": "retail revenue lift = in-window retail net revenue / mean of the "
-                      "same clock window on comparable ordinary days - 1 (ADR-005)",
+                      "same clock window on comparable ordinary days - 1 (data findings: How lift is measured)",
         "bulk_median_qty_threshold": BULK_MEDIAN_QTY,
         "revenue_variants": summarise(rows),
         "events": {

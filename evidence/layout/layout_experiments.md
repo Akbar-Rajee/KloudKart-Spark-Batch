@@ -1,3 +1,5 @@
+Machine: Spark container 4 CPU / 6 GB (4 GB heap), Spark 4.1.2 `local[4]`; host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2).
+
 | variant | files | size MB | avg file MB | write s | adwoa_90d: s / MB in files read / files / M rows scanned | promo_2h: s / MB in files read / files / M rows scanned | full_scan: s / MB in files read / files / M rows scanned |
 |---|---|---|---|---|---|---|---|
 | raw_exports | 186 | 537 | 2.89 | - | 3.42 / 537 / 186 / 16.0 | 0.74 / 537 / 186 / 0.7 | 3.08 / 537 / 186 / 31.6 |

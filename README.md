@@ -12,10 +12,10 @@ with 4 CPUs and 6 GB, and a "laptop" container with 2 CPUs and 2 GB.
 
 | Question | Answer | Where |
 |---|---|---|
-| What did the promotions do? | All 73 comparable promotions sold more than ordinary days; a typical flash sale took about 13 times an ordinary day's revenue for those hours (range 2.4 to 96). Deeper discounts did not buy bigger jumps | [memo](docs/memo.md) |
+| What did the promotions do? | All 73 comparable promotions sold more than ordinary days; a typical flash sale took about 13 times an ordinary day's revenue for those hours (range 2.4 to 96). Deeper discounts did not buy bigger jumps | [memo](docs/client_memo.md) |
 | Can the data be trusted? | Every raw row is accounted for: curated, or quarantined with a reason. Unexplained rows: 0 | [data findings](docs/data_findings.md) |
 | Does a single machine do? | Pandas on the 2 GB laptop fails at 3 % of the history. DuckDB fails on the raw files; on merged files it builds the core tables in ~13 min on the 6 GB box but runs out of memory at 3x | [runtime report](docs/runtime_report.md) §1, §6 |
-| Does Spark meet the targets? | One month: met for an ordinary month (2025-11: median 164 s over 13 runs, 155.7–158.9 s on 17 Dec; against 180 s); the month holding Finance's corrections (2026-03): 146.2–150.4 s over three runs on 19 Dec (job times, without Spark start-up; 162.8–170.1 s on 17 Dec). Full rebuild: met, median 1,118.1 s (18 min 38 s) over three quiet runs of the final code, 1,112.3-1,122.6 s, against 20 min (19 Dec; 1,138.6 s on 17 Dec); over 20 min when other work shares the laptop | runtime report §5 |
+| Does Spark meet the targets? | One month: met for an ordinary month (2025-11: 140.4–158.5 s over three quiet runs of the final code on 19 Dec; earlier a median of 164 s over 13 runs, 4 of them over 180 s on a hot host; against 180 s); the month holding Finance's corrections (2026-03): 146.2–150.4 s over three runs on 19 Dec (job times, without Spark start-up; 162.8–170.1 s on 17 Dec). Full rebuild: met, median 1,118.1 s (18 min 38 s) over three quiet runs of the final code, 1,112.3-1,122.6 s, against 20 min (19 Dec; 1,138.6 s on 17 Dec); over 20 min when other work shares the laptop | runtime report §5 |
 | Is a cluster needed? | Not today; one larger machine first. Measured at 3 times today's volume on this box: a month takes 310-433 s and the full rebuild runs out of memory, so that machine needs more memory as well as cores. The answer changes beyond about 4 times today's volume | [ADR-001](decisions/ADR-001-distributed-processing.md) |
 
 ## Documents
@@ -24,10 +24,10 @@ All write-ups are in [docs/](docs/).
 
 | Read this | For |
 |---|---|
-| [memo.md](docs/memo.md) | The answer for Nana, in business language |
+| [client_memo.md](docs/client_memo.md) | The answer for Nana, in business language |
 | [data_findings.md](docs/data_findings.md) | Every data problem, how it was found, what it does to the numbers, row reconciliation |
 | [runtime_report.md](docs/runtime_report.md) | Measurements: the Pandas failure, Spark runs, tuning, file layout, targets |
-| [decisions/](decisions/) | Decision records: [001 distributed processing](decisions/ADR-001-distributed-processing.md), [002 table layout](decisions/ADR-002-table-layout.md), [003 duplicates and corrections](decisions/ADR-003-duplicates-and-corrections.md), [004 uneven work](decisions/ADR-004-uneven-work.md), [005 measuring lift](decisions/ADR-005-measuring-lift.md), [006 contracts and write-audit-publish](decisions/ADR-006-contracts-and-write-audit-publish.md) |
+| [decisions/](decisions/) | Decision records: [001 distributed processing](decisions/ADR-001-distributed-processing.md), [002 table layout](decisions/ADR-002-table-layout.md), [003 duplicates and corrections](decisions/ADR-003-duplicates-and-corrections.md), [004 uneven work](decisions/ADR-004-uneven-work.md), [005 contracts and write-audit-publish](decisions/ADR-005-contracts-and-write-audit-publish.md); how lift is measured is in [data findings](docs/data_findings.md) |
 | [runbooks/recovery.md](runbooks/recovery.md) | On call: did it finish, recover, re-run a month, roll back |
 | [postmortems/](postmortems/) | Incident write-ups, and the template for new ones |
 | [improvement.md](docs/improvement.md) | The improvement beyond the brief |
@@ -180,7 +180,7 @@ src/
                        promotion comparison, partition evolution, Spark UI
 tests/                 unit tests on hand-made rows
 docs/                  memo, data findings, runtime report, improvement, querying
-decisions/             decision records ADR-001 to ADR-006 (index in its README)
+decisions/             decision records ADR-001 to ADR-005 (index in its README)
 runbooks/              recovery.md: the on-call runbook
 postmortems/           incident write-ups and their template
 evidence/              what every run wrote: the numbers in the reports (index in its README)
@@ -205,7 +205,7 @@ evidence/              what every run wrote: the numbers in the reports (index i
 * Promotion lift compares each promotion with ordinary days of the same
   weekday, hours and season. That is an estimate, not a controlled
   experiment: each promotion carries a trust grade, and 13 of the 74 carry
-  a caveat (ADR-005).
+  a caveat (data findings, "How lift is measured").
 * The full rebuild meets its 20-minute target on this machine with little to
   spare (median 18 min 38 s over three runs, 77-88 s to spare, 19 Dec), and only on a quiet host: a video call or a
   virus scan on the same laptop pushed it to 22-27 min. Identical runs on this

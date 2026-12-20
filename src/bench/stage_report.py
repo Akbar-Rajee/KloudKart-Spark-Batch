@@ -5,6 +5,7 @@ REST API (the same numbers the Spark UI shows).
     python kk.py history-ui                          start the history server
     python kk.py stage-report <app-id> --label tuned-full
     python kk.py stage-report latest
+    python kk.py stage-report <app-id> --label L --allow-incomplete   (a killed run)
 
 Runs on the host. Writes evidence/stages/<label>.json (raw) and
 evidence/stages/<label>.md (the tables used in docs/runtime_report.md).
@@ -46,7 +47,8 @@ def mb(b) -> str:
 CORES = 4   # local[4]: the Spark container's pinned CPU limit
 
 
-def wait_until_complete(app_id: str, timeout_s: int = 300, unlisted_s: int = 30) -> dict:
+def wait_until_complete(app_id: str, timeout_s: int = 300, unlisted_s: int = 30,
+                        allow_incomplete: bool = False) -> dict:
     """The app as the history server has it, once its event log is complete.
 
     Right after a job ends, the history server still lists the app as
@@ -60,7 +62,9 @@ def wait_until_complete(app_id: str, timeout_s: int = 300, unlisted_s: int = 30)
     while True:
         try:
             app = get(f"/applications/{app_id}")
-            if app["attempts"][-1].get("completed"):
+            if app["attempts"][-1].get("completed") or allow_incomplete:
+                # allow_incomplete: a killed run never completes; report the stages
+                # its event log recorded before the kill (marked as such)
                 return app
         except urllib.error.HTTPError as exc:
             if exc.code != HTTPStatus.NOT_FOUND:
@@ -143,13 +147,15 @@ def main() -> int:
     ap.add_argument("app_id")
     ap.add_argument("--label")
     ap.add_argument("--top", type=int, default=12)
+    ap.add_argument("--allow-incomplete", action="store_true",
+                    help="report a killed run, whose event log never completes")
     ns = ap.parse_args()
     app_id = ns.app_id
     if app_id == "latest":
         # Completed apps only: a running app (or one whose event log the history
         # server has not finished reading) would give a partial report.
         app_id = get("/applications?status=completed&limit=1")[0]["id"]
-    app = wait_until_complete(app_id)
+    app = wait_until_complete(app_id, allow_incomplete=ns.allow_incomplete)
     attempt = app["attempts"][-1]
     base = f"/applications/{app_id}"
     jobs = get(f"{base}/jobs")
@@ -174,11 +180,18 @@ def main() -> int:
     out = ROOT / "evidence" / "stages"
     out.mkdir(parents=True, exist_ok=True)
     total_s = attempt.get("duration", 0) / 1000
+    incomplete = not attempt.get("completed")   # a killed run (--allow-incomplete)
     doc = {"app_id": app_id, "name": app["name"], "duration_s": total_s,
+           "incomplete_event_log": incomplete,
            "phases": phases, "stages": rows}
     write_json_atomic(out / f"{label}.json", doc)
 
     lines = report_lines(app, app_id, label, total_s, phases, rows, ns.top)
+    if incomplete:
+        lines = [ln.replace(": 0 s wall clock", ": wall clock unknown (run killed)") for ln in lines]
+        lines = ["> **Incomplete event log:** this run was killed, so the history server",
+                 "> never saw it finish. The tables cover only the stages that completed",
+                 "> before the kill; the run's total duration is not known from Spark.", ""] + lines
     write_text_atomic(out / f"{label}.md", "\n".join(lines) + "\n")
     print("\n".join(lines))
     return 0

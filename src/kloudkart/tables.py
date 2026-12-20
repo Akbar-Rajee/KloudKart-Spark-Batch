@@ -27,7 +27,7 @@ COMMON_PROPS = {
     "write.delete.mode": "copy-on-write",
     "write.update.mode": "copy-on-write",
     "write.merge.mode": "copy-on-write",
-    # Writes go to the staging branch and are published later (ADR-006).
+    # Writes go to the staging branch and are published later (ADR-005).
     "write.wap.enabled": "true",
     # Keep the metadata folder small. Old snapshots are removed by maintenance.
     "write.metadata.delete-after-commit.enabled": "true",

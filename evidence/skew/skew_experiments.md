@@ -1,3 +1,5 @@
+Machine: Spark container 4 CPU / 6 GB (4 GB heap), Spark 4.1.2 `local[4]`; host i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2).
+
 Sample: 31,575,936 curated events since 2026-04-01; product 10558 carries 12.8% of them. App `local-1797070537287`.
 
 | variant | s | join/slowest stage | tasks | task p50 ms | task max ms | max/p50 | shuffle read p50 MB | shuffle read max MB | spill disk MB |

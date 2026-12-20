@@ -1,8 +1,10 @@
 # A real 3x run, 19 December 2026
 
 Box: Spark container 4 CPU / 6 GB (4 GB heap), Spark 4.1.2 `local[4]`; host
-i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2). Nothing else
-running: the Streaming lab's containers were stopped.
+i7-10510U 4C/8T, 31 GB, Windows 11 + Docker Desktop (WSL2). The Streaming
+lab's containers were stopped; I was editing documents meanwhile. Host load
+was not logged for this run (unlike the 1x timing runs), so treat its times
+as from a lightly used host, not a proven quiet one.
 
 ## How the 3x data was made
 
@@ -21,7 +23,7 @@ booked net GHS 720,539,821.86 = 3 x 240,179,940.62 exactly, 0 unexplained.
 
 | run | result | time | 1x on the same box | ratio |
 |---|---|---:|---:|---:|
-| full rebuild `rebuild-20261219T092100Z-b46e79` | **killed by the container's memory limit** (exit 137, Docker `OOMKilled=true`) about 6 minutes into `order_lines` | events phase alone 3,937.8 s (65.6 min) | events phase 780.7-808.8 s, whole rebuild 1,118.1 s median | events 4.9x |
+| full rebuild `rebuild-20261219T092100Z-b46e79` | **killed by the container's memory limit** (exit 137; Docker records `OOMKilled: true` for that container's lifetime, which began at 09:09, before this run, and in which no other run failed: `docker_inspect_state.json`) about 6 minutes into `order_lines` | events phase alone 3,937.8 s (65.6 min) | events phase 780.7-808.8 s, whole rebuild 1,118.1 s median | events 4.9x |
 | month 2025-11, run 1 | succeeded, 0 unexplained | 310.2 s | 140.4-158.5 s | ~2.1x |
 | month 2025-11, run 2 | succeeded | 432.9 s (marts 168.6 s, against 28-30 s in runs 1 and 3) | | |
 | month 2025-11, run 3 | succeeded | 318.7 s | | |
@@ -29,6 +31,27 @@ booked net GHS 720,539,821.86 = 3 x 240,179,940.62 exactly, 0 unexplained.
 Month phases at 3x: events 140.5 / 146.1 / 160.2 s, order lines 47.2-59.6 s.
 Month reconciliation (run 3): orders raw 1,322,448 = curated 661,224 + 661,224
 duplicate copies quarantined; clickstream 14,021,628 = 14,021,628; unexplained 0.
+
+## Why it was slower and where the memory went
+
+From the run's own Spark event log (history server, `python kk.py stage-report
+local-1797672056506 --allow-incomplete`, written to
+`evidence/stages/x3-full-rebuild-killed-2026-12-19.md`), against the final 1x run
+(`evidence/stages/full-2026-12-16-final.json`):
+
+| events phase | 1x (16 Dec final run) | 3x (19 Dec, killed run) | 3x / 1x |
+|---|---:|---:|---:|
+| stage time | 780 s | 3,914 s | 5.0 |
+| shuffle written | 5,078 MB | 15,572 MB | 3.1 |
+| spilled from memory | 12,936 MB | 90,563 MB | 7.0 |
+| spilled to disk | 167 MB | 2,971 MB | 17.8 |
+
+Shuffle grew with the data (3.1x), but the memory spilled grew 7x and the disk
+spill 18x: at 3x the events phase's sort and aggregation no longer fit in the
+heap. The kill came about 6 minutes into `order_lines`, whose last completed
+stages include a `collect` (`src/kloudkart/orders.py:239`) that brings rows to
+the driver. That is a lead on what took the memory, not a proof: the kernel's
+out-of-memory record for the kill was no longer available.
 
 ## Limits of this run, stated plainly
 

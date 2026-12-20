@@ -10,7 +10,7 @@ numbers; this index says where each claim's proof lives.
 | `findings/` | The data diagnosis: every defect measured on the raw exports, and what each would do to the promotion figures | `docs/data_findings.md` |
 | `baseline/` | The single-machine alternatives actually run: Pandas ladder (largest scale survived, peak memory), DuckDB ladder on the raw files, and DuckDB on merged files (the merge records `compaction_*.json`, 18 December) | `docs/runtime_report.md` §1, §6; ADR-001 |
 | `runs/` | One record per pipeline run (`prod`, `dev`, `bench`): phases, timings, facts, settings, what was published | runtime report §2, §5 |
-| `stages/` | Spark history server reports per run: stages, tasks, shuffle, spill, skew | runtime report §2, §3; ADR-004 |
+| `stages/` | Spark history server reports per run: stages, tasks, shuffle, spill, skew; `x3-full-rebuild-killed-2026-12-19` is the killed 3x run (stages up to the kill) | runtime report §2, §3, §7; ADR-004 |
 | `tuning/` | Before/after tuning runs, one setting at a time | runtime report §3 |
 | `layout/` | File layout experiments: files, bytes scanned, runtime | runtime report §4; ADR-002 |
 | `skew/`, `scale/` | Hot-product skew test; events phase and key scan at 3x the volume; `scale/full_x3_2026-12-19/`: a full 3x rebuild (killed by the memory limit) and three 3x month runs on a stored 3x copy | ADR-004; ADR-001, runtime report §7 |

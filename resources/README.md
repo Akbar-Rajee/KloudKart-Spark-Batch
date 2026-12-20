@@ -13,9 +13,11 @@ Nothing here is edited; the project's own files are elsewhere.
 | `starter-bundle/.env.example` | Settings template (empty values) | Adapted into `../.env.example`; your own `.env` is never committed |
 | `starter-bundle/README.md` | The supplied start-up instructions | Superseded by `../README.md` |
 
-The brief also names `Resources/templates.md` (ADR, findings, memo and
-measurement templates). It was not in the bundle supplied, so the documents
-follow the structure the register describes instead.
+The brief also names `Resources/templates.md` (ADR, findings, memo,
+improvement and measurement templates). It was not in the bundle first
+supplied; it arrived later (19 December 2026), and the deliverables now follow
+its headings: `decisions/`, `docs/data_findings.md`, `docs/client_memo.md`,
+`docs/improvement.md` and `docs/runtime_report.md`.
 
 To see exactly what the project changed in a supplied file:
 

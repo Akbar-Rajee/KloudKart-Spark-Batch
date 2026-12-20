@@ -16,7 +16,7 @@ promo_performance / promo_baseline_days
     every run because it is tiny, so a one-month reprocess cannot leave it out
     of step with the curated tables.
 
-Definitions (also in ADR-005 and the memo):
+Definitions (also in docs/data_findings.md, "How lift is measured", and the memo):
 * net revenue = gross - discount, for delivered and pending lines. Cancelled
   lines never count. Returned lines are reported on their own because the
   money went back.
@@ -44,7 +44,7 @@ CATEGORIES_ALL = "ALL"
 BASELINE_WEEKS = 5
 BULK_MEDIAN_QTY = 10
 
-# How far a promotion's figures can be trusted (grade_promotions, ADR-005).
+# How far a promotion's figures can be trusted (grade_promotions; docs/improvement.md).
 MIN_FIRM_BASELINE_DAYS = 4      # fewer comparable days: the "normal" is a guess
 MAX_FIRM_PENDING_SHARE = 0.25   # more revenue still pending: the figure will move
 BULK_SHARE_NOTE = 0.05          # bulk buyer above this share of window revenue: say so (not a downgrade)
