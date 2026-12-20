@@ -48,3 +48,13 @@ The first dev rebuild failed: Spark does not bind SQL parameters on Iceberg meta
 * Rollback dry runs, by tag and by run: plans printed, nothing changed. Missing tag: exit 65 (`InputNotFound`). A table outside the list: refused by argparse.
 * `python kk.py compare-promo`: 74 promotions, 8 columns, identical to DuckDB.
 * Spark UI address from the application answered `/applications`; `mem_sampler.sh` sampled for 5 s.
+
+## Checks added after the Streaming lab's report (same day)
+The Streaming lab's report added checks to the checklist; this repository was swept with them too.
+
+| Check | Found here | Decision |
+|---|---|---|
+| Time zone fixed before anything reads it | the unit tests' process zone was not set; PySpark converts a naive datetime given for a `timestamp` column with the process's zone | Fixed: `tests/conftest.py` sets `TZ=UTC` and calls `time.tzset()` before any other import; 67 passed |
+| Naive datetimes | in the tests only, for `TIMESTAMP_NTZ` columns | Kept: the tables store Ghana's wall-clock time (UTC all year) as `TIMESTAMP_NTZ`, and a naive datetime is that type in Python |
+| Argument parsing at import time, no-op f-strings, `${X:+..}${X:-..}`, hardcoded DB users, fixed interpreter names | none | - |
+| Files opened for append | `evidence/tuning/ladder.jsonl` and the bench result files | Kept: they are append-only measurement records, one line per run, written only when a bench runs; they are evidence, not service logs |
